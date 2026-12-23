@@ -186,7 +186,9 @@ if(d>.06){const k=Math.min(d,spd*dt)/d;g.position.x+=dx*k;g.position.z+=dz*k;mv=
 g.position.y=H(g.position.x,g.position.z)+(mv?Math.abs(Math.sin(M.t*7))*.03:0);const s_=mv?Math.sin(M.t*7)*.5:0;h.ra.rotation.x=s_;h.la.rotation.x=-s_;return mv}
 const alive=e=>e.st!=='hid'&&e.st!=='dead'&&e.st!=='fall';
 function setHp(){hpF.style.width=PL.hp+'%';$('m15a').textContent=PL.arw}
-function resetFight(){PL.hp=100;PL.arw=30;PL.sw=0;PL.dn=false;PL.draw=0;PL.iv=0;PL.hit=0;hitE.style.opacity=0;M.kills=0;M.wave=0;M.sealed=false;M.dead=false;M.tt=0;M.aw=0;M.hw=0;M.cw=0;M.cf=0;M.shk=0;
+let fightEpoch=0;
+function fightTimeout(fn,ms){const epoch=fightEpoch;return missionTimeout(()=>{if(epoch===fightEpoch)fn()},ms)}
+function resetFight(){fightEpoch++;PL.hp=100;PL.arw=30;PL.sw=0;PL.dn=false;PL.draw=0;PL.iv=0;PL.hit=0;hitE.style.opacity=0;M.kills=0;M.wave=0;M.sealed=false;M.dead=false;M.tt=0;M.aw=0;M.hw=0;M.cw=0;M.cf=0;M.shk=0;
 buildEnemies();for(const r of RF){r.m.visible=false;if(r.col){const i=cols.indexOf(r.col);if(i>=0)cols.splice(i,1);r.col=null}r.t=0;r.sk=0}
 for(const p of PK){p.on=true;p.g.visible=true}ringM.visible=false;lineM.visible=false;for(const a of AW){a.on=false;a.g.visible=false}bsB.style.display='none';$('m15lose').style.display='none';setHp()}
 function reset(){M.step=1;M.walked=0;M.u=0;M.fin=0;M.hint=0;M.fl=[0,0,0];M.sg=4;ip=0;resetFight();
@@ -196,11 +198,11 @@ for(const[h,o]of[[SF,-1.5],[LK,1.5]]){h.g.position.set(X0-6,H(X0-6,PZ15(X0)+o),P
 function start(){for(const m of[M5,M6,M7,M8,M9,M10,M11,M12,M13,M14])m.stop();M.on=true;reset();
 for(const i of ASEC)$(i).style.display='none';$('m15p').style.display='';$('m15b').style.display='none';
 missionTimeout(()=>say('📜 Mission 15 · Ambush of the Yakshas','Tataka ke <b>Yaksha scouts</b> ko <b>Yaksha Ghati</b> mein dekha gaya hai — Tataka ki gufa ke <b>purab mein, 450 kadam se bhi zyada</b> door. Woh hamare marg ki khabar Tataka tak pahunchate hain. Un scouts ko rokna hoga. Pehle Maharshi se milo.',15000),400)}
-function stop(){M.on=false;M.step=0;M.sealed=false;for(const r of RF){if(r.col){const j=cols.indexOf(r.col);if(j>=0)cols.splice(j,1);r.col=null}r.t=r.sk=0;r.m.visible=false}for(const a of AW){a.on=false;a.g.visible=false}PL.hit=0;hitE.style.opacity=0;for(const i of['m15p','m15b','m15d','m15e'])$(i).style.display='none';bsB.style.display='none';ringM.visible=false;lineM.visible=false;VM.g.visible=LK.g.visible=SF.g.visible=false;swd.visible=bw.visible=false;for(const e of EN)e.m.g.visible=false}
-function finish(){M.step=6;M.fin=0;blip(784,1568);missionTimeout(()=>blip(1046,1568),400);missionTimeout(()=>blip(1318,1976),800);bsB.style.display='none';
+function stop(){fightEpoch++;M.on=false;M.step=0;M.sealed=false;for(const r of RF){if(r.col){const j=cols.indexOf(r.col);if(j>=0)cols.splice(j,1);r.col=null}r.t=r.sk=0;r.m.visible=false}for(const a of AW){a.on=false;a.g.visible=false}PL.hit=0;hitE.style.opacity=0;for(const i of['m15p','m15b','m15d','m15e'])$(i).style.display='none';bsB.style.display='none';ringM.visible=false;lineM.visible=false;VM.g.visible=LK.g.visible=SF.g.visible=false;swd.visible=bw.visible=false;for(const e of EN)e.m.g.visible=false}
+function finish(){M.step=6;M.fin=0;blip(784,1568);fightTimeout(()=>blip(1046,1568),400);fightTimeout(()=>blip(1318,1976),800);bsB.style.display='none';
 say(VN,'Shabaash, Ram! Tataka ka poora <b>Yaksha dasta</b> aur unka senapati gir gaya. Ab Tataka ko hamari khabar nahi milegi — par uska krodh jaag chuka hai. Agle charan mein uska samna hoga.',13000);
-markMissionComplete(15);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m15x').textContent=M.kills;$('m15win').style.display='flex'},5200)}
-function lose(){if(M.dead)return;M.dead=true;blip(200,60);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m15lose').style.display='flex'},900)}
+markMissionComplete(15);fightTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m15x').textContent=M.kills;$('m15win').style.display='flex'},5200)}
+function lose(){if(M.dead)return;M.dead=true;blip(200,60);fightTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m15lose').style.display='flex'},900)}
 
 /* ---- Combat ---- */
 function hurt(n){if(!M.on||M.dead||M.step<4||M.step>5||PL.iv>0||PL.hp<=0)return;PL.hp=Math.max(0,PL.hp-n);PL.iv=.4;PL.hit=1;blip(150,70);setHp();if(PL.hp<=0)lose()}
@@ -268,7 +270,7 @@ function unseal(){M.sealed=false;for(const r of RF){if(r.col){const i=cols.index
 function ambush(){M.step=4;M.wave=1;M.tt=0;M.kills=0;seal();blip(110,260);
 const k=LK.g.position;if(k.x<1062){k.x=P.x-3;k.z=P.z+2}
 say('Yaksha','<b>MARO! Manushya ghus aaye!</b> — Tataka-maa ke naam par, ek bhi zinda na jaaye!',6500);
-missionTimeout(()=>say(VN,'<b>Sambhalo, Ram!</b> Yeh ambush hai — chattaanon ke peeche se Yaksha kood rahe hain! <b>Khadga</b>: F / Space / click · <b>Dhanush</b>: E dabaye rakho, chhodo. Upar ke dhanurdhari ko tir se maaro. Lakshman tumhare saath hain!',12000),2200)}
+fightTimeout(()=>say(VN,'<b>Sambhalo, Ram!</b> Yeh ambush hai — chattaanon ke peeche se Yaksha kood rahe hain! <b>Khadga</b>: F / Space / click · <b>Dhanush</b>: E dabaye rakho, chhodo. Upar ke dhanurdhari ko tir se maaro. Lakshman tumhare saath hain!',12000),2200)}
 function tick(dt){if(P.z>2200)confine();
 for(const r of RF){if(M.sealed&&r.t<1){r.t+=dt/.55;if(r.t>0){r.m.visible=true;const k=Math.min(1,r.t);r.m.position.set(r.x,r.y+(1-k)*(1-k)*34,r.z);r.m.rotation.set(k*.8,k*2,0)}}
 else if(r.sk>0){r.sk+=dt/3;r.m.position.y=r.y-r.sk*r.s*1.6;if(r.sk>=1){r.m.visible=false;r.sk=0}}}
@@ -284,8 +286,8 @@ if(M.u>.62&&!M.fl[1]){M.fl[1]=1;toast('🪶 Door aasmaan mein giddh mandra rahe 
 if(M.u>.88&&!M.fl[2]){M.fl[2]=1;toast('🥁 Hawa mein nagaade jaisi gadgadahat…')}
 if(P.x>1004){M.step=3;blip(523,1046);say(VN,'Yahi hai <b>Yaksha Ghati</b>, Ram. Hawa mein bhay ka gandh hai — Tataka ke guptchar yahin kahin hain. Main aur Sita yahin rukte hain; <b>Lakshman</b> tumhare saath jaayenge. Andar <b>chaukanne</b> rehna.',13000)}}
 else if(s===3){if(Math.hypot(P.x-CX,P.z-CZ)<41)ambush()}
-else if(s===4){if(M.kills>=6&&!M.cw){M.cw=1;missionTimeout(()=>{M.step=5;M.wave=2;M.tt=0;say(VN,'Pehla dasta gir gaya, par neeche se <b>bhaari kadmon</b> ki awaaz aa rahi hai — yeh unka <b>Senapati</b> hai! Uski gada ke vaar se bacho, Ram; jab woh dahaade to side mein hato!',11000)},1800)}}
-else if(s===5){if(CAP.st==='dead'||CAP.st==='fall'){if(!M.cf){M.cf=1;missionTimeout(()=>{finish();unseal()},1600)}}}
+else if(s===4){if(!M.dead&&M.kills>=6&&!M.cw){M.cw=1;fightTimeout(()=>{if(M.dead||M.step!==4)return;M.step=5;M.wave=2;M.tt=0;say(VN,'Pehla dasta gir gaya, par neeche se <b>bhaari kadmon</b> ki awaaz aa rahi hai — yeh unka <b>Senapati</b> hai! Uski gada ke vaar se bacho, Ram; jab woh dahaade to side mein hato!',11000)},1800)}}
+else if(s===5){if(!M.dead&&(CAP.st==='dead'||CAP.st==='fall')){if(!M.cf){M.cf=1;fightTimeout(()=>{if(M.dead||M.step!==5)return;finish();unseal()},1600)}}}
 else if(s===6){M.fin+=dt}
 /* combat input timers */
 if(PL.sw>0){PL.sw+=dt/.4;if(!PL.sh&&PL.sw>.35){PL.sh=1;doSlash()}if(PL.sw>=1)PL.sw=0}
@@ -327,7 +329,7 @@ if(s===1){faceTo(VM,Math.atan2(P.x-VM.g.position.x,P.z-VM.g.position.z),dt);for(
 else if(s===2||s===3){const spp=PT[Math.min(ip,PT.length-1)].s;const tg=Math.min(sGate-6,spp+8);M.sg+=(tg-M.sg)*Math.min(1,dt*2.5);const v=at(M.sg);walkTo(VM,v.x,v.z,s===3?3.4:40,dt);
 const hv=at(Math.min(sGate-12,Math.max(0,spp-14))),lv=at(Math.max(0,spp-6));walkTo(SF,hv.x,hv.z+2,s===3?3.6:5.5,dt);walkTo(LK,lv.x,lv.z-2,5.5,dt)}
 else{const v=at(sGate-6),w=at(sGate-12);walkTo(VM,v.x,v.z,3.4,dt);walkTo(SF,w.x,w.z+2,3.4,dt);if(s===6)walkTo(LK,P.x-3,P.z+2,4,dt)}}
-$('m15re').onclick=()=>{resetFight();M.step=3;P.x=1020;P.z=PZ15(1020);P.vx=P.vz=0;yaw=-PI/2;pitch=0;LK.g.position.set(1012,H(1012,PZ15(1012)),PZ15(1012)+2);$('m15lose').style.display='none';lock();missionTimeout(()=>say(VN,'Dubara saans lo, Ram — aur is baar chaukanne rehna. Ambush ke baad <b>Soma kalash</b> aur <b>tarkash</b> andar shivir mein rakhe hain.',9000),400)};
+$('m15re').onclick=()=>{resetFight();M.step=3;P.x=1020;P.z=PZ15(1020);P.vx=P.vz=0;yaw=-PI/2;pitch=0;LK.g.position.set(1012,H(1012,PZ15(1012)),PZ15(1012)+2);$('m15lose').style.display='none';lock();fightTimeout(()=>say(VN,'Dubara saans lo, Ram — aur is baar chaukanne rehna. Ambush ke baad <b>Soma kalash</b> aur <b>tarkash</b> andar shivir mein rakhe hain.',9000),400)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.code==='KeyF'||e.code==='Space')slash();else if(e.code==='KeyE')bowDown()});
 addEventListener('keyup',e=>{if(e.code==='KeyE')bowUp()});
 cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===cv)slash();else if(e.button===2&&document.pointerLockElement===cv)bowDown()});addEventListener('mouseup',e=>{if(e.button===2)bowUp()});
