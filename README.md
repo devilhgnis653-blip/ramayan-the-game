@@ -13,6 +13,7 @@ First-person procedural 3D Ramayan-inspired adventure with 15 authored missions.
 - `index.html`: authored menus, HUD, controls and overlays.
 - `src/styles/game.css`: extracted original stylesheet.
 - `src/core/collisions.js`: ordered spatial collider broad phase, dynamic collider tracking and mutation revision.
+- `src/core/terrain.js`: exact terrain tile extraction and frustum bounds; original heights, normals and materials retained.
 - `src/core/world.js`: shared procedural terrain, scenery, renderer, input/audio and timer helpers.
 - `src/missions/mission-01.js` through `mission-15.js`: ordered authored world and mission state/logic.
 - `src/core/lifecycle.js`: mission selection, continue, reset, menu and input release.
@@ -25,3 +26,5 @@ The scripts intentionally remain classic scripts sharing the original globals in
 [Audit and progress tracker](docs/MISSION_MOBILE_AUDIT.md) describes completed checks and remaining mission-specific work. Not a Play-ready Android release.
 
 The optional `tests/browser-collision-parity.cjs` checks the exact authored world fixture plus cloned dynamic collider operations. Use the same local Playwright/Chromium setup as the browser smoke.
+
+The optional `tests/browser-terrain-parity.cjs /path/to/pre-tiling-dist` compares the original and current static exports at ten matched camera poses. Use `tests/browser-play-mission-01.cjs` for the genuine local touch route; it has a 600-second default time budget (override with `MISSION_PLAY_MAX_MS`), uses a disposable profile, and never writes player/objective/progress state directly. These local browser diagnostics are not CI jobs or Android performance tests.

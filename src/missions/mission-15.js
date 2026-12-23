@@ -36,7 +36,7 @@ const w=W15(x,z),n=.5+.5*Math.sin(x*.4)*Math.sin(z*.37),d=Math.abs(z-PZ15(x))*.8
 let r=.5+.06*n,g=.42+.05*n,b=.22;r+=(.36+.07*n-r)*rk;g+=(.19+.04*n-g)*rk;b+=(.13-b)*rk;r+=(.2+.03*n-r)*ar;g+=(.15+.02*n-g)*ar;b+=(.12-b)*ar;
 const k=tr*(1-rk)*(1-.7*ar);r+=(.26-r)*k;g+=(.18-g)*k;b+=(.12-b)*k;cl[i*3]=r;cl[i*3+1]=g;cl[i*3+2]=b}
 g2.setAttribute('color',new T.BufferAttribute(cl,3));g2.computeVertexNormals();
-const gr=new T.Mesh(g2,new T.MeshStandardMaterial({map:gtx,vertexColors:true,roughness:.95,polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:4}));gr.receiveShadow=true;G.add(gr)}
+addTerrainTiles(T,G,g2,new T.MeshStandardMaterial({map:gtx,vertexColors:true,roughness:.95,polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:4}),'yaksha')}
 
 /* ---- Marg ke sookhe ped, patthar, haddiyan ---- */
 const brG=new T.CylinderGeometry(.05,.1,1,5);brG.translate(0,.5,0);

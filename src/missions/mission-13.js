@@ -40,7 +40,7 @@ let r=pr*(1-k)+gr*k,g=pg*(1-k)+gg_*k,b=pb*(1-k)+gb*k;
 if(c>0){r+=(.13-r)*c*.9;g+=(.1-g)*c*.9;b+=(.08-b)*c*.9}
 cl[i*3]=r;cl[i*3+1]=g;cl[i*3+2]=b}
 g2.setAttribute('color',new T.BufferAttribute(cl,3));g2.computeVertexNormals();
-const gr2=new T.Mesh(g2,new T.MeshStandardMaterial({map:gt2,vertexColors:true,roughness:.95,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2}));gr2.receiveShadow=true;sc.add(gr2)}
+addTerrainTiles(T,sc,g2,new T.MeshStandardMaterial({map:gt2,vertexColors:true,roughness:.95,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2}),'south')}
 
 /* ---- Jungle: ped (marg ke saath halka, Tataka Vana mein ghana aur kaala) ---- */
 const BG=(()=>{const out=[];for(let i=0;i<BZ.length;i++)out.push(BZ[i]);return out})();

@@ -66,13 +66,13 @@ const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttr
 const gt=cvs(256,256,(g,w,h)=>{g.fillStyle='#bdbdbd';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){const v=150+R()*100|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}
 for(let i=0;i<180;i++){g.strokeStyle=`rgb(${200+R()*55|0},${150+R()*60|0},${90+R()*50|0})`;g.beginPath();const x=R()*w,y=R()*h,a=R()*6.28;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*7,y+Math.sin(a)*7);g.stroke()}});
 gt.repeat.set(90,85);
-const gg=new T.PlaneGeometry(280,270,200,190);gg.rotateX(-Math.PI/2);gg.translate(0,0,-90);
+{const gg=new T.PlaneGeometry(280,270,200,190);gg.rotateX(-Math.PI/2);gg.translate(0,0,-90);
 {const P=gg.attributes.position,col=new Float32Array(P.count*3);
 for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);P.setY(i,H(x,z));
 const d=Math.abs(x-tx(z))+Math.sin(x*1.3)*Math.sin(z*1.1)*.5,k0=Math.min(sm(1.6,3.4,d),x<-84?sm(1.6,3.4,Math.abs(z-PZ12(x))+Math.sin(x*1.3)*Math.sin(z*1.1)*.5):1),pd=Math.abs(z-AZ),k=(x>tx(AZ)&&x<AX-6&&pd<1.9)?k0*sm(.9,1.9,pd):k0,n=.5+.5*Math.sin(x*.4)*Math.sin(z*.37);
 col[i*3]=.42*(1-k)+(.17+.07*n)*k;col[i*3+1]=.31*(1-k)+(.30+.1*n)*k;col[i*3+2]=.21*(1-k)+.11*k;const ay=1-sm(36,48,Math.hypot(x-YX,z-YZ));if(ay>0){col[i*3]+=(.46-col[i*3])*ay;col[i*3+1]+=(.40-col[i*3+1])*ay;col[i*3+2]+=(.24-col[i*3+2])*ay}}
 gg.setAttribute('color',new T.BufferAttribute(col,3));gg.computeVertexNormals()}
-const ground=new T.Mesh(gg,new T.MeshStandardMaterial({map:gt,vertexColors:true,roughness:.95}));ground.receiveShadow=true;sc.add(ground);
+addTerrainTiles(T,sc,gg,new T.MeshStandardMaterial({map:gt,vertexColors:true,roughness:.95}),'base');}
 
 /* ---- Trees ---- */
 const bark=cvs(64,128,(g,w,h)=>{g.fillStyle='#5a4636';g.fillRect(0,0,w,h);for(let i=0;i<160;i++){const v=40+R()*60|0;g.fillStyle=`rgba(${v},${v*.8|0},${v*.6|0},.55)`;g.fillRect(R()*w,0,1+R()*3,h)}});

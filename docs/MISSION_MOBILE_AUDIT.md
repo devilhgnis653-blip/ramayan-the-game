@@ -40,7 +40,7 @@ All rows are **authored in source, full normal-play completion unverified**. Sou
 
 | # | Mission | Source | Normal-play gate | Status |
 |---:|---|---|---|---|
-| 1 | Putrakameshti Yajna | 333–528 | Collect 5 herbs + 6 wood, auto-collect while walking, yajna kund, finish overlay and save/next | 11/11 pickups verified; ashram finish/save/continue open |
+| 1 | Putrakameshti Yajna | 333–528 | Collect 5 herbs + 6 wood, auto-collect while walking, yajna kund, finish overlay and save/next | Genuine M1 completion, Continue and guest reload verified; physical Android open |
 | 2 | Gurukul Shiksha | 529–655 | Meet guru, well→kalash, three dummies × three strikes, return guru; no unrelated HUD | Entry rendered; full clear open |
 | 3 | Gurukul Basics | 656–755 | Sword/shield, 3 sparring rounds, hold block & correct recovery-strike windows, loss/retry, guru | Open |
 | 4 | Target Practice | 756–984 | Bow pickup/draw/release, 3 moving-target rounds including clay launchers, ammo depletion/retry, guru | Open |
@@ -84,3 +84,29 @@ Main/live remain unchanged; no hosted CI runs. Existing README.txt retained as a
 ### Batch 2 genuine-play follow-up
 
 Exact collision/runtime commit `32c65d41e54ab994fcd05631de04f552502edff7` built locally and opened in fresh 390×720 portrait touch-emulated Chromium software renderer with an isolated local profile and all off-origin network blocked. Guest selected the visible Mission 1 card. Normal touch joystick at in-game 10× speed navigated a route guided by read-only authored world observations; no positions, objectives, inventory or save data were written by the test. All **5/5 Tulsi herbs and 6/6 firewood bundles** were collected (128 touch movement updates by the final pickup), after which the HUD correctly changed to `Rishi:`. On the return route the deliberately bounded 330-second test ended at player position approximately (2.29, -85.74), **17m from Rishi**, frame counter 452, no remaining pickups, 0 page errors or off-origin/blocked requests. The objective was not completed; completion marker remained 0 and `ft_p_Atithi` was null, correctly **not falsely awarded**. No finish overlay, Continue or persisted progress claimed. Next run should use a longer local play budget or the faster terrain candidate and finish the same normal route. These browser timings/frame counts are not physical FPS. 
+
+## Implementation batch 3 — exact terrain tiling and genuine Mission 1 clear
+
+- [x] Split all five completed indexed terrain planes into ~120m tiles using `src/core/terrain.js`. Original positions, precomputed seam normals, original texture UVs, vertex colors, per-cell index/winding and parent group retained. No geometry resampling, texture changes, RNG changes, scene/mission redesign, or new dependency. Meshes share each original receive-only material and **do not cast shadows** (as authored); each has a conservative actual geometry bounding sphere and ordinary Three.js r128 frustum culling. No manual distance cutoff.
+- [x] Browser fixture on actual authored terrain: base 9 tiles/76,000 triangles, west 24/96,256, south 30/114,912, Dandaka 33/129,528, Yaksha 32/45,668. **All 462,364 source triangles retained and all attribute/index checks exact, zero mismatches.** 128 tiles total. Only seam vertices are duplicated (233,617→241,902, +3.55%); terrain remains eagerly generated on CPU. Tested 80m alternative (262 meshes, +13–19 draws/pose), selected 120m for lower draw/object overhead. 7/7 local Node tests pass; deterministic offline export has 23 entry dependencies.
+- [x] Same-camera isolated 360×240 DPR1 software Chromium diagnostic versus pre-tiling runtime `32c65d41e54ab994fcd05631de04f552502edff7`; both scenes use identical fixture random seed and poses, unchanged shadows/materials. Every sampled pose submitted fewer triangles. **Terrain triangle evaluations 1,628,592→439,744 across ten samples (~73.0% fewer); whole-scene 9,213,712→8,024,864 (~12.9% fewer)**. Draw count tradeoff +7–10 per pose (aggregate 4,045→4,128); after ten fixtures renderer uploaded geometry counter 2,484→2,563, not memory bytes. No claim of actual phone FPS, sustained elapsed improvement, memory footprint or reliable startup latency.
+
+| Matched camera | Full-scene triangles old→new | Draw calls old→new |
+|---|---:|---:|
+| M1 spawn | 951,334→858,466 | 2,041→2,048 |
+| M2 Gurukul | 1,006,424→788,364 | 758→765 |
+| M12 west route | 780,284→720,892 | 88→96 |
+| M13 south | 816,928→735,010 | 310→317 |
+| M14 Dandaka | 933,551→844,919 | 145→154 |
+| M15 east | 914,973→886,525 | 409→419 |
+| West terrain join | 854,694→731,534 | 58→66 |
+| South join | 873,376→734,512 | 61→69 |
+| Dandaka join | 1,046,799→844,689 | 84→94 |
+| Yaksha join | 1,035,349→879,953 | 91→100 |
+
+- [x] Matched actual framebuffer samples: 8 of 10 poses byte-exact; M2 differed at 161/86,400 pixels with at most **1 channel unit**, Yaksha join at 1 pixel with max channel difference 9. These tiny raster-rounding/order differences are documented rather than claiming total pixel identity. Reusable `tests/browser-terrain-parity.cjs` compares the current export against a separately built baseline; it checks exact source geometry and tightly bounded visual parity on the same renderer.
+- [x] Post-tiling authored-world fixture rechecked: exact ordered 6,501 collider arrays, 11 pickup coordinates, RNG seed, logical root object count (836) and every originally authored top-level instance matrix digest unchanged, 1,545 collision probes still 0 mismatches. Root object count normalized for the intentionally split terrain meshes; original data fixture not altered. 0 external/blocked requests.
+- [x] **Genuine full Mission 1 play and persistence:** fresh 390×720 DPR1 touch browser, normal Guest→Mission 1 card; actual 10× joystick movements only with read-only world observations. Collected 5/5 Tulsi and 6/6 firewood bundles, walked back to yajna/Rishi, saw `✅ Mission 1 poora` and actual completion overlay at position ~6.77,-75.44. Atithi save became exactly `{"1":1}` **before** Continue. Tapped Continue normally and reached Mission 2; Missions→reload→Guest showed only M1 Complete and all other 14 cards directly selectable as authored. 144 joystick updates, ~306.64m traveled, 470 rendered frames at completion, 307.827 seconds elapsed in this one bounded cloud play (not a frame-pacing/FPS or native device result); zero page errors or blocked requests. No direct writes to player positions, objectives, inventory or save data. `tests/browser-play-mission-01.cjs` preserves the tested route as an optional local-only fixture. M2 full clear and remaining 14 mission clears remain open.
+- [ ] Next: conservative per-instance-pack bounds to enable existing camera/shadow frustum culling without changing RNG/geometry or increasing draw calls; split oversized vegetation packs only if measured worthwhile. Test actual M2 water/dummies/Guru completion and other authored routes. Real device WebView startup, Android FPS/memory/background recovery and final APK/release remain unverified.
+
+Main and production untouched, no GitHub Actions or deployment triggered.

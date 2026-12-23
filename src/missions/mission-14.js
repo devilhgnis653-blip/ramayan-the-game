@@ -47,7 +47,7 @@ const tw=(1-k)*(1-.75*sx);r+=(.22+.2*dr-r)*tw;g+=(.17+.14*dr-g)*tw;b+=(.12+.09*d
 r+=(.11-r)*lr*.85;g+=(.09-g)*lr*.85;b+=(.07-b)*lr*.85;
 cl[i*3]=r;cl[i*3+1]=g;cl[i*3+2]=b}
 g2.setAttribute('color',new T.BufferAttribute(cl,3));g2.computeVertexNormals();
-const gr2=new T.Mesh(g2,new T.MeshStandardMaterial({map:gt2,vertexColors:true,roughness:.95,polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:4}));gr2.receiveShadow=true;G.add(gr2)}
+addTerrainTiles(T,G,g2,new T.MeshStandardMaterial({map:gt2,vertexColors:true,roughness:.95,polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:4}),'dandaka')}
 
 /* ---- Sookha Dandaka jungle: patle ped, mare hue ped, kaante-jhaadi, patthar, sookhi ghaas, deemak ke tile ---- */
 function gen(n,zl,zh,sp,acc,hl,hh){const out=[];for(let k=0;out.length<n&&k<n*40;k++){const z=rb(zl,zh),x=Math.max(26,Math.min(332,PX14(z)+rb(-sp,sp)));if(rs()>acc)continue;

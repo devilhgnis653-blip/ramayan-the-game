@@ -32,7 +32,7 @@ const k=k0*(1-.85*c);
 cl[i*3]=.42*(1-k)+(.17+.07*n)*k;cl[i*3+1]=.31*(1-k)+(.30+.1*n)*k;cl[i*3+2]=.21*(1-k)+.11*k;
 if(c>0){cl[i*3]+=(.30-cl[i*3])*c*.8;cl[i*3+1]+=(.40-cl[i*3+1])*c*.8;cl[i*3+2]+=(.15-cl[i*3+2])*c*.8}}
 g2.setAttribute('color',new T.BufferAttribute(cl,3));g2.computeVertexNormals();
-const gr2=new T.Mesh(g2,new T.MeshStandardMaterial({map:gt2,vertexColors:true,roughness:.95}));gr2.receiveShadow=true;sc.add(gr2)}
+addTerrainTiles(T,sc,g2,new T.MeshStandardMaterial({map:gt2,vertexColors:true,roughness:.95}),'west')}
 
 /* ---- Far-west jungle: ped, ferns, patthar ---- */
 {const FT=[],cs=[];for(let n=0;FT.length<1000&&n<40000;n++){const x=rb(M12X-150,-142),z=Math.max(-248,Math.min(68,PZ12(x)+rb(-88,88)));
