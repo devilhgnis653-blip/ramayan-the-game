@@ -152,7 +152,7 @@ M.step=1;M.fi=0;M.got=0;M.wi=0;M.lw=-1;M.warn=0;M.burst=0;M.dip=0;S.x=0;S.z=18.8
 function start(){M5.stop();M6.stop();M7.stop();M8.stop();M9.stop();M.on=true;resetAll();
 for(const i of['m2p','m3p','m4p','m5p','m6p','m7p','m8p','m8v','m9p'])$(i).style.display='none';$('m10p').style.display=$('m10b').style.display='';
 missionTimeout(()=>say('📜 Mission 10 · Departure from Ayodhya','Raja Dasharath ne Maharshi Vishwamitra ke saath jaane ki anumati de di hai. Pehle mahal ke uttar-pashchim mein <b>Shastragar</b> jaakar <b>hathiyar pack</b> karo, phir <b>royal parivar</b> se vida lo aur Maharshi ke saath <b>prasthan</b> karo.',12000),400)}
-function stop(){M.on=false;M.step=0;$('m10p').style.display=$('m10b').style.display=$('m10d').style.display='none';bm.visible=false;VM.visible=false;pt.visible=false;L.mv=false}
+function stop(){M.on=false;M.step=0;M.dip=0;$('m10p').style.display=$('m10b').style.display=$('m10d').style.display='none';bm.visible=false;VM.visible=false;pt.visible=false;L.mv=false}
 function grab(it){it.got=true;it.st=1;it.fl=0;it.ring.visible=false;it.beam.visible=false;M.got++;blip(660,990);toast(it.ic+' '+it.nm+' pack hua ('+M.got+'/4)');hud();
 if(M.got>=4){M.step=3;M.fi=0;hud();missionTimeout(()=>{if(M.on&&M.step===3)say('Lakshman','Bhaiya, sab hathiyar pack ho gaye! Ab chaliye — <b>Mata Kaushalya, Mata Sumitra, Mata Kaikeyi</b> aur <b>Bharat–Shatrughna</b> Vidai Aangan (mahal ke uttar-purv) mein aapka intezaar kar rahe hain. Phir Guru Vashistha aur Pitashri.',12000)},900)}}
 function pr(){if(!M.on||!started||won||M.step!==3)return;const f=FD[M.fi];if(dpl(f.x,f.z)>f.r)return toast('🙏 Unke paas jao');
@@ -191,7 +191,7 @@ $('m10s').textContent=M.step>5?'Poora ✅':M.step===2?'2/5 Hathiyar '+M.got+'/4'
 const a=$('oa');if(M.step>5){$('og').textContent='✅ Mission 10 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
 const t=tgt(),dx=YX+t[0]-P.x,dz=YZ+t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
 bm.visible=true;bm.position.set(YX+t[0],H(YX+t[0],YZ+t[1])+20,YZ+t[1])}
-function cam_(){if(M.dip<=0)return;const k=Math.sin(Math.min(1,M.dip)*Math.PI);cam.rotation.x-=k*.32;cam.position.y-=k*.28}
+function cam_(){if(!M.on||M.dip<=0)return;const k=Math.sin(Math.min(1,M.dip)*Math.PI);cam.rotation.x-=k*.32;cam.position.y-=k*.28}
 function anim(t,dt){const on=M.on;if(!on&&Math.hypot(P.x-YX,P.z-YZ)>90)return;
 for(const f of FLG)f.rotation.y=f.userData.r+Math.sin(t*3+f.userData.i)*.25;M.em.rotation.z=t*.25;
 for(const it of IT){if(it.st===2)continue;
