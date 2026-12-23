@@ -32,7 +32,9 @@ if(started&&!won){const s2=((performance.now()-t0)/1000)|0;$('tm').textContent=M
 if(activeMission===1)MM.tick(px0,pz0);else if(activeMission&&activeMission!==7&&activeMission!==15)missionModules[activeMission].tick(dt);
 M7.tick();M15.tick(dt);
 }
-(function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(!started||document.hidden)return;gt_+=dt;U.value=gt_;MM.anim(gt_,dt);M2.anim(gt_,dt);M3.anim(gt_,dt);M4.anim(gt_,dt);M5.anim(gt_,dt);M6.anim(gt_,dt);M7.anim(gt_,dt);M8.anim(gt_,dt);M9.anim(gt_,dt);M10.anim(gt_,dt);M11.anim(gt_,dt);M12.anim(gt_,dt);M13.anim(gt_,dt);M14.anim(gt_,dt);M15.anim(gt_,dt);
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(gameStartup.failed()||!started||document.hidden)return;gt_+=dt;U.value=gt_;MM.anim(gt_,dt);M2.anim(gt_,dt);M3.anim(gt_,dt);M4.anim(gt_,dt);M5.anim(gt_,dt);M6.anim(gt_,dt);M7.anim(gt_,dt);M8.anim(gt_,dt);M9.anim(gt_,dt);M10.anim(gt_,dt);M11.anim(gt_,dt);M12.anim(gt_,dt);M13.anim(gt_,dt);M14.anim(gt_,dt);M15.anim(gt_,dt);
 shaftM.opacity=.035+.02*Math.sin(gt_*.3);pl.intensity=1.3+.2*Math.sin(gt_*5);
 for(const s of mist)s.position.x=s.userData.x+Math.sin(gt_*.05+s.userData.i)*6;
 update(dt);rn.render(sc,cam)})();
+
+gameStartup.complete();
