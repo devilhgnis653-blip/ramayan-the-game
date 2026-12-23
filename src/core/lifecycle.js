@@ -2,7 +2,7 @@
 const missionModules=[null,MM,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13,M14,M15];
 function releaseInput(){for(const k of Object.keys(K))K[k]=0;drag=false;jid=lid=null;jx=jy=0;jb.style.display='none';jk.style.transform='';P.vx=P.vz=0;setAuto(false);for(const m of missionModules)m?.cancelInput?.()}
 function leaveMission(){
- cancelMissionTimers();if(activeMission)missionModules[activeMission].stop();
+ document.body.classList.remove('mission-15');cancelMissionTimers();if(activeMission)missionModules[activeMission].stop();
  activeMission=completedMission=0;started=false;won=false;releaseInput();
  for(let i=1;i<=15;i++){$('m'+i+'p').style.display='none';$('m'+i+'win').style.display='none'}
  for(const id of ['win','m15lose','dlg','toast','m7q','missionMenu','m8v','m10b','m12b','m12z','m13b','m14b','m15b','m15bs'])$(id).style.display='none';
@@ -28,7 +28,7 @@ function launchMission(id,direct){
  // Missions 1–12 have authored direct-menu spawns. Continue normally retains the
  // ending location, except the original 10→11 crossing teleport.
  if(direct||id===11)spawnForMission(id);
- activeMission=id;missionModules[id].start();P.y=H(P.x,P.z)+1.7;
+ activeMission=id;if(id===15)document.body.classList.add('mission-15');missionModules[id].start();P.y=H(P.x,P.z)+1.7;
  $('go').click();$('missionMenu').style.display='';clock.getDelta();
 }
 MM.stop(); // Mission 1 pickup markers are not active before selecting it.

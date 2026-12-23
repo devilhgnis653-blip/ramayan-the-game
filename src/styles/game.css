@@ -11,8 +11,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;font-size:12px;opacity:.75;pointer-events:none}
 #jb{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);display:none;pointer-events:none}
 #jk{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55)}
-.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,16,12,.55);backdrop-filter:blur(3px);padding:20px;text-align:center}
-.card{max-width:440px}
+.ov{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;background:rgba(10,16,12,.55);backdrop-filter:blur(3px);padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
+.card{max-width:440px;margin:auto}
 h1{font-size:28px;margin:0 0 8px}
 p{line-height:1.5;margin:8px 0;opacity:.92}
 button{margin-top:14px;font-size:17px;padding:12px 26px;border:0;border-radius:99px;background:var(--ac);color:#1b1b10;font-weight:700}
@@ -84,3 +84,16 @@ button{margin-top:14px;font-size:17px;padding:12px 26px;border:0;border-radius:9
 #m12o{border:3px solid rgba(255,225,140,.9);box-shadow:0 0 16px rgba(255,200,80,.7)}#m12q{background:radial-gradient(circle,rgba(255,240,190,.8),rgba(255,170,60,.3) 70%,rgba(255,150,40,0));transform:translate(-50%,-50%) scale(.3)}
 #m12r u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 40px serif;color:#fff3d0;text-decoration:none;text-shadow:0 0 12px #ff9a20}
 #m12t{margin-top:8px;font-size:15px;text-shadow:0 1px 4px #000}#m12z .bb{width:150px;height:8px;margin-top:6px}
+/* Dharma Focus shares the upper-right slot with the M15 secondary action.
+   Keep all three available on M15; compact landscape uses one lower row so
+   neither the gameplay buttons nor top speed controls are cropped/covered. */
+body.mission-15 #m7d{right:106px}
+@media (orientation:landscape) and (max-height:360px) and (pointer:coarse){
+ #swb,#m3a,#m3b,#m4d,#m5d,#m7d,#m8s,#m8d,#m9d,#m10d,#m12d,#m13d,#m15d,#m15e{
+  width:58px!important;height:58px!important;font-size:26px!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;
+  right:calc(env(safe-area-inset-right,0px) + 12px)!important
+ }
+ #m3b,#m8s,#m15e{right:calc(env(safe-area-inset-right,0px) + 80px)!important}
+ #m7d,body.mission-15 #m7d{right:calc(env(safe-area-inset-right,0px) + 148px)!important}
+}
