@@ -130,7 +130,7 @@ FB.scale.setScalar(.6);FB.visible=false;cam.add(FB);
 const bm=new T.Mesh(new T.CylinderGeometry(.35,.35,40,12,1,true),new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}));bm.visible=false;sc.add(bm);
 
 /* ---- logic ---- */
-const M={on:false,step:0,r:0,h:0,ar:0,live:false,bow:false};
+const M={on:false,step:0,r:0,h:0,ar:0,live:false,bow:false,waiting:''};
 let draw=false,pow=0,cd=0,kick=0,t4=0,lt=1,pull=0,tw=false;
 const ARR=[10,10,12],NEED=[3,4,5],SL=['','1/5 Guru se milo','2/5 Dhanush stand','3/5 Shooting pad','','5/5 Guru ko pranam'];
 const GP=[BX-3.5,BZ+12.5],SP=[BX-7,BZ+12.5],CP=[BX,BZ+10];
@@ -138,11 +138,11 @@ function clear(){for(const tg of TG){tg.alive=false;tg.on=false;tg.g.visible=fal
 function setup(r){clear();const R=TG.filter(x=>x.k==='rail'),
 cf=r===0?[[0,8,.5,0,2.3,0],[0,8,.5,2.1,2.8,0],[0,8,.5,4.2,2.3,0]]:r===1?[[0,8.5,.85,0,2.4,.4],[0,8.5,.85,3.1,2.9,.4],[1,9.2,-.65,1,2.9,.5],[1,9.2,-.65,4.1,2.4,.5]]:[];
 cf.forEach((c,i)=>{const tg=R[i];Object.assign(tg,{lane:c[0],A:c[1],w:c[2],ph:c[3],y0:c[4],bob:c[5],z:RZ[c[0]],on:true,alive:true,rs:0});tg.g.visible=true})}
-function startRound(){M.h=0;M.live=false;M.ar=ARR[M.r];setup(M.r);t4=2.4;toast('\uD83C\uDFF9 Round '+(M.r+1)+'/3 \u2014 taiyaar ho jao!')}
+function startRound(){M.waiting='';M.h=0;M.live=false;M.ar=ARR[M.r];setup(M.r);t4=2.4;toast('\uD83C\uDFF9 Round '+(M.r+1)+'/3 \u2014 taiyaar ho jao!')}
 function roundWin(){M.live=false;clear();lit(LN[M.r],true);M.r++;blip(660,990);missionTimeout(()=>blip(880,1320),300);
 if(M.r>=3){M.step=5;say(GN,'Shabash, vatsa! Teeno rounds mein chalte lakshya bhed diye. Ab mere paas aao.',9000)}
-else{say(GN,'Uttam! Round '+M.r+' jeeta. '+(M.r===1?'Ab do patriyon par aur tez lakshya \u2014 dhyan se!':'Ab hawa mein uchhalte clay \u2014 unki chaal ke aage nishana lo!'),6500);missionTimeout(()=>{if(M.on&&M.step===4)startRound()},3800)}}
-function roundFail(){M.live=false;clear();say(GN,'Dhairya rakho, vatsa. Dhanush poora kheencho aur lakshya ki chaal ke thoda aage nishana lo \u2014 phir se koshish karo!',6500);missionTimeout(()=>{if(M.on&&M.step===4)startRound()},3200)}
+else{M.waiting='next';say(GN,'Uttam! Round '+M.r+' jeeta. '+(M.r===1?'Ab do patriyon par aur tez lakshya \u2014 dhyan se!':'Ab hawa mein uchhalte clay \u2014 unki chaal ke aage nishana lo!'),6500);missionTimeout(()=>{if(M.on&&M.step===4)startRound()},3800)}}
+function roundFail(){M.waiting='retry';M.live=false;clear();say(GN,'Dhairya rakho, vatsa. Dhanush poora kheencho aur lakshya ki chaal ke thoda aage nishana lo \u2014 phir se koshish karo!',6500);missionTimeout(()=>{if(M.on&&M.step===4)startRound()},3200)}
 function hitT(tg){const v={x:tg.vx,y:tg.vy,z:tg.vz};shatter(BX+tg.x,BY+tg.y,BZ+tg.z,v);tg.alive=false;tg.g.visible=false;tg.rs=1.3;
 if(M.step===4&&M.live){M.h++;blip(660,990);toast('\uD83C\uDFAF Nishana laga! '+M.h+'/'+NEED[M.r]);if(M.h>=NEED[M.r])roundWin()}}
 function dstart(){if(!M.on||!M.bow||M.step<3||M.step>5||cd>0||draw)return;if(M.step===4&&M.live&&M.ar<=0)return;draw=true;pow=0;tw=false}
@@ -171,10 +171,10 @@ if(a.life>6||Math.hypot(a.p.x-BX,a.p.z-BZ)>120){a.on=false;a.g.visible=false;con
 a.g.position.copy(a.p);if(!a.stuck)a.g.lookAt(a.p.x+a.v.x,a.p.y+a.v.y,a.p.z+a.v.z)}}
 function launch(){const tg=TG.find(x=>x.k==='fly'&&!x.alive);if(!tg)return;const s=rs()<.5?-1:1;
 Object.assign(tg,{alive:true,on:true,x:s*12.2,y:1.6,z:rb(-4.5,-1.5),vx:-s*rb(6.2,7.8),vy:rb(9,10.6),vz:rb(-1.6,-.5)});tg.g.visible=true;LA[s<0?0:1].k=1;blip(260,420)}
-function start(){M.on=true;M.step=1;M.r=0;M.h=0;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;tools.visible=true;LN.forEach(m=>lit(m,false));clear();
+function start(){M.waiting='';M.on=true;M.step=1;M.r=0;M.h=0;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;tools.visible=true;LN.forEach(m=>lit(m,false));clear();
 $('m4p').style.display='';$('m2p').style.display=$('m3p').style.display='none';
 missionTimeout(()=>say('\uD83D\uDCDC Mission 4 \u00B7 Target Practice','<b>Dhanurvidya Maidan</b> (trail ke east side, <b>DHANURVIDYA</b> sign) mein Guru Vashistha ke paas jao. Training bow se <b>chalte clay targets</b> par nishana lagana hai!',11000),400)}
-function stop(){M.on=false;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;clear();for(const a of AR){a.on=false;a.g.visible=false}for(const f of FR){f.life=0;f.m.visible=false}FB.visible=bm.visible=false;cam.fov=70;cam.updateProjectionMatrix();$('m4x').style.display=$('m4d').style.display=$('m4p').style.display='none'}
+function stop(){M.waiting='';M.on=false;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;clear();for(const a of AR){a.on=false;a.g.visible=false}for(const f of FR){f.life=0;f.m.visible=false}FB.visible=bm.visible=false;cam.fov=70;cam.updateProjectionMatrix();$('m4x').style.display=$('m4d').style.display=$('m4p').style.display='none'}
 function tgt(){const s=M.step;if(s===1||s===5)return[GP[0],GP[1],GN];if(s===2)return[SP[0],SP[1],'Dhanush stand'];if(s===3)return[CP[0],CP[1],'Shooting pad'];return null}
 function tick(){if(!M.on)return;const s=M.step;
 if(s===1&&dd(GP)<4.2){M.step=2;say(GN,'Pranam, vatsa! Aaj ka paath hai <b>dhanurvidya</b> \u2014 chalte hue lakshya par nishana. Pehle <b>dhanush stand</b> se training bow aur tarkash uthao.',10000)}
@@ -182,10 +182,10 @@ else if(s===2&&dd(SP)<2.6){M.bow=true;tools.visible=false;M.step=3;blip(500,800)
 else if(s===3&&dd(CP)<2.4){M.step=4;startRound()}
 else if(s===4&&M.live&&M.ar<=0&&!AR.some(a=>a.on&&!a.stuck))roundFail();
 else if(s===5&&dd(GP)<4.2){M.step=6;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(GN,'Sadhu! Tumhara nishana ab chalte lakshya ko bhi bhed leta hai. Dhanurvidya ka mera ashirwad tumhare saath hai.',9000);markMissionComplete(4);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m4win').style.display='flex'},3500)}
-$('m4s').textContent=M.step>5?'Poora \u2705':M.step===4?'Round '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar:SL[M.step];
+$('m4s').textContent=M.step>5?'Poora \u2705':M.step===4?(M.waiting?'Round '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agla round — taiyaar'):'Round '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar):SL[M.step];
 const t=tgt(),a=$('oa');
 if(M.step>5){$('og').textContent='\u2705 Mission 4 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-if(M.step===4){$('og').textContent='Lakshya:';$('od').textContent=M.h+'/'+NEED[M.r];a.style.display='none';bm.visible=false;return}
+if(M.step===4){$('og').textContent=M.waiting?'Taiyaar:':'Lakshya:';$('od').textContent=M.waiting?'--':M.h+'/'+NEED[M.r];a.style.display='none';bm.visible=false;return}
 const dx=t[0]-P.x,dz=t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
 const sm4=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 function anim(t,dt){
@@ -216,7 +216,7 @@ kick=Math.max(0,kick-dt*5);pull+=((draw?pow*.42:0)-pull)*Math.min(1,dt*(draw?10:
 FB.visible=on;FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
 sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4;fa.visible=on&&(draw||cd<=0);
 const fv=on?70-10*(pull/.42):70;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}
-$('m4x').style.display=on?'block':'none';$('m4pw').style.width=(draw?pow*100:0)+'%';$('m4ar').textContent='\uD83C\uDFF9 '+(M.step===4?M.ar:'\u221E');
+$('m4x').style.display=on?'block':'none';$('m4pw').style.width=(draw?pow*100:0)+'%';$('m4ar').textContent='\uD83C\uDFF9 '+(M.step===4?(M.waiting?'—':M.ar):'\u221E');
 $('m4d').style.display=on&&isTouch?'block':'none';bm.material.opacity=.16+.08*Math.sin(t*3)}
 addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.tagName!=='INPUT'&&!e.repeat)dstart()});
 addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='Space')drel()});

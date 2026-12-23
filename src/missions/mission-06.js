@@ -113,32 +113,32 @@ const lit=(m,on)=>{m.color.setHex(on?0xffd070:0x553322);m.emissive.setHex(on?0xf
 const bm=new T.Mesh(new T.CylinderGeometry(.35,.35,40,12,1,true),new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}));bm.visible=false;sc.add(bm);
 
 /* ---- logic ---- */
-const M={on:false,step:0,r:0,rd:false,lap:0,cn:0,t:0,pen:0,fin:0};
+const M={on:false,step:0,r:0,rd:false,lap:0,cn:0,t:0,pen:0,fin:0,waiting:''};
 let cx=PK[0],cz=PK[1],hd=Math.PI/2,sp=0,st=0,gal=0,galR=0,cdn=0,endT=0,cyaw=0,pa=-9,sR=0,offR=0,vR=0,tRf=0,ph=3,ldt=.016,bump=0;
 const LAPS=[1,1,2],RVS=[8.6,10,11.2],NOB=[0,10,14],OFF=[-1.9,1.9,0,1.9,-1.9,0],SL=['','1/4 Sumantra se milo','2/4 Training rath','','4/4 Sumantra ko pranam'];
 function setObs(r){OB.forEach((o,k)=>{const n=NOB[r];o.hit=false;o.life=0;if(k>=n){o.on=false;o.g.visible=false;return}o.on=true;o.s=(k+.5)*L/n;o.off=OFF[k%6];const q=pp(o.s);o.x=WX(q,1,o.off);o.z=WZ(q,1,o.off);o.g.visible=true;o.g.position.set(o.x,YH,o.z);o.g.rotation.set(0,Math.atan2(-q[2],-q[3]),0)})}
 function hiCk(){ckM.forEach((m,i)=>m.emissiveIntensity=(M.rd&&i===M.cn%8)?.9:0);const c=CK[M.cn%8];bm.position.set(c.x,YH+20,c.z)}
-function startRun(){const q=pp(0);cx=YX+q[0];cz=YZ+q[1];hd=Math.atan2(-q[2],-q[3]);cyaw=hd;sp=0;st=0;M.lap=0;M.cn=0;M.t=0;M.pen=0;M.fin=0;ph=0;cdn=3.6;pa=-9;sR=-5;offR=1.6;vR=RVS[M.r];tRf=(L*LAPS[M.r]+5)/RVS[M.r];setObs(M.r);hiCk();bm.visible=true;RV_.g.visible=true;
+function startRun(){M.waiting='';const q=pp(0);cx=YX+q[0];cz=YZ+q[1];hd=Math.atan2(-q[2],-q[3]);cyaw=hd;sp=0;st=0;M.lap=0;M.cn=0;M.t=0;M.pen=0;M.fin=0;ph=0;cdn=3.6;pa=-9;sR=-5;offR=1.6;vR=RVS[M.r];tRf=(L*LAPS[M.r]+5)/RVS[M.r];setObs(M.r);hiCk();bm.visible=true;RV_.g.visible=true;
 toast('🐎 Daud '+(M.r+1)+'/3 — taiyaar! '+LAPS[M.r]+' parikrama'+(NOB[M.r]?', '+NOB[M.r]+' rukavat':''))}
 function stopRider(){M.rd=false;bm.visible=false;RV_.g.visible=false;ckM.forEach(m=>m.emissiveIntensity=0);OB.forEach(o=>{o.on=false;o.hit=false;o.life=0;o.g.visible=false});cam.fov=70;cam.updateProjectionMatrix();setPark()}
 function roundWin(){lit(LN[M.r],true);M.r++;blip(660,990);missionTimeout(()=>blip(880,1320),300);
 if(M.r>=3){stopRider();M.step=4;P.x=YX-1.2;P.z=YZ+31.5;P.vx=P.vz=0;yaw=Math.PI/2;pitch=0;say(SN,'Shabash, rajkumar! Teeno daud sampann — rath par tumhara niyantran adbhut hai. Ab mere paas aao.',9000)}
-else{say(SN,'Uttam! Daud '+M.r+' jeeti. '+(M.r===1?'Ab raste mein bhoose ki rukavatein hain — mod kaat kar nikalo!':'Ab do parikrama aur adhik rukavatein — Rajkumar Bharat bhi tez aa rahe hain!'),6500);missionTimeout(()=>{if(M.on&&M.step===3)startRun()},3800)}}
-function roundFail(r){say(SN,r||'Dhairya, rajkumar. Bharat pahle pahunch gaye. W se gati, A/D se mod, rukavat se bacho aur mod par gati thodi kam karo — phir se!',6500);missionTimeout(()=>{if(M.on&&M.step===3)startRun()},3300)}
-function start(){M5.stop();M.on=true;M.step=1;M.r=0;M.rd=false;ph=3;LN.forEach(m=>lit(m,false));OB.forEach(o=>{o.on=false;o.g.visible=false});RV_.g.visible=false;setPark();
+else{M.waiting='next';say(SN,'Uttam! Daud '+M.r+' jeeti. '+(M.r===1?'Ab raste mein bhoose ki rukavatein hain — mod kaat kar nikalo!':'Ab do parikrama aur adhik rukavatein — Rajkumar Bharat bhi tez aa rahe hain!'),6500);missionTimeout(()=>{if(M.on&&M.step===3)startRun()},3800)}}
+function roundFail(r){M.waiting='retry';say(SN,r||'Dhairya, rajkumar. Bharat pahle pahunch gaye. W se gati, A/D se mod, rukavat se bacho aur mod par gati thodi kam karo — phir se!',6500);missionTimeout(()=>{if(M.on&&M.step===3)startRun()},3300)}
+function start(){M.waiting='';M5.stop();M.on=true;M.step=1;M.r=0;M.rd=false;ph=3;LN.forEach(m=>lit(m,false));OB.forEach(o=>{o.on=false;o.g.visible=false});RV_.g.visible=false;setPark();
 $('m6p').style.display='';for(const i of['m2p','m3p','m4p','m5p'])$(i).style.display='none';
 missionTimeout(()=>say('📜 Mission 6 · Chariot Maneuvering','<b>Ayodhya nagar</b> (trail ke east side, <b>AYODHYA NAGAR</b> sign) ki bahri diwaron ke paas shahi sarathi Sumantra se milo. Training rath par diwaron ki parikrama karni hai!',11000),400)}
-function stop(){M.on=false;stopRider();$('m6p').style.display='none';$('oa').style.display='inline-block'}
+function stop(){M.waiting='';M.on=false;stopRider();$('m6p').style.display='none';$('oa').style.display='inline-block'}
 function tgt(){const s=M.step;if(s===1||s===4)return[GP[0],GP[1],SN];if(s===2)return[PK[0],PK[1],'Training rath'];return null}
 function tick(){if(!M.on)return;const s=M.step;
 if(s===1&&dd(GP)<4.2){M.step=2;say(SN,'Jai Shri Ram, rajkumar! Sarathi-vidya sikhni hai — Ayodhya ki <b>bahri diwaron ki parikrama</b>, rath par. Wahan khade <b>training rath</b> ke paas jao.',10000)}
 else if(s===2&&dd(PK)<4.5){M.rd=true;M.step=3;M.r=0;blip(500,800);say(SN,'Rath par sawar! <b>W</b> = gati, <b>S</b> = brake, <b>A / D</b> = mod (touch: left stick). Saffron <b>dwaron</b> se gujro, rukavat se bacho, mod par gati kam karo. Rajkumar Bharat se pehle pahuncho!',15000);startRun()}
 else if(s===4&&dd(GP)<4.2){M.step=5;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(SN,'Sadhu! Sarathi ke samaan rath ka niyantran. Ayodhya ka ashirwad tumhare saath hai.',9000);markMissionComplete(6);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m6win').style.display='flex'},3500)}
 let g=0;if(M.step===3){const c=CK[M.cn%8],ds=Math.hypot(cx-c.x,cz-c.z),sPl=M.cn*L/8+Math.max(0,L/8-ds);g=sPl-sR}
-$('m6s').textContent=M.step>4?'Poora ✅':M.step===3?'Daud '+(M.r+1)+'/3 · ⏱'+(M.t+M.pen).toFixed(1)+'s · ⚡'+Math.round(Math.abs(sp)*3.6)+' · 🏇 '+(g>=0?'+':'')+Math.round(g)+'m':SL[M.step];
+$('m6s').textContent=M.step>4?'Poora ✅':M.step===3?(M.waiting?'Daud '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agli daud — taiyaar'):'Daud '+(M.r+1)+'/3 · ⏱'+(M.t+M.pen).toFixed(1)+'s · ⚡'+Math.round(Math.abs(sp)*3.6)+' · 🏇 '+(g>=0?'+':'')+Math.round(g)+'m'):SL[M.step];
 const t=tgt(),a=$('oa');
 if(M.step>4){$('og').textContent='✅ Mission 6 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-if(M.step===3){$('og').textContent=ph===0?'Taiyaar:':'Parikrama '+(M.lap+1)+'/'+LAPS[M.r]+' · Dwar';$('od').textContent=ph===0?Math.max(0,Math.ceil(cdn))+'s':(M.cn%8)+'/8';a.style.display='none';return}
+if(M.step===3){$('og').textContent=M.waiting||ph===0?'Taiyaar:':'Parikrama '+(M.lap+1)+'/'+LAPS[M.r]+' · Dwar';$('od').textContent=M.waiting?'--':ph===0?Math.max(0,Math.ceil(cdn))+'s':(M.cn%8)+'/8';a.style.display='none';return}
 const dx=t[0]-P.x,dz=t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
 function cam_(){if(!M.on||!M.rd)return;let e=hd-cyaw;e=Math.atan2(Math.sin(e),Math.cos(e));cyaw+=e*Math.min(1,ldt*5);const f0=-Math.sin(cyaw),f1=-Math.cos(cyaw),bk=7.6+Math.abs(sp)*.12;
 cam.position.set(cx-f0*bk,YH+3.6+Math.abs(sp)*.03,cz-f1*bk);cam.lookAt(cx+f0*6,YH+1.7,cz+f1*6);const fv=68+Math.abs(sp)*.55;if(Math.abs(cam.fov-fv)>.1){cam.fov=fv;cam.updateProjectionMatrix()}}

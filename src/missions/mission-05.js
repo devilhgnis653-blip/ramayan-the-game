@@ -137,17 +137,17 @@ FB.scale.setScalar(.6);FB.visible=false;cam.add(FB);
 const bm=new T.Mesh(new T.CylinderGeometry(.35,.35,40,12,1,true),new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}));bm.visible=false;sc.add(bm);
 
 /* ---- logic ---- */
-const M={on:false,step:0,r:0,h:0,ar:0,live:false,bow:false,rd:false};
+const M={on:false,step:0,r:0,h:0,ar:0,live:false,bow:false,rd:false,waiting:''};
 let draw=false,pow=0,cd=0,kick=0,pull=0,tw=false,lx=-3,hz=25,hv=0,ph=0,cdn=0,gal=0,endT=0;
 const NEED=[4,6,6],ARR=[10,12,12],NT=[6,8,8],SL=['','1/5 Sumantra se milo','2/5 Dhanush stand','3/5 Shahi ghoda','','5/5 Sumantra ko pranam'];
 const GP=[SX+4,SZ+21],SP=[SX+9.5,SZ+24],HP=[SX-3,SZ+25.5];
 function clear(){for(const tg of TG){tg.alive=tg.on=false;tg.g.visible=false}for(const a of AR){a.on=false;a.g.visible=false}}
 function setup(r){clear();CF[r].forEach((c,i)=>{const tg=TG[i],side=c[0]>-3?1:-1;Object.assign(tg,{x:c[0],z0:c[1],z:c[1],A:c[2]||0,ph:c[3]||0,on:true,alive:true});tg.bd.rotation.z=side*Math.PI/2;tg.pole.position.x=side*.09})}
-function startRun(){ph=0;cdn=3.6;hv=0;lx=-3;hz=24.5;M.h=0;M.live=false;M.ar=ARR[M.r];setup(M.r);yaw=0;pitch=0;toast('\uD83D\uDC0E Run '+(M.r+1)+'/3 \u2014 taiyaar ho jao! '+NT[M.r]+' lakshya, '+NEED[M.r]+' bhedne hain')}
+function startRun(){M.waiting='';ph=0;cdn=3.6;hv=0;lx=-3;hz=24.5;M.h=0;M.live=false;M.ar=ARR[M.r];setup(M.r);yaw=0;pitch=0;toast('\uD83D\uDC0E Run '+(M.r+1)+'/3 \u2014 taiyaar ho jao! '+NT[M.r]+' lakshya, '+NEED[M.r]+' bhedne hain')}
 function roundWin(){clear();lit(LN[M.r],true);M.r++;blip(660,990);missionTimeout(()=>blip(880,1320),300);
 if(M.r>=3){M.rd=false;M.step=5;P.x=SX+2;P.z=SZ+22;P.vx=P.vz=0;yaw=Math.PI/2;pitch=0;HZ.g.position.set(HP[0],H(HP[0],HP[1]),HP[1]);say(SN,'Shabash, rajkumar! Teeno daud sampann \u2014 ghode par bhi tumhara nishana achook raha. Ab mere paas aao.',9000)}
-else{say(SN,'Uttam! Daud '+M.r+' jeeti. '+(M.r===1?'Ab dono taraf \u2014 nadi ki ore bhi lakshya hain!':'Ab lakshya khud chal rahe hain \u2014 unki chaal ke aage nishana lo!'),6500);missionTimeout(()=>{if(M.on&&M.step===4)startRun()},3800)}}
-function roundFail(){clear();say(SN,'Dhairya, rajkumar. '+NEED[M.r]+' lakshya bhedne the, tumne '+M.h+' bhede. Dhanush poora kheencho aur ghode ki gati ke saath nishana lo \u2014 phir se!',6500);missionTimeout(()=>{if(M.on&&M.step===4)startRun()},3300)}
+else{M.waiting='next';say(SN,'Uttam! Daud '+M.r+' jeeti. '+(M.r===1?'Ab dono taraf \u2014 nadi ki ore bhi lakshya hain!':'Ab lakshya khud chal rahe hain \u2014 unki chaal ke aage nishana lo!'),6500);missionTimeout(()=>{if(M.on&&M.step===4)startRun()},3800)}}
+function roundFail(){M.waiting='retry';clear();say(SN,'Dhairya, rajkumar. '+NEED[M.r]+' lakshya bhedne the, tumne '+M.h+' bhede. Dhanush poora kheencho aur ghode ki gati ke saath nishana lo \u2014 phir se!',6500);missionTimeout(()=>{if(M.on&&M.step===4)startRun()},3300)}
 function hitT(tg){shatter(SX+tg.x,tg.y,SZ+tg.z);tg.alive=false;tg.g.visible=false;if(M.step===4&&M.live){M.h++;blip(660,990);toast('\uD83C\uDFAF Lakshya bhed diya! '+M.h+'/'+NEED[M.r])}}
 function dstart(){if(!M.on||!M.bow||M.step<3||M.step>5||cd>0||draw)return;if(M.step===4&&M.live&&M.ar<=0)return;draw=true;pow=0;tw=false}
 function shoot(){const pw=pow;draw=false;pow=0;if(pw<.1)return;
@@ -172,22 +172,22 @@ if(a.p.y<H(a.p.x,a.p.z)+.04){a.p.y=H(a.p.x,a.p.z)+.04;a.stuck=true;a.end=a.life+
 if(!a.on)continue;
 if(a.life>6||Math.hypot(a.p.x-SX,a.p.z-SZ)>120){a.on=false;a.g.visible=false;continue}
 a.g.position.copy(a.p);if(!a.stuck)a.g.lookAt(a.p.x+a.v.x,a.p.y+a.v.y,a.p.z+a.v.z)}}
-function start(){M.on=true;M.step=1;M.r=0;M.h=0;M.live=false;M.bow=false;M.rd=false;draw=false;pow=0;tools.visible=true;LN.forEach(m=>lit(m,false));clear();
+function start(){M.waiting='';M.on=true;M.step=1;M.r=0;M.h=0;M.live=false;M.bow=false;M.rd=false;draw=false;pow=0;tools.visible=true;LN.forEach(m=>lit(m,false));clear();
 HZ.g.position.set(HP[0],H(HP[0],HP[1]),HP[1]);HZ.g.rotation.y=0;
 $('m5p').style.display='';$('m2p').style.display=$('m3p').style.display=$('m4p').style.display='none';$('m6p').style.display='none';
 missionTimeout(()=>say('\uD83D\uDCDC Mission 5 \u00B7 Mounted Archery','<b>Sarayu nadi ke tat</b> (trail ke west side, <b>SARAYU TAT</b> sign) par shahi sarathi Sumantra ke paas jao. Shahi ghode par sawar hokar daudte hue lakshya bhedne hain!',11000),400)}
-function stop(){M.on=false;M.live=false;M.bow=false;M.rd=false;draw=false;pow=cd=kick=pull=0;clear();for(const f of FR){f.life=0;f.m.visible=false}FB.visible=false;bm.visible=false;$('m5x').style.display=$('m5d').style.display='none';$('m5p').style.display='none';HZ.g.position.set(HP[0],H(HP[0],HP[1]),HP[1])}
+function stop(){M.waiting='';M.on=false;M.live=false;M.bow=false;M.rd=false;draw=false;pow=cd=kick=pull=0;clear();for(const f of FR){f.life=0;f.m.visible=false}FB.visible=false;bm.visible=false;$('m5x').style.display=$('m5d').style.display='none';$('m5p').style.display='none';HZ.g.position.set(HP[0],H(HP[0],HP[1]),HP[1])}
 function tgt(){const s=M.step;if(s===1||s===5)return[GP[0],GP[1],SN];if(s===2)return[SP[0],SP[1],'Dhanush stand'];if(s===3)return[HP[0],HP[1],'Shahi ghoda Vayuvega'];return null}
 function tick(){if(!M.on)return;const s=M.step;
 if(s===1&&dd(GP)<4.2){M.step=2;say(SN,'Jai Shri Ram, rajkumar! Raja Dasharath ke ashwa Vayuvega par <b>ashvaroh dhanurvidya</b> sikhni hai. Pehle <b>dhanush stand</b> se bow aur tarkash uthao.',10000)}
 else if(s===2&&dd(SP)<2.6){M.bow=true;tools.visible=false;M.step=3;blip(500,800);toast('\uD83C\uDFF9 Bow + tarkash mil gaye');say(SN,'Ab <b>shahi ghode</b> ke paas jao \u2014 sawari apne aap ho jayegi. '+(isTouch?'Daud mein <b>left stick aage / peeche</b> se gati, <b>daayen / baayen</b> se kinare-kinare chalo. <b>🏹 dabaye rakho</b> aur right-side swipe se lakshya dekho, phir button chhodo.':'Daud mein <b>W / S</b> se gati, <b>A / D</b> se kinare-kinare chalo, dhanush ke liye <b>F / Space / mouse dabaye rakho</b> aur daayen-baayen ghoom kar lakshya dekho.'),16000)}
 else if(s===3&&dd(HP)<3.4){M.rd=true;M.step=4;M.r=0;P.x=SX-3;P.z=SZ+24.5;P.vx=P.vz=0;blip(500,800);say(SN,'Vayuvega par sawar! Lakshya <b>daayen (jungle) ki ore</b> aur <b>baayen (nadi) ki ore</b> hain. Tir ko ghode ki gati ke aage chhodo \u2014 zor se kheenchne par halka aim-assist milta hai.',11000);startRun()}
 else if(s===5&&dd(GP)<4.2){M.step=6;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(SN,'Sadhu! Ghode par chadhe hue bhi tumhara lakshya achook hai. Sarayu ka ashirwad tumhare saath hai.',9000);markMissionComplete(5);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m5win').style.display='flex'},3500)}
-$('m5s').textContent=M.step>5?'Poora \u2705':M.step===4?'Run '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar:SL[M.step];
+$('m5s').textContent=M.step>5?'Poora \u2705':M.step===4?(M.waiting?'Run '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agli daud — taiyaar'):'Run '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar):SL[M.step];
 if(M.rd)cam.position.y=H(P.x,P.z)+2.6+Math.sin(gal*2)*.05*Math.min(1,hv/5);
 const t=tgt(),a=$('oa');
 if(M.step>5){$('og').textContent='\u2705 Mission 5 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-if(M.step===4){$('og').textContent=ph===0?'Taiyaar:':'Lakshya:';$('od').textContent=ph===0?Math.max(0,Math.ceil(cdn))+'s':M.h+'/'+NEED[M.r];a.style.display='none';bm.visible=false;return}
+if(M.step===4){$('og').textContent=M.waiting||ph===0?'Taiyaar:':'Lakshya:';$('od').textContent=M.waiting?'--':ph===0?Math.max(0,Math.ceil(cdn))+'s':M.h+'/'+NEED[M.r];a.style.display='none';bm.visible=false;return}
 const dx=t[0]-P.x,dz=t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
 function anim(t,dt){
 wtT.offset.y-=dt*.05;boat.position.y=SY-.42+Math.sin(t*1.1)*.03;boat.rotation.z=Math.sin(t*.9)*.02;
@@ -216,7 +216,7 @@ kick=Math.max(0,kick-dt*5);pull+=((draw?pow*.42:0)-pull)*Math.min(1,dt*(draw?10:
 FB.visible=on;FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
 sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4;fa.visible=on&&(draw||cd<=0);
 if(M.on){const fv=on?70-10*(pull/.42):70;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}}
-$('m5x').style.display=on?'block':'none';$('m5pw').style.width=(draw?pow*100:0)+'%';$('m5ar').textContent='\uD83C\uDFF9 '+(M.step===4?M.ar:'\u221E');
+$('m5x').style.display=on?'block':'none';$('m5pw').style.width=(draw?pow*100:0)+'%';$('m5ar').textContent='\uD83C\uDFF9 '+(M.step===4?(M.waiting?'—':M.ar):'\u221E');
 $('m5d').style.display=on&&isTouch?'block':'none';bm.material.opacity=.16+.08*Math.sin(t*3)}
 addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.tagName!=='INPUT'&&!e.repeat)dstart()});
 addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='Space')drel()});
