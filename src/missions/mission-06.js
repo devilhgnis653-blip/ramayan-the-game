@@ -169,12 +169,15 @@ else if(M.cn%8===0){M.lap++;setObs(M.r);toast('🔁 Parikrama '+M.lap+' poori �
 hiCk()}else pa=a;
 if(ph===1&&M.t>tRf){ph=2;M.fin=-1;endT=1.2;toast('🏇 Bharat jeet gaye!')}}
 else if(ph===2){endT-=dt;if(endT<=0&&M.fin!==0){const w=M.fin;M.fin=0;if(w>0)roundWin();else roundFail()}}}
+// roundWin may have dismounted and parked the chariot on the final run.
+// Do not overwrite that authored return spawn/park or index a fourth rival.
+if(M.rd){
 P.x=cx;P.z=cz;P.vx=P.vz=0;yaw=hd;pitch=0;
 PR.g.position.set(cx,YH+Math.abs(Math.sin(gal*1.2))*.05*Math.min(1,Math.abs(sp)/6),cz);PR.g.rotation.y=hd;
 /* rival */
 if(ph>=1){vR+=((ph===2&&M.fin!==0&&sR>=L*LAPS[M.r]?0:RVS[M.r])-vR)*Math.min(1,dt*2);sR+=vR*dt}
 let tg=0;for(const o of OB){if(!o.on)continue;const ds=((o.s-sR)%L+L)%L;if(ds<9)tg=o.off>.6?-2:2}offR+=(tg-offR)*Math.min(1,dt*2.5);
-const rq=pp(sR);RV_.g.position.set(WX(rq,1,offR),YH,WZ(rq,1,offR));RV_.g.rotation.y=Math.atan2(-rq[2],-rq[3]);galR+=dt*vR*1.6;RV_.W.forEach(w=>w.rotation.x-=vR*dt/.52)}
+const rq=pp(sR);RV_.g.position.set(WX(rq,1,offR),YH,WZ(rq,1,offR));RV_.g.rotation.y=Math.atan2(-rq[2],-rq[3]);galR+=dt*vR*1.6;RV_.W.forEach(w=>w.rotation.x-=vR*dt/.52)}}
 gal+=dt*(M.rd?Math.abs(sp):0)*1.6;const gl=M.rd&&Math.abs(sp)>.5;
 const lg=(R,p0,on)=>R.hs.forEach(h=>{h.legs.forEach((l,i)=>{l.rotation.x+=((on?Math.sin(p0+(i%2?Math.PI:0)+(i>1?.8:0))*.75:0)-l.rotation.x)*Math.min(1,dt*14)});h.tail.rotation.z=Math.sin(t*(on?9:1.6))*(on?.25:.1)});
 lg(PR,gal,gl);lg(RV_,galR,M.rd&&vR>.5);if(M.rd)PR.W.forEach(w=>w.rotation.x-=sp*dt/.52);
