@@ -27,16 +27,21 @@ function sdf(x,z){const ax=Math.abs(x),az=Math.abs(z),qx=ax-hx,qz=az-hz;let d,gx
 const WX=(q,k,d)=>YX+q[0]-q[3]*k*d,WZ=(q,k,d)=>YZ+q[1]+q[2]*k*d;
 
 /* ---- Ayodhya ki bahri diwar, burj, dwar, mahal, ghar ---- */
+// Immutable city meshes of the same primitive type and exact numeric
+// constructor parameters share geometry. Exclude instanced packs and
+// translated/custom planes; never mutate or dispose shared geometry per mesh.
+const cityGeometries=new Map();
+function cityGeometry(Type,...args){let cache=cityGeometries.get(Type);if(!cache)cityGeometries.set(Type,cache=new Map());const key=args.join(',');if(!cache.has(key))cache.set(key,new Type(...args));return cache.get(key)}
 const CT=new T.Group();CT.position.set(YX,YH,YZ);
 const WH=6,WT=2.2,HX=18,HZ=14,GW=5.6,flags=[];
-const wb=(w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m||bmat(Math.max(w,d)/4,h/4));o.position.set(x,y,z);CT.add(o);return o};
+const wb=(w,h,d,x,y,z,m)=>{const o=new T.Mesh(cityGeometry(T.BoxGeometry,w,h,d),m||bmat(Math.max(w,d)/4,h/4));o.position.set(x,y,z);CT.add(o);return o};
 for(const sz of[-1,1])for(const sx of[-1,1])wb(16.3,WH,WT,sx*10.95,WH/2,sz*HZ);
 for(const sx of[-1,1])for(const sz of[-1,1])wb(WT,WH,12.3,sx*HX,WH/2,sz*8.95);
 for(const sz of[-1,1]){wb(GW+.2,1.8,WT,0,5.1,sz*HZ);wb(GW+.6,.25,WT+.3,0,4.2,sz*HZ,gold)}
 for(const sx of[-1,1]){wb(WT,1.8,GW+.2,sx*HX,5.1,0);wb(WT+.3,.25,GW+.6,sx*HX,4.2,0,gold)}
-const gate=(x,z,ry)=>{for(const s of[-1,1]){const gx=ry?x:x+s*(GW/2+.6),gz=ry?z+s*(GW/2+.6):z,p=new T.Mesh(new T.BoxGeometry(1.2,7,WT+.7),bmat(.4,1.6)),r=new T.Mesh(new T.ConeGeometry(1.1,1.5,4),saf);
+const gate=(x,z,ry)=>{for(const s of[-1,1]){const gx=ry?x:x+s*(GW/2+.6),gz=ry?z+s*(GW/2+.6):z,p=new T.Mesh(cityGeometry(T.BoxGeometry,1.2,7,WT+.7),bmat(.4,1.6)),r=new T.Mesh(cityGeometry(T.ConeGeometry,1.1,1.5,4),saf);
 p.position.set(gx,3.5,gz);r.rotation.y=Math.PI/4;r.position.set(gx,7.7,gz);if(ry){p.rotation.y=Math.PI/2;r.rotation.y=Math.PI/4}CT.add(p,r);
-const lf=new T.Mesh(new T.BoxGeometry(2.6,3.9,.16),wood);lf.position.set(ry?x+(x>0?-1.4:1.4):gx-s*1.2,1.95,ry?gz-s*1.2:z+(z>0?-1.4:1.4));lf.rotation.y=ry?0:Math.PI/2-.2;CT.add(lf)}};
+const lf=new T.Mesh(cityGeometry(T.BoxGeometry,2.6,3.9,.16),wood);lf.position.set(ry?x+(x>0?-1.4:1.4):gx-s*1.2,1.95,ry?gz-s*1.2:z+(z>0?-1.4:1.4));lf.rotation.y=ry?0:Math.PI/2-.2;CT.add(lf)}};
 for(const sz of[-1,1])gate(0,sz*HZ,0);for(const sx of[-1,1])gate(sx*HX,0,1);
 {const g=new T.Mesh(new T.PlaneGeometry(4.2,1.05),new T.MeshStandardMaterial({map:signT('AYODHYA'),roughness:.8}));g.position.set(-HX-1.25,5.1,0);g.rotation.y=-Math.PI/2;CT.add(g)}
 /* kangure (merlons) */
@@ -45,15 +50,15 @@ for(let t=-HZ+1;t<=HZ-1;t+=1.6){if(Math.abs(t)>GW/2+1)for(const sx of[-1,1])it.p
 const im=new T.InstancedMesh(new T.BoxGeometry(.8,.7,.6),bmat(.3,.2),it.length),d=new T.Object3D();it.forEach((p,i)=>{d.position.set(p[0],WH+.35,p[1]);d.rotation.y=p[2]?Math.PI/2:0;d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.position.set(YX,YH,YZ);im.frustumCulled=false;im.castShadow=true;sc.add(im)}
 /* burj (corner towers) + jhande */
 const flag=(x,y,z,s=1)=>{const f=new T.Mesh(new T.PlaneGeometry(1.6*s,1*s).translate(.8*s,0,0),flagM);f.position.set(x,y,z);CT.add(f);flags.push(f)};
-for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*HX,z=sz*HZ,b=new T.Mesh(new T.CylinderGeometry(2.5,2.9,9,14),bmat(3,2.2));b.position.set(x,4.5,z);const c=new T.Mesh(new T.CylinderGeometry(3.1,3.1,.45,14),stD);c.position.set(x,9.2,z);
-const r=new T.Mesh(new T.ConeGeometry(3.2,2.8,14),terra);r.position.set(x,10.8,z);const k=new T.Mesh(new T.SphereGeometry(.3,8,6),gold);k.position.set(x,12.4,z);const m=new T.Mesh(new T.CylinderGeometry(.04,.05,3,6),dark);m.position.set(x,13.7,z);CT.add(b,c,r,k,m);flag(x,14.6,z)}
+for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*HX,z=sz*HZ,b=new T.Mesh(cityGeometry(T.CylinderGeometry,2.5,2.9,9,14),bmat(3,2.2));b.position.set(x,4.5,z);const c=new T.Mesh(cityGeometry(T.CylinderGeometry,3.1,3.1,.45,14),stD);c.position.set(x,9.2,z);
+const r=new T.Mesh(cityGeometry(T.ConeGeometry,3.2,2.8,14),terra);r.position.set(x,10.8,z);const k=new T.Mesh(cityGeometry(T.SphereGeometry,.3,8,6),gold);k.position.set(x,12.4,z);const m=new T.Mesh(cityGeometry(T.CylinderGeometry,.04,.05,3,6),dark);m.position.set(x,13.7,z);CT.add(b,c,r,k,m);flag(x,14.6,z)}
 /* mahal (Raja Dasharath ka rajmahal) */
 {const bx=(w,h,d,x,y,z,m)=>wb(w,h,d,x,y,z,m);bx(15,1.4,11,0,.7,0,stD);bx(10,4,6.4,0,3.4,0);bx(11,.5,7.4,0,5.65,0,stD);bx(6.6,2.4,4.4,0,7.1,0);bx(4.8,2.2,3.2,0,9.4,0,stD);bx(3,2,2.1,0,11.5,0);
-for(let i=0;i<8;i++){const p=new T.Mesh(new T.CylinderGeometry(.26,.3,3.2,8),gold);p.position.set(-4.2+i*1.2,3.0,3.5);CT.add(p)}
-const sp=new T.Mesh(new T.ConeGeometry(1.3,3,10),gold);sp.position.set(0,14,0);const kl=new T.Mesh(new T.SphereGeometry(.4,8,6),gold);kl.position.set(0,15.7,0);const pm=new T.Mesh(new T.CylinderGeometry(.04,.05,2.4,6),dark);pm.position.set(0,16.9,0);CT.add(sp,kl,pm);flag(0,17.6,0,1.2);
-for(const s of[-1,1]){bx(3,3,3,s*6.4,2.9,0);const dm=new T.Mesh(new T.SphereGeometry(1.9,14,8,0,6.283,0,Math.PI/2),terra);dm.position.set(s*6.4,4.4,0);CT.add(dm)}}
+for(let i=0;i<8;i++){const p=new T.Mesh(cityGeometry(T.CylinderGeometry,.26,.3,3.2,8),gold);p.position.set(-4.2+i*1.2,3.0,3.5);CT.add(p)}
+const sp=new T.Mesh(cityGeometry(T.ConeGeometry,1.3,3,10),gold);sp.position.set(0,14,0);const kl=new T.Mesh(cityGeometry(T.SphereGeometry,.4,8,6),gold);kl.position.set(0,15.7,0);const pm=new T.Mesh(cityGeometry(T.CylinderGeometry,.04,.05,2.4,6),dark);pm.position.set(0,16.9,0);CT.add(sp,kl,pm);flag(0,17.6,0,1.2);
+for(const s of[-1,1]){bx(3,3,3,s*6.4,2.9,0);const dm=new T.Mesh(cityGeometry(T.SphereGeometry,1.9,14,8,0,6.283,0,Math.PI/2),terra);dm.position.set(s*6.4,4.4,0);CT.add(dm)}}
 /* ghar */
-for(const [x,z] of[[-13,-8],[-13,8],[13,-8],[13,8],[-14.5,0],[14.5,0]]){wb(4,3,3.6,x,1.5,z);const r=new T.Mesh(new T.ConeGeometry(3.3,1.8,4),terra);r.rotation.y=Math.PI/4;r.position.set(x,3.9,z);CT.add(r)}
+for(const [x,z] of[[-13,-8],[-13,8],[13,-8],[13,8],[-14.5,0],[14.5,0]]){wb(4,3,3.6,x,1.5,z);const r=new T.Mesh(cityGeometry(T.ConeGeometry,3.3,1.8,4),terra);r.rotation.y=Math.PI/4;r.position.set(x,3.9,z);CT.add(r)}
 {const pl=new T.Mesh(new T.PlaneGeometry(34,26),bmat(9,7));pl.rotation.x=-Math.PI/2;pl.position.y=.04;CT.add(pl)}
 sh(CT);sc.add(CT);
 for(let t=-HX;t<=HX;t+=1.6)if(Math.abs(t)>GW/2+.5)for(const sz of[-1,1])cols.push([YX+t,YZ+sz*HZ,1.1]);
