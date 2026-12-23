@@ -1,0 +1,47 @@
+name: Ramayan phone-test APK
+on:
+  push:
+    branches: [qa/ramayan-phone-apk]
+    paths: [android-test/BUILD_REQUEST]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ramayan-phone-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/qa/ramayan-phone-apk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ensure stock SDK tools and build signed offline QA APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${JAVA_HOME_21_X64:-}" ]]; then
+            export JAVA_HOME="$JAVA_HOME_21_X64"
+            export PATH="$JAVA_HOME/bin:$PATH"
+          fi
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$sdk"
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" || ! -x "$sdk/build-tools/36.0.0/aapt2" || ! -x "$sdk/build-tools/36.0.0/d8" || ! -x "$sdk/build-tools/36.0.0/zipalign" || ! -x "$sdk/build-tools/36.0.0/apksigner" ]]; then
+            sdkmanager --sdk_root="$sdk" 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+          bash android-test/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ramayan-QA-${{ github.sha }}
+          path: |
+            android-test/output/Ramayan-QA.apk
+            android-test/output/SHA256SUMS
+            android-test/output/SOURCE_COMMIT.txt
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
