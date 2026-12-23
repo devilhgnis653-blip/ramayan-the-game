@@ -13,7 +13,7 @@ test('entry uses local ordered source files and all 15 authored missions',()=>{
 test('mission epoch cancels pending callbacks and completion is idempotent and active-only',()=>{
  let serial=0;const pending=new Map(),saved=[],ran=[];
  const prelude=read('src/core/world.js').split('// All authored mission timers')[1].split('let SM=1;')[0].replace(/^ belong[^\n]*\n/,'');
- const ctx=vm.createContext({setTimeout:fn=>{pending.set(++serial,fn);return serial},clearTimeout:id=>pending.delete(id),saved,ran});
+ const ctx=vm.createContext({setTimeout:fn=>{pending.set(++serial,fn);return serial},clearTimeout:id=>pending.delete(id),performance:{now:()=>0},saved,ran});
  vm.runInContext(prelude,ctx);
  vm.runInContext('saveMissionCompletion=id=>saved.push(id);activeMission=1;missionTimeout(()=>ran.push(1),100);markMissionComplete(1);markMissionComplete(1);markMissionComplete(2);',ctx);
  const stale=[...pending.values()][0];

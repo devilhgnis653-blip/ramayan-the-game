@@ -160,10 +160,13 @@ function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:.8}
 const K={};let yaw=0,pitch=0,started=false,drag=false,won=false,t0=0;
 // All authored mission timers belong to a single run; switching/replaying invalidates callbacks.
 let activeMission=0,missionEpoch=0,completedMission=0,saveMissionCompletion=()=>{};
-const missionTimers=new Set();
-function missionTimeout(fn,ms){const epoch=missionEpoch,id=setTimeout(()=>{missionTimers.delete(id);if(epoch===missionEpoch)fn()},ms);missionTimers.add(id);return id}
-function cancelMissionTimeout(id){clearTimeout(id);missionTimers.delete(id)}
-function cancelMissionTimers(){missionEpoch++;for(const id of missionTimers)clearTimeout(id);missionTimers.clear()}
+const missionTimers=new Map();let missionTimerSerial=0,missionTimersPaused=false;
+function armMissionTimer(id,r){const token=++r.token;r.due=performance.now()+r.remaining;r.handle=setTimeout(()=>{if(missionTimers.get(id)!==r||r.token!==token)return;missionTimers.delete(id);if(r.epoch===missionEpoch)r.fn()},r.remaining)}
+function missionTimeout(fn,ms){const id=++missionTimerSerial,r={fn,remaining:ms,epoch:missionEpoch,handle:null,token:0,due:0};missionTimers.set(id,r);if(!missionTimersPaused)armMissionTimer(id,r);return id}
+function cancelMissionTimeout(id){const r=missionTimers.get(id);if(r){clearTimeout(r.handle);r.token++;missionTimers.delete(id)}}
+function cancelMissionTimers(){missionEpoch++;for(const id of missionTimers.keys())cancelMissionTimeout(id)}
+function pauseMissionTimers(){if(missionTimersPaused)return;missionTimersPaused=true;const now=performance.now();for(const r of missionTimers.values()){r.remaining=Math.max(0,r.due-now);clearTimeout(r.handle);r.token++;r.handle=null}}
+function resumeMissionTimers(){if(!missionTimersPaused)return;missionTimersPaused=false;for(const[id,r]of missionTimers)armMissionTimer(id,r)}
 function markMissionComplete(id){if(activeMission===id&&completedMission!==id){completedMission=id;saveMissionCompletion(id)}}
 let SM=1;const SPDS=[1,2,5,10,15,20];
 function setSpeed(m){SM=m;document.querySelectorAll('#spd button[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===m))}

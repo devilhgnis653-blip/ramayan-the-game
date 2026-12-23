@@ -12,7 +12,7 @@ function fixture(root){
  const m3handlers=m3.slice(m3.indexOf('const tb=(id,fn)'),m3.indexOf('return{tick,anim,start,stop'));
  const m12handlers=m12.slice(m12.lastIndexOf("const bd=$('m12d')"),m12.indexOf('return{tick,anim,start,stop'));
  const m15handlers=m15.slice(m15.indexOf('const tb=(id,dn,up)'),m15.indexOf('return{tick,anim,start,stop'));
- const c15=fn(m15,'cancelInput'),release=fn(life,'releaseInput'),lifecycleEvents=life.slice(life.indexOf("addEventListener('blur',releaseInput);"));
+ const c15=fn(m15,'cancelInput'),release=fn(life,'releaseInput'),lifecycleEvents=life.slice(life.indexOf("addEventListener('blur',releaseInput);"),life.includes('/* A restored WebGL')?life.indexOf('/* A restored WebGL'):undefined);
  return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>button{display:block;width:100px;height:100px;margin:8px}canvas{display:block}</style><canvas id="c"></canvas><button id="m3a">tap</button><button id="m3b">hold</button><button id="m12d">hold</button><button id="m15d">tap</button><button id="m15e">hold</button><script>
  const $=id=>document.getElementById(id),cv=$('c'),K={},jb={style:{}},jk={style:{}},P={vx:0,vz:0};let drag=false,jid=null,lid=null,jx=0,jy=0;
  const shots=[],setAuto=()=>{},started=true,won=false,atk=()=>{},slash=()=>{},ach=()=>{},M={hold:false,on:true,step:4,dead:false},PL={dn:false,draw:0,arw:7,sw:0};
