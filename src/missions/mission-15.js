@@ -137,17 +137,20 @@ else{wp=new T.Group();mesh(new T.CylinderGeometry(.09,.2,1.5,8),dkw,0,0,0,wp).po
 g.scale.setScalar(k);
 const bar=new T.Group(),bgM=new T.MeshBasicMaterial({color:0x120a08,transparent:true,opacity:.7,depthTest:false,fog:false}),fM=new T.MeshBasicMaterial({color:0xe03a2a,depthTest:false,fog:false}),b1=mesh(new T.PlaneGeometry(1,.1).translate(.5,0,0),bgM,-.5,0,0,bar),b2=mesh(new T.PlaneGeometry(.98,.07).translate(.49,0,0),fM,-.49,0,.001,bar);b1.renderOrder=20;b2.renderOrder=21;bar.position.y=2.55*k+.3;g.add(bar);
 g.visible=false;G.add(sh(g));
-return{g,ll,rl,ra,la,hd,wp,wg,skin,cl,bar,b2,eye}}
+// Every mesh geometry created by yak() belongs exclusively to this model. Sprite geometry and shared world materials/textures are not owned.
+const ownedGeometries=new Set();g.traverse(o=>{if(o.isMesh)ownedGeometries.add(o.geometry)});const ownedMaterials=[skin,cl,hn,eye,bgM,fM,wg.material];
+return{g,ll,rl,ra,la,hd,wp,wg,skin,cl,bar,b2,eye,ownedGeometries,ownedMaterials}}
 const ST_={g:{sk:0x3b4a6b,cl:0x5a1a14,w:'s',k:1.05,hp:70,spd:4.3,hr:.9,hc:1.2},a:{sk:0x4a3f6b,cl:0x2a1a30,w:'b',k:1,hp:45,spd:0,hr:.8,hc:1.2},c:{sk:0x5a2a3a,cl:0x1a1a1a,w:'c',k:1.6,arm:1,crown:1,hp:280,spd:3.7,hr:1.5,hc:1.9}};
 const EN=[];
 function mkE(k,th,r,lth,lr){const d=ST_[k],y=yak({sk:d.sk,cl:d.cl,w:d.w,k:d.k,arm:d.arm,crown:d.crown}),[sx,sz]=A(r,th),[lx,lz]=lth==null?[sx,sz]:A(lr,lth);
 const e=Object.assign({k,m:y,hp:d.hp,mx:d.hp,spd:d.spd,hr:d.hr,hc:d.hc,x:sx,z:sz,y:H(sx,sz),sx,sz,lx,lz,st:'hid',t:0,cd:0,fl:0,ph:rb(0,6),n:0,dl:0,dx:0,dz:0,face:0},{});EN.push(e);return e}
 const CF=[];CF.push(PI*.2,-PI*.2,PI*.62,-PI*.62);
-let CAP=null;
-function buildEnemies(){for(const e of EN){e.m.g.parent&&e.m.g.parent.remove(e.m.g)}EN.length=0;
+let CAP=null,platformsBuilt=false;
+function disposeYak(m){m.g.parent&&m.g.parent.remove(m.g);for(const g of m.ownedGeometries)g.dispose();for(const material of m.ownedMaterials)material.dispose()}
+function buildEnemies(){for(const e of EN)disposeYak(e.m);EN.length=0;
 const gs=[[PI*.2,50,PI*.13,20],[-PI*.2,50,-PI*.13,22],[PI*.62,50,PI*.72,22],[-PI*.62,50,-PI*.72,20]];gs.forEach((q,i)=>{const e=mkE('g',q[0],q[1],q[2],q[3]);e.dl=i*.4});
 for(const s of[-1,1]){const e=mkE('a',s*PI*.42,52);e.dl=1.7+(s>0?.4:0);e.cd=rb(1,2)}
-for(const s of[-1,1]){const[lx,lz]=A(52,s*PI*.42),g=new T.Group();mesh(new T.BoxGeometry(4.2,.7,4.2),stoneD,0,-.15,0,g);mesh(new T.BoxGeometry(4.6,.25,4.6),stone,0,.2,0,g);for(const q of[-1,1])mesh(new T.CylinderGeometry(.06,.07,2.4,5),dkw,q*1.9,1.2,1.9,g);FLG.push(mesh(bnG,bnM,-1.9,2.3,1.9,g));put(g,lx,lz,.1);g.rotation.y=Math.atan2(CX-lx,CZ-lz);const gl=glow(1.8,.5,0xff7a2a);gl.position.set(1.9,2.5,1.9);g.add(gl)}
+if(!platformsBuilt){for(const s of[-1,1]){const[lx,lz]=A(52,s*PI*.42),g=new T.Group();mesh(new T.BoxGeometry(4.2,.7,4.2),stoneD,0,-.15,0,g);mesh(new T.BoxGeometry(4.6,.25,4.6),stone,0,.2,0,g);for(const q of[-1,1])mesh(new T.CylinderGeometry(.06,.07,2.4,5),dkw,q*1.9,1.2,1.9,g);FLG.push(mesh(bnG,bnM,-1.9,2.3,1.9,g));put(g,lx,lz,.1);g.rotation.y=Math.atan2(CX-lx,CZ-lz);const gl=glow(1.8,.5,0xff7a2a);gl.position.set(1.9,2.5,1.9);g.add(gl)}platformsBuilt=true}
 CAP=mkE('c',0,53,.02,17);CAP.dl=0;for(const e of EN){G.add(e.m.g);e.m.g.visible=false}}
 buildEnemies();
 
