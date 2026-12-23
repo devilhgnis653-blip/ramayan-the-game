@@ -28,3 +28,20 @@ if(process.env.RIDER_BASELINE){
   assert.equal(vm.runInNewContext(expr(legacyLine),{isTouch:false}),vm.runInNewContext(expr(currentLine),{isTouch:false}));
  });
 }
+
+test('M6 touch mount and normal retry directions match actual left-stick steering; desktop and custom retry text unchanged',()=>{
+ const mount=read(6).split('\n').find(l=>l.includes('Rath par sawar!')),expr=mount.split('say(SN,')[1].split(',15000)')[0];
+ const touch=vm.runInNewContext(expr,{isTouch:true}),desk=vm.runInNewContext(expr,{isTouch:false});
+ assert(touch.includes('Left stick aage')&&touch.includes('peeche')&&touch.includes('daayen/baayen'));assert(desk.includes('<b>W</b>')&&desk.includes('<b>A / D</b>'));
+ const line=functionLine(read(6),'roundFail').split('say(SN,')[1].split(',6500)')[0];
+ assert(vm.runInNewContext(line,{isTouch:true,r:null}).includes('Left stick aage'));
+ assert(vm.runInNewContext(line,{isTouch:false,r:null}).includes('W se gati'));
+ for(const isTouch of [true,false])assert.equal(vm.runInNewContext(line,{isTouch,r:'custom retry'}),'custom retry');
+ if(process.env.M6_GUIDANCE_BASELINE){
+  const bas=fs.readFileSync(require('node:path').join(process.env.M6_GUIDANCE_BASELINE,'src/missions/mission-06.js'),'utf8');
+  const oldMount=bas.split('\n').find(l=>l.includes('Rath par sawar!')).split('say(SN,')[1].split(',15000)')[0];
+  const oldRetry=functionLine(bas,'roundFail').split('say(SN,')[1].split(',6500)')[0];
+  assert.equal(desk,vm.runInNewContext(oldMount,{}));assert.equal(vm.runInNewContext(line,{isTouch:false,r:null}),vm.runInNewContext(oldRetry,{r:null}));
+  assert(!vm.runInNewContext(oldRetry,{r:null}).includes('Left stick'));
+ }
+});

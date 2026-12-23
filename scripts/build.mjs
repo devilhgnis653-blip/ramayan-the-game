@@ -1,13 +1,13 @@
 import {cp,rm,mkdir,readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import {join,resolve,dirname,relative} from 'node:path';
+import {join,resolve,dirname,relative,sep,isAbsolute} from 'node:path';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');
 const html=await readFile(join(root,'index.html'),'utf8');
 const refs=new Set();
 function localRef(base,ref){
  if(/^(?:[a-z]+:|\/)/i.test(ref)||ref.includes('\\'))throw Error('Non-local runtime reference: '+ref);
  const file=relative(root,resolve(root,dirname(base),ref));
- if(file==='..'||file.startsWith('../'))throw Error('Runtime reference escapes export: '+ref);
+ if(file==='..'||file.startsWith('..'+sep)||isAbsolute(file))throw Error('Runtime reference escapes export: '+ref);
  refs.add(file);return file;
 }
 for(const [_,ref] of html.matchAll(/<(?:script|link)\s+[^>]*?(?:src|href)="([^"]+)"/g))localRef('index.html',ref);
