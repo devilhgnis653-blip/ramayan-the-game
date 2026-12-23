@@ -96,4 +96,8 @@ body.mission-15 #m7d{right:106px}
  }
  #m3b,#m8s,#m15e{right:calc(env(safe-area-inset-right,0px) + 80px)!important}
  #m7d,body.mission-15 #m7d{right:calc(env(safe-area-inset-right,0px) + 148px)!important}
+ #m12z{bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(230px,44vw)}
+ #m12r,#m12r i{width:100px;height:100px}
+ #m12r u{font-size:28px}
+ #m12t{margin-top:4px;font-size:13px}
 }

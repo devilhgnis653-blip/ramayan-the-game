@@ -217,7 +217,7 @@ const ml=s===5||s===6;$('m12z').style.display=ml?'':'none';
 const bd=$('m12d');bd.style.display=(s===3||ml)?'':'none';bd.textContent=ml?'🧘':'🙏';
 if(ml){const cy=CY[s-5],ph=M.ph,b=.5-.5*Math.cos(ph*PI*2);M.pr+=((M.hold?1:0)-M.pr)*Math.min(1,dt*3.5);
 $('m12o').style.transform=`translate(-50%,-50%) scale(${.35+.65*b})`;$('m12q').style.transform=`translate(-50%,-50%) scale(${.3+.7*M.pr})`;$('m12q').style.opacity=M.ok?1:.45;
-$('m12t').textContent=(ph<.5?'↑ Saans bharo (E dabaye rakho)':'↓ Saans chhodo (E chhodo)')+(M.ok?'':'  ·  man bhatak gaya!');$('m12g').style.width=Math.round(M.dh*100)+'%'}
+$('m12t').textContent=(ph<.5?(isTouch?'↑ Saans bharo (🧘 dabaye rakho)':'↑ Saans bharo (E dabaye rakho)'):(isTouch?'↓ Saans chhodo (🧘 chhodo)':'↓ Saans chhodo (E chhodo)'))+(M.ok?'':'  ·  man bhatak gaya!');$('m12g').style.width=Math.round(M.dh*100)+'%'}
 $('m12s').textContent=s>=7?SL[7]:s===2?'2/6 Tapovan '+Math.max(0,Math.ceil((L-M.u*L)/FOOT))+' kadam':s===5?'5/6 Bala mantra dhyan '+Math.round(M.dh*100)+'%':s===6?'6/6 Atibala mantra dhyan '+Math.round(M.dh*100)+'%':SL[s];
 if(s>=5){a.style.display='none';$('og').textContent=s>=7?'✅ Mission 12 poora':'🧘 Dhyan';$('od').textContent='';bm.visible=false;return}
 let tg,lb;if(s===1){tg=[VM.g.position.x,VM.g.position.z];lb='Maharshi'}else if(s===2){tg=[TX+25,TZ];lb='Tapovan'}else if(s===3){tg=ACH;lb='Sarovar ghat'}else{tg=SEATR;lb='Dhyan-asan'}
