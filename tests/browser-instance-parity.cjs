@@ -20,7 +20,9 @@ async function measure(browser,root,probe){
  const t=Date.now();await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:90000});const startup=Date.now()-t;
  const result=await page.evaluate(poses=>{
   const packs=[];sc.traverse(o=>{if(o.isInstancedMesh)packs.push(o)});
-  const packDigest=packs.map(o=>({matrix:Array.from(o.instanceMatrix.array),color:o.instanceColor?Array.from(o.instanceColor.array):null,count:o.count,cast:o.castShadow,receive:o.receiveShadow,position:Array.from(o.geometry.attributes.position.array)}));
+  const packDigest=packs.map(o=>{const m=o.instanceMatrix.array,c=o.instanceColor?.array,keep=[];for(let i=0;i<o.count;i++){const k=i*16;if([0,1,2,4,5,6,8,9,10].some(j=>m[k+j]!==0))keep.push(i)}
+ return {matrix:keep.flatMap(i=>Array.from(m.subarray(i*16,i*16+16))),color:c?keep.flatMap(i=>Array.from(c.subarray(i*3,i*3+3))):null,count:keep.length,cast:o.castShadow,receive:o.receiveShadow,position:Array.from(o.geometry.attributes.position.array)}
+ });
   let packDraws=0,packTriangles=0,shadowPackDraws=0,shadowPackTriangles=0;
   const orig=rn.renderBufferDirect;rn.renderBufferDirect=function(camera,scene,geometry,material,object,group){if(camera===sun.shadow.camera&&object.isInstancedMesh){shadowPackDraws++;shadowPackTriangles+=(geometry.index?geometry.index.count:geometry.attributes.position.count)*object.count/3}return orig.apply(this,arguments)};
   for(const o of packs)o.onBeforeRender=()=>{packDraws++;packTriangles+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)*o.count/3};

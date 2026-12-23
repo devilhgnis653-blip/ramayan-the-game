@@ -27,4 +27,21 @@ function setStaticInstanceBounds(T,mesh,windAmplitude=0){
  mesh.geometry=wrapped;mesh.frustumCulled=true;
  return true;
 }
-if(typeof module!=='undefined')module.exports={setStaticInstanceBounds};
+// Instance callbacks can intentionally set all three axes to zero to hide
+// authored scenery in mission clearings. R128 still submits those collapsed
+// triangles unless compacted. Call only after original callbacks/RNG finish,
+// before upload. Preserve every nondegenerate matrix/color in original order.
+function compactCollapsedInstances(T,mesh){
+ const m=mesh.instanceMatrix.array,c=mesh.instanceColor?.array,keep=[];
+ for(let i=0;i<mesh.count;i++){const k=i*16;
+  if(m[k]===0&&m[k+1]===0&&m[k+2]===0&&m[k+4]===0&&m[k+5]===0&&m[k+6]===0&&m[k+8]===0&&m[k+9]===0&&m[k+10]===0)continue;
+  keep.push(i)
+ }
+ const old=mesh.count;if(keep.length===old)return 0;
+ const matrices=new Float32Array(keep.length*16),colors=c?new Float32Array(keep.length*3):null;
+ for(let i=0;i<keep.length;i++){const k=keep[i];matrices.set(m.subarray(k*16,k*16+16),i*16);if(colors)colors.set(c.subarray(k*3,k*3+3),i*3)}
+ const matrixAttribute=new T.InstancedBufferAttribute(matrices,16);matrixAttribute.setUsage(mesh.instanceMatrix.usage);mesh.instanceMatrix=matrixAttribute;
+ if(colors){const colorAttribute=new T.InstancedBufferAttribute(colors,3);colorAttribute.setUsage(mesh.instanceColor.usage);mesh.instanceColor=colorAttribute}
+ mesh.count=keep.length;return old-keep.length;
+}
+if(typeof module!=='undefined')module.exports={setStaticInstanceBounds,compactCollapsedInstances};

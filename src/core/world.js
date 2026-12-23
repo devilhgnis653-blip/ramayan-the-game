@@ -58,7 +58,7 @@ transformed.x+=sin(uT*1.5+ph+position.y*.5)*${amp}*position.y;
 transformed.z+=cos(uT*1.2+ph)*${amp}*position.y;`)}}
 function inst(g,m,items,fn,shadow){const im=new T.InstancedMesh(g,m,items.length),d=new T.Object3D(),c=new T.Color();
 items.forEach((it,i)=>{d.position.set(0,0,0);d.rotation.set(0,0,0);d.scale.set(1,1,1);c.set(0xffffff);fn(it,d,c);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c)});
-im.frustumCulled=false;setStaticInstanceBounds(T,im,m.userData.windAmplitude||0);im.castShadow=!!shadow;im.receiveShadow=true;sc.add(im);return im}
+compactCollapsedInstances(T,im);im.frustumCulled=false;setStaticInstanceBounds(T,im,m.userData.windAmplitude||0);im.castShadow=!!shadow;im.receiveShadow=true;sc.add(im);return im}
 function merge(gs){const p=[],u=[],n=[],ix=[];let o=0;for(const g of gs){p.push(...g.attributes.position.array);u.push(...g.attributes.uv.array);n.push(...g.attributes.normal.array);for(const k of g.index.array)ix.push(k+o);o+=g.attributes.position.count}
 const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(p,3));m.setAttribute('uv',new T.Float32BufferAttribute(u,2));m.setAttribute('normal',new T.Float32BufferAttribute(n,3));m.setIndex(ix);return m}
 
