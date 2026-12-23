@@ -186,7 +186,7 @@ if(d>.06){const k=Math.min(d,spd*dt)/d;g.position.x+=dx*k;g.position.z+=dz*k;mv=
 g.position.y=H(g.position.x,g.position.z)+(mv?Math.abs(Math.sin(M.t*7))*.03:0);const s_=mv?Math.sin(M.t*7)*.5:0;h.ra.rotation.x=s_;h.la.rotation.x=-s_;return mv}
 const alive=e=>e.st!=='hid'&&e.st!=='dead'&&e.st!=='fall';
 function setHp(){hpF.style.width=PL.hp+'%';$('m15a').textContent=PL.arw}
-function resetFight(){PL.hp=100;PL.arw=30;PL.sw=0;PL.dn=false;PL.draw=0;PL.iv=0;M.kills=0;M.wave=0;M.sealed=false;M.dead=false;M.tt=0;M.aw=0;M.hw=0;M.cw=0;M.cf=0;M.shk=0;
+function resetFight(){PL.hp=100;PL.arw=30;PL.sw=0;PL.dn=false;PL.draw=0;PL.iv=0;PL.hit=0;hitE.style.opacity=0;M.kills=0;M.wave=0;M.sealed=false;M.dead=false;M.tt=0;M.aw=0;M.hw=0;M.cw=0;M.cf=0;M.shk=0;
 buildEnemies();for(const r of RF){r.m.visible=false;if(r.col){const i=cols.indexOf(r.col);if(i>=0)cols.splice(i,1);r.col=null}r.t=0;r.sk=0}
 for(const p of PK){p.on=true;p.g.visible=true}ringM.visible=false;lineM.visible=false;for(const a of AW){a.on=false;a.g.visible=false}bsB.style.display='none';$('m15lose').style.display='none';setHp()}
 function reset(){M.step=1;M.walked=0;M.u=0;M.fin=0;M.hint=0;M.fl=[0,0,0];M.sg=4;ip=0;resetFight();
@@ -196,7 +196,7 @@ for(const[h,o]of[[SF,-1.5],[LK,1.5]]){h.g.position.set(X0-6,H(X0-6,PZ15(X0)+o),P
 function start(){for(const m of[M5,M6,M7,M8,M9,M10,M11,M12,M13,M14])m.stop();M.on=true;reset();
 for(const i of ASEC)$(i).style.display='none';$('m15p').style.display='';$('m15b').style.display='none';
 missionTimeout(()=>say('📜 Mission 15 · Ambush of the Yakshas','Tataka ke <b>Yaksha scouts</b> ko <b>Yaksha Ghati</b> mein dekha gaya hai — Tataka ki gufa ke <b>purab mein, 450 kadam se bhi zyada</b> door. Woh hamare marg ki khabar Tataka tak pahunchate hain. Un scouts ko rokna hoga. Pehle Maharshi se milo.',15000),400)}
-function stop(){M.on=false;M.step=0;M.sealed=false;for(const r of RF){if(r.col){const j=cols.indexOf(r.col);if(j>=0)cols.splice(j,1);r.col=null}r.t=r.sk=0;r.m.visible=false}for(const a of AW){a.on=false;a.g.visible=false}hitE.style.opacity=0;for(const i of['m15p','m15b','m15d','m15e'])$(i).style.display='none';bsB.style.display='none';ringM.visible=false;lineM.visible=false;VM.g.visible=LK.g.visible=SF.g.visible=false;swd.visible=bw.visible=false;for(const e of EN)e.m.g.visible=false}
+function stop(){M.on=false;M.step=0;M.sealed=false;for(const r of RF){if(r.col){const j=cols.indexOf(r.col);if(j>=0)cols.splice(j,1);r.col=null}r.t=r.sk=0;r.m.visible=false}for(const a of AW){a.on=false;a.g.visible=false}PL.hit=0;hitE.style.opacity=0;for(const i of['m15p','m15b','m15d','m15e'])$(i).style.display='none';bsB.style.display='none';ringM.visible=false;lineM.visible=false;VM.g.visible=LK.g.visible=SF.g.visible=false;swd.visible=bw.visible=false;for(const e of EN)e.m.g.visible=false}
 function finish(){M.step=6;M.fin=0;blip(784,1568);missionTimeout(()=>blip(1046,1568),400);missionTimeout(()=>blip(1318,1976),800);bsB.style.display='none';
 say(VN,'Shabaash, Ram! Tataka ka poora <b>Yaksha dasta</b> aur unka senapati gir gaya. Ab Tataka ko hamari khabar nahi milegi — par uska krodh jaag chuka hai. Agle charan mein uska samna hoga.',13000);
 markMissionComplete(15);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m15x').textContent=M.kills;$('m15win').style.display='flex'},5200)}
