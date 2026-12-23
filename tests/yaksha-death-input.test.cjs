@@ -1,0 +1,14 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const source=fs.readFileSync(path.resolve(__dirname,'../src/missions/mission-15.js'),'utf8'),prior=source.replace('M.dead=true;cancelInput();PL.sw=PL.sh=0;blip','M.dead=true;blip');
+function run(src,mode,dead){
+ const PL={hp:1,arw:7,sw:mode==='sword'?.2:0,sh:0,dn:mode==='bow',draw:mode==='bow'?.8:0,iv:0,hit:0},M={on:true,dead:false,step:4,kills:0},enemy={hp:36,st:'chase',x:0,y:0,z:-1,hr:.9,hc:1.2,k:'g',m:{wg:{material:{opacity:.5}}}},arrow={g:{visible:false}},events=[],pending=[];
+ const ctx={PL,M,P:{x:0,y:1.7,z:0},yaw:0,pitch:0,EN:[enemy],newArrow:()=>arrow,alive:e=>!['hid','dead','fall'].includes(e.st),fightTimeout:(f,ms)=>pending.push(ms),blip:(...v)=>events.push(['blip',...v]),toast:v=>events.push(['toast',v]),setHp:()=>events.push(['hp',PL.hp,PL.arw])};
+ const extract=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+a.length));
+ const lose=extract('function lose(){','/* ---- Combat ---- */'),combat=extract('function hurt(','function newArrow('),shoot=extract('function shoot(','function eArrow('),cancel=extract('function cancelInput(){','const tb='),tick=extract('/* combat input timers */','if(s>=4&&s<=5&&!M.dead)');
+ vm.runInNewContext(lose+combat+shoot+cancel+'\nfunction updateInput(dt){'+tick+'}\n'+(dead?'hurt(12);':'')+(mode==='bow'?'bowUp();':'updateInput(.1);'),ctx);
+ return {PL,M,enemy,arrow,events,pending};
+}
+test('death cancels charged bow: prior late normal release spent an arrow and spawned visible projectile; candidate does neither',()=>{const a=run(prior,'bow',true),b=run(source,'bow',true);assert.equal(a.PL.arw,6);assert.equal(a.arrow.on,true);assert.equal(b.PL.arw,7);assert.equal(b.arrow.on,undefined);assert.equal(b.PL.dn,false);assert.equal(b.PL.draw,0);assert.equal(b.M.dead,true);assert.deepEqual(a.pending,b.pending);assert.deepEqual(b.pending,[900])});
+test('death cancels pending sword: prior tick killed aligned original virtual enemy and incremented kills after loss, candidate preserves it',()=>{const a=run(prior,'sword',true),b=run(source,'sword',true);assert.equal(a.enemy.st,'fall');assert.equal(a.M.kills,1);assert.equal(b.enemy.hp,36);assert.equal(b.enemy.st,'chase');assert.equal(b.M.kills,0);assert.equal(b.PL.sw,0);assert.equal(b.PL.sh,0);assert.equal(b.M.dead,true);assert.deepEqual(a.pending,b.pending)});
+test('living ordinary bow release and pending sword resolve identically',()=>{for(const mode of ['bow','sword'])assert.deepEqual(run(prior,mode,false),run(source,mode,false))});
+if(process.env.YAKSHA_DEATH_BASELINE)test('negative control equals exact pre-death-guard mission source',()=>assert.equal(prior,fs.readFileSync(path.join(process.env.YAKSHA_DEATH_BASELINE,'src/missions/mission-15.js'),'utf8')));

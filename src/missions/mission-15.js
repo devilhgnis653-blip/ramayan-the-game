@@ -202,7 +202,7 @@ function stop(){fightEpoch++;M.on=false;M.step=0;M.sealed=false;for(const r of R
 function finish(){M.step=6;M.fin=0;blip(784,1568);fightTimeout(()=>blip(1046,1568),400);fightTimeout(()=>blip(1318,1976),800);bsB.style.display='none';
 say(VN,'Shabaash, Ram! Tataka ka poora <b>Yaksha dasta</b> aur unka senapati gir gaya. Ab Tataka ko hamari khabar nahi milegi — par uska krodh jaag chuka hai. Agle charan mein uska samna hoga.',13000);
 markMissionComplete(15);fightTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m15x').textContent=M.kills;$('m15win').style.display='flex'},5200)}
-function lose(){if(M.dead)return;M.dead=true;blip(200,60);fightTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m15lose').style.display='flex'},900)}
+function lose(){if(M.dead)return;M.dead=true;cancelInput();PL.sw=PL.sh=0;blip(200,60);fightTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m15lose').style.display='flex'},900)}
 
 /* ---- Combat ---- */
 function hurt(n){if(!M.on||M.dead||M.step<4||M.step>5||PL.iv>0||PL.hp<=0)return;PL.hp=Math.max(0,PL.hp-n);PL.iv=.4;PL.hit=1;blip(150,70);setHp();if(PL.hp<=0)lose()}
