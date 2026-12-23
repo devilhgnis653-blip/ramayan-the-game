@@ -87,7 +87,7 @@ function makePlanner(cols){
  async function lookAt(target){
   const q=await snap(),p=q.camera,dx=target[0]-p[0],dy=target[1]-p[1],dz=target[2]-p[2];
   const wantYaw=Math.atan2(-dx,-dz),wantPitch=Math.atan2(dy,Math.hypot(dx,dz)),diff=Math.atan2(Math.sin(wantYaw-q.aim[0]),Math.cos(wantYaw-q.aim[0]));
-  const dyaw=diff,dpitch=wantPitch-q.aim[1];if(Math.abs(dyaw)<.025&&Math.abs(dpitch)<.025)return false;
+  const dyaw=diff,dpitch=wantPitch-q.aim[1];if(Math.abs(dyaw)<.07&&Math.abs(dpitch)<.06)return false;
   const sx=Math.max(-.43*viewport.width,Math.min(.43*viewport.width,-dyaw/.005)),sy=Math.max(-.18*viewport.height,Math.min(.18*viewport.height,-dpitch/.005));
   const startX=sx>0?Math.round(viewport.width*.52):Math.round(viewport.width*.96);await multi('touchStart',2,startX,lcy);await multi('touchMove',2,startX+sx,lcy+sy);await multi('touchEnd',2);return true;
  }
@@ -100,22 +100,34 @@ function makePlanner(cols){
  await multi('touchStart',3,jcx,jcy);await multi('touchMove',3,jcx,jcy+48);
  let attempts=0;
  try{
- for(;attempts<35;attempts++){
+ for(let polls=0;polls<240&&attempts<35;polls++){
   if(Date.now()-began>maxMs)throw Error('bounded route budget reached');
   let q=await snap();if(!q.rd||q.step.includes('Sumantra ko pranam'))break;
-  if(q.toast.includes('taiyaar')||q.target.includes('Taiyaar')){await page.waitForFunction(()=>$('toast').textContent.includes('Daud shuru')||!M5.rd(),undefined,{timeout:60000});q=await snap()}
+  const score=q.step.match(/Run (\d)\/3 · 🎯 (\d+)\/(\d+)/);
+  if(score&&+score[2]>=+score[3]){
+   // Normal rider control: once quota met, use forward stick and finish.
+   // Return to brake at the next authored round/countdown.
+   console.log('QUOTA',JSON.stringify(q));
+   await multi('touchMove',3,jcx,jcy-48);
+   await page.waitForFunction(round=>!M5.rd()||!$('m5s').textContent.startsWith('Run '+round+'/3 · 🎯'),score[1],{timeout:120000});
+   await multi('touchMove',3,jcx,jcy+48);q=await snap();console.log('FINISH / NEXT',JSON.stringify(q));if(!q.rd)break;
+  }
+  if(q.toast.includes('taiyaar')||q.target.includes('Taiyaar')||q.step.includes('taiyaar')){
+   await multi('touchMove',3,jcx,jcy+48);
+   const run=q.step.match(/Run (\d)\/3/)?.[1];await page.waitForFunction(n=>!M5.rd()||$('m5s').textContent.startsWith('Run '+n+'/3')&&$('og').textContent==='Lakshya:',run,{timeout:120000});q=await snap();if(!q.rd)break;
+  }
   // Choose a visible board just ahead of the actual horse path if available.
   // This is ordinary visible geometry observation, no in-game-state writes.
   const avail=q.targets.filter(x=>x.p[2]<=q.camera[2]+1);
   if(!avail.length){await page.waitForFunction(f=>rn.info.render.frame>=f+5,q.frame,{timeout:15000});continue}
   const pick=avail.reduce((a,b)=>Math.hypot(a.p[0]-q.camera[0],a.p[2]-q.camera[2])<Math.hypot(b.p[0]-q.camera[0],b.p[2]-q.camera[2])?a:b);
   if(q.ammo.endsWith(' 0')){await page.waitForFunction(f=>rn.info.render.frame>=f+8,q.frame,{timeout:20000});continue}
-  await multi('touchStart',1,button.x+button.width/2,button.y+button.height/2);
-  try{for(let k=0;k<6;k++){q=await snap();const t=q.targets.find(x=>x.id===pick.id);if(!t||!q.rd||!await lookAt(t.p))break}
+  await multi('touchStart',1,button.x+button.width/2,button.y+button.height/2);attempts++;
+  try{for(let k=0;k<4;k++){q=await snap();const t=q.targets.find(x=>x.id===pick.id);if(!t||!q.rd||!await lookAt(t.p))break}
    await page.waitForFunction(()=>parseFloat($('m5pw').style.width)>=99||!M5.rd(),undefined,{timeout:45000});q=await snap();
    const t=q.targets.find(x=>x.id===pick.id);if(t&&q.rd)await lookAt(t.p);
   }finally{await multi('touchEnd',1)}
-  const f=(await snap()).frame;await page.waitForFunction(frame=>rn.info.render.frame>=frame+10, f,{timeout:30000});console.log('MOUNTED TARGET',attempts+1,JSON.stringify(await snap()));
+  const f=(await snap()).frame;await page.waitForFunction(frame=>rn.info.render.frame>=frame+7, f,{timeout:30000});console.log('MOUNTED TARGET',attempts,JSON.stringify(await snap()));
  }
  }finally{if(touches.has(3))await multi('touchEnd',3)}
  await page.waitForFunction(()=>$('m5s').textContent.includes('Sumantra ko pranam'),undefined,{timeout:10000});
