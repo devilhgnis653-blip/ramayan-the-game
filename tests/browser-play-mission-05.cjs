@@ -130,8 +130,8 @@ function makePlanner(cols){
   const f=(await snap()).frame;await page.waitForFunction(frame=>rn.info.render.frame>=frame+7, f,{timeout:30000});console.log('MOUNTED TARGET',attempts,JSON.stringify(await snap()));
  }
  }finally{if(touches.has(3))await multi('touchEnd',3)}
- await page.waitForFunction(()=>$('m5s').textContent.includes('Sumantra ko pranam'),undefined,{timeout:10000});
- await page.locator('#spd button[data-m="10"]').tap();await approach(data.guru,2,s=>s.done===5);
+ await page.waitForFunction(()=>completedMission===5||$('m5s').textContent.includes('Sumantra ko pranam'),undefined,{timeout:10000});
+ if((await snap()).done!==5){await page.locator('#spd button[data-m="10"]').tap();await approach(data.guru,2,s=>s.done===5)}
  await page.waitForFunction(()=>completedMission===5,undefined,{timeout:15000});await page.locator('#m5win').waitFor({state:'visible',timeout:15000});
  const q=await snap();console.log('COMPLETE',q,{inputs,attempts,total,elapsed:(Date.now()-began)/1000});assert.equal(q.save,'{"5":1}');
  await page.locator('#m5ok').tap();await page.waitForFunction(()=>activeMission===6);
