@@ -275,6 +275,7 @@ $('od').textContent=s===2?Math.ceil(d/FT)+' kadam':s===4?'~'+Math.max(5,Math.rou
 a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=s!==4;bm.position.set(tg[0],H(tg[0],tg[1])+20,tg[1])}
 function sf(){return 1}
 const HEMI=sc.children.find(o=>o.isHemisphereLight),HAZE=new T.Color(0xcfae7e),WARM=new T.Color(0xffd9a0);
+const birdGroundY=H(LX0,LZ0);
 function anim(t,dt){M.t=t;const zone=P.z>1040;G.visible=zone;if(!zone)return;
 const on=M.on,w=sm(1120,1320,P.z),lp=1-sm(10,70,Math.hypot(P.x-LX0,P.z-LZ0));
 if(w>.002){sc.background.lerp(HAZE,w*.75);sc.fog.color.copy(sc.background);sc.fog.density=(M7.fx()>0?.0085:.017)*(1-.3*w);sun.color.lerp(WARM,w*.6);if(lp>0){sc.background.lerp(DARKC2,lp*.35);sc.fog.color.copy(sc.background);sun.intensity*=1-.3*lp}}
@@ -282,7 +283,7 @@ fpGM.opacity+=((on&&M.step>=2&&M7.fx()>0?.95:0)-fpGM.opacity)*Math.min(1,dt*6);
 for(const c of CL)if(c.ring.visible)c.ring.material.opacity=(M.ci>CL.indexOf(c)?.28:.4+.2*Math.sin(t*3));
 FLG.forEach((f,i)=>f.rotation.y=Math.sin(t*3+i)*.3);
 const nearL=Math.hypot(P.x-LX0,P.z-LZ0)<110;emL.visible=nearL;emL.intensity=.9+.3*Math.sin(t*9);EMG.material.opacity=.45+.15*Math.sin(t*7);
-for(const v of VU){const q=v.p+t*v.v;v.m.position.set(LX0+Math.cos(q)*v.r,H(LX0,LZ0)+v.h+Math.sin(t*.9+v.p)*1.5,LZ0+Math.sin(q)*v.r);v.m.rotation.set(0,-q+PI/2,Math.sin(t*5+v.p)*.35)}
+for(const v of VU){const q=v.p+t*v.v;v.m.position.set(LX0+Math.cos(q)*v.r,birdGroundY+v.h+Math.sin(t*.9+v.p)*1.5,LZ0+Math.sin(q)*v.r);v.m.rotation.set(0,-q+PI/2,Math.sin(t*5+v.p)*.35)}
 if(P.z>1700){for(let i=0;i<DN;i++){const o=dO[i];dA[i*3]=P.x-14+wrap(o[0]+t*o[3]-(P.x-14),28);dA[i*3+1]=P.y-1.8+wrap(o[1]+t*.25,12);dA[i*3+2]=P.z-14+wrap(o[2]+t*o[3]*.6-(P.z-14),28)}dG.attributes.position.needsUpdate=true}
 bm.material.opacity=.16+.08*Math.sin(t*3);
 if(!on)return;const s=M.step;

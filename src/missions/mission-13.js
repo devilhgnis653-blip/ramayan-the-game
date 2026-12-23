@@ -151,7 +151,7 @@ for(let i=0;i<EYN;i++){const z=rb(840,1040),x=PX13(z)+(rs()<.5?-1:1)*rb(8,24),y=
 const eyeG=new T.BufferGeometry();eyeG.setAttribute('position',new T.BufferAttribute(eyeA,3));
 const eyeM=new T.PointsMaterial({color:0xff4a2a,size:.3,map:glowW,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false});
 const eyes=new T.Points(eyeG,eyeM);eyes.frustumCulled=false;sc.add(eyes);
-const WS=[];function wisp(x,z,y){const g=glow(2.2,.75,0x6affd0);g.position.set(x,H(x,z)+y,z);sc.add(g);WS.push({g,x,z,y,p:rs()*6})}
+const WS=[];function wisp(x,z,y){const g=glow(2.2,.75,0x6affd0),groundY=H(x,z);g.position.set(x,groundY+y,z);sc.add(g);WS.push({g,x,z,y,groundY,p:rs()*6})}
 DEC.forEach(a=>{for(let i=0;i<5;i++)wisp(a.bx+rb(-3,3),a.bz+rb(-3,3),rb(1,2.4));for(let i=0;i<3;i++){const k=rb(.3,.9);wisp(a.ax+(a.bx-a.ax)*k+rb(-2,2),a.az+(a.bz-a.az)*k+rb(-2,2),rb(1,2))}});
 for(let i=0;i<8;i++){const z=rb(840,1040),x=PX13(z)+rb(-40,40);if(pd(x,z)>5)wisp(x,z,rb(1,3))}
 {const webT=clampT(cvs(128,128,g=>{g.strokeStyle='rgba(235,240,235,.8)';g.lineWidth=1;g.translate(64,64);for(let i=0;i<12;i++){g.rotate(PI/6);g.beginPath();g.moveTo(0,0);g.lineTo(0,62);g.stroke()}
@@ -267,7 +267,7 @@ $('m13d').style.display=(isTouch&&(on?M.step===4:!!nb))?'block':'none';
 if(sw>0){sw+=dt*3.2;const k=Math.sin(Math.min(1,sw)*PI);axe.rotation.set(.3-k*1.6,k*.5,-.5+k*1);if(sw>=1){sw=0;axe.rotation.set(.3,0,-.5)}}
 if(near||on){
 FB.forEach((s,i)=>{s.position.x=s.userData.x+Math.sin(t*.07+i)*8});
-WS.forEach(w=>{const y=w.y+.4*Math.sin(t*1.3+w.p);w.g.position.set(w.x+Math.sin(t*.5+w.p)*.8,H(w.x,w.z)+y,w.z+Math.cos(t*.4+w.p)*.8);w.g.material.opacity=.55+.25*Math.sin(t*2+w.p)});
+WS.forEach(w=>{const y=w.y+.4*Math.sin(t*1.3+w.p);w.g.position.set(w.x+Math.sin(t*.5+w.p)*.8,w.groundY+y,w.z+Math.cos(t*.4+w.p)*.8);w.g.material.opacity=.55+.25*Math.sin(t*2+w.p)});
 eyeM.opacity=Math.sin(t*1.7)>-.85?.9:.05;
 FLG.forEach((f,i)=>f.rotation.y=Math.sin(t*3+i)*.3);MK.forEach((f,i)=>f.rotation.y=Math.sin(t*3.4+i)*.35);
 emL.visible=Math.hypot(P.x-TX,P.z-TZ)<90;emL.intensity=.8+.25*Math.sin(t*9);EM.material.opacity=.4+.15*Math.sin(t*7);

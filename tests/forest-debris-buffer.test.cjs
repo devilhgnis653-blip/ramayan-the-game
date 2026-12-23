@@ -18,4 +18,4 @@ test('actual active particle burst, expiry write and renderer dirty flag remain 
  assert.equal(simulate(src,'expiry').version,2);assert.equal(simulate(src,'expiry').positions[1],-999);
  const a=simulate(prior,'burst',1),b=simulate(src,'burst',1);assert.deepEqual(a,b);assert.equal(b.version,1);
 });
-if(process.env.FOREST_DEBRIS_BASELINE)test('negative control equals exact prior mission13 source',()=>assert.equal(prior,fs.readFileSync(path.join(process.env.FOREST_DEBRIS_BASELINE,'src/missions/mission-13.js'),'utf8')));
+if(process.env.FOREST_DEBRIS_BASELINE)test('negative control equals exact prior mission13 source',()=>assert.equal(prior.replace(',groundY=H(x,z);g.position.set(x,groundY+y,z);sc.add(g);WS.push({g,x,z,y,groundY,',';g.position.set(x,H(x,z)+y,z);sc.add(g);WS.push({g,x,z,y,').replace('w.groundY+y','H(w.x,w.z)+y'),fs.readFileSync(path.join(process.env.FOREST_DEBRIS_BASELINE,'src/missions/mission-13.js'),'utf8')));

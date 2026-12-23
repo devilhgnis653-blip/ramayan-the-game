@@ -310,6 +310,7 @@ const DN=70,dA=new Float32Array(DN*3),dO=Array.from({length:DN},()=>[rb(0,28),rb
 const dust=new T.Points(dG,new T.PointsMaterial({color:0xe6a878,size:.16,map:glowW,transparent:true,opacity:.55,depthWrite:false}));dust.frustumCulled=false;G.add(dust);
 const wrap=(v,m)=>((v%m)+m)%m;
 const bm=new T.Mesh(new T.CylinderGeometry(.35,.35,40,12,1,true),addM(0xff5a3a,.2));bm.visible=false;G.add(bm);
+const birdGroundY=H(CX,CZ);
 function anim(t,dt){const zone=P.x>300&&P.z>2200;G.visible=zone;if(!zone){swd.visible=bw.visible=false;return}
 const on=M.on,k=sm(850,1070,P.x),near=1-sm(10,80,Math.hypot(P.x-CX,P.z-CZ));
 if(k>.002){sc.background.lerp(HAZE2,k*.5);sc.fog.color.copy(sc.background);sc.fog.density*=1+.35*k}
@@ -318,7 +319,7 @@ for(const q of FL){const fl=.85+.15*Math.sin(t*11+q.p)+.08*Math.sin(t*23+q.p*2);
 const nearC=Math.hypot(P.x-CX,P.z-CZ)<120;emL.visible=nearC;emL.intensity=1.2+.3*Math.sin(t*9)+.15*Math.sin(t*17);
 if(RUNE)RUNE.opacity=.55+.3*Math.sin(t*2.2);
 for(const p of PK)if(p.on){p.g.rotation.y=t*1.2;p.g.children[p.g.children.length-1].material.opacity=.4+.2*Math.sin(t*4)}
-for(const v of vu){const q=v.p+t*v.v;v.m.position.set(CX+Math.cos(q)*v.r,H(CX,CZ)+v.h+Math.sin(t*.9+v.p)*1.5,CZ+Math.sin(q)*v.r);v.m.rotation.set(0,-q+PI/2,Math.sin(t*5+v.p)*.35)}
+for(const v of vu){const q=v.p+t*v.v;v.m.position.set(CX+Math.cos(q)*v.r,birdGroundY+v.h+Math.sin(t*.9+v.p)*1.5,CZ+Math.sin(q)*v.r);v.m.rotation.set(0,-q+PI/2,Math.sin(t*5+v.p)*.35)}
 if(P.x>600){for(let i=0;i<DN;i++){const o=dO[i];dA[i*3]=P.x-14+wrap(o[0]+t*o[3]-(P.x-14),28);dA[i*3+1]=P.y-1.8+wrap(o[1]+t*.25,12);dA[i*3+2]=P.z-14+wrap(o[2]+t*o[3]*.6-(P.z-14),28)}dG.attributes.position.needsUpdate=true}
 bm.material.opacity=.14+.08*Math.sin(t*3);
 const fight=on&&M.step>=3&&M.step<=5&&!M.dead;swd.visible=fight&&!PL.dn;bw.visible=fight&&PL.dn;
