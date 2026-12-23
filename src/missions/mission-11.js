@@ -83,7 +83,8 @@ if(Math.abs(R.x-RX)>5){R.x=RX+Math.sign(R.x-RX)*5;R.vx*=-.25}
 if(M.gi<4&&Math.hypot(R.x-G[M.gi][0],R.z-G[M.gi][1])<2.7){M.gi++;blip(660,990);toast(M.gi<4?'🏮 Dhaara Dwar '+M.gi+'/4 paar!':'🏮 Charon Dwar paar! Ab PAAR GHAT')}
 if(M.gi>=4&&Math.hypot(R.x-LD[0],R.z-LD[1])<3.8)finish();
 else if(R.z<SZ-33){const p=M.gi>0?G[M.gi-1]:[RX+4.5,SZ+17];R.x=p[0];R.z=p[1]+(M.gi>0?3:0);R.h=0;yaw=0;R.vx=R.vz=0;toast('🌊 Dhaara bahaa le gayi — pichhle dwar se dobara')}
-P.x=R.x;P.z=R.z;P.vx=P.vz=0}
+// finish() has already dismounted and authored a shore spawn.
+if(M.rd){P.x=R.x;P.z=R.z;P.vx=P.vz=0}}
 $('m11s').textContent=M.step>=5?'Poora ✅':M.step===3?'3/4 Dhaara Dwar '+M.gi+'/4'+(M.gi>=4?' → PAAR GHAT':'')+' · 🪵'+M.pen:SL[M.step];
 const a=$('oa');if(M.step>=5){$('og').textContent='✅ Mission 11 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
 const tg=s===1?KP:s===2?[R.x,R.z]:M.gi<4?G[M.gi]:LD,dx=tg[0]-P.x,dz=tg[1]-P.z;$('og').textContent=(s===1?'Kewat':s===2?'Bela':M.gi<4?'Dhaara Dwar':'PAAR GHAT')+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';
