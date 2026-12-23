@@ -103,6 +103,7 @@ const w=r.map(p=>[QX+p[0],QZ+p[1]]);return{g,h,sp,rg,cone,rope,r:w,wi:1,x:w[0][0
 const PRM=new T.MeshBasicMaterial({color:0x2c2418,transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}),PRG=new T.PlaneGeometry(.22,.38).rotateX(-Math.PI/2),PR=[];
 for(let i=0;i<IN.length*10;i++){const m=new T.Mesh(PRG,PRM);m.visible=false;sc.add(m);PR.push(m)}let prI=0;
 function print(I){const m=PR[prI++%PR.length];m.position.set(I.x+Math.cos(I.ry)*.12*(prI%2?1:-1),H(I.x,I.z)+.09,I.z-Math.sin(I.ry)*.12*(prI%2?1:-1));m.rotation.y=I.ry;m.visible=true}
+function clearTrail(){prI=0;PR.forEach(m=>{m.visible=false;m.scale.setScalar(1)});IN.forEach(I=>{I.dist=0})}
 function resetI(){IN.forEach((I,i)=>{I.caught=false;I.det=0;I.st='walk';I.wi=1;I.x=I.r[0][0];I.z=I.r[0][1];const n=I.r[1];I.ry=Math.atan2(n[0]-I.x,n[1]-I.z);I.rope.visible=false;I.h.up.rotation.x=0;I.h.ra.rotation.x=I.h.la.rotation.x=0;I.g.visible=M.on;I.g.position.set(I.x,H(I.x,I.z),I.z);I.g.rotation.y=I.ry})}
 resetI();
 /* ---- stealth logic ---- */
@@ -137,11 +138,11 @@ else{M.step=4;toast('\uD83E\uDEA2 Teeno ghuspaithiye pakde gaye!');say(GN,'Adbhu
 const SL=['','1/4 Mantri se milo','2/4 Chhaya-vastra lo','3/4 Ghuspaithiye','4/4 Mantri ko batao'];
 const bm=new T.Mesh(new T.CylinderGeometry(.35,.35,40,12,1,true),new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}));bm.visible=false;sc.add(bm);
 const lock=()=>{if(!isTouch)try{cv.requestPointerLock()}catch(e){}};
-function start(){M5.stop();M6.stop();M7.stop();M.on=true;M.step=1;M.cloak=false;M.sneak=false;M.caught=0;M.alerts=0;M.grace=0;M.dawn=false;cloakG.visible=true;resetI();
+function start(){M5.stop();M6.stop();M7.stop();M.on=true;M.step=1;M.cloak=false;M.sneak=false;M.sa=0;M.flash=0;M.caught=0;M.alerts=0;M.grace=0;M.dawn=false;cloakG.visible=true;clearTrail();resetI();$('m8fx').style.opacity=0;
 for(const i of['m2p','m3p','m4p','m5p','m6p','m7p'])$(i).style.display='none';$('m8p').style.display=$('m8v').style.display='';
 let has=false;try{has=!!localStorage.getItem('ft_dharma')}catch(e){}
 missionTimeout(()=>say('\uD83D\uDCDC Mission 8 \u00B7 Night Patrol','Raat ho gayi hai. <b>Rajodyan</b> (trail ke east side, <b>RAJODYAN</b> sign) mein <b>Mantri Jayant</b> se milo. Shahi bagh mein ghuspaithiye ghus aaye hain \u2014 <b>chupchap</b> unhe pakdo!'+(has?'':' (Dharma Focus Mission 7 se milta hai.)'),11000),400)}
-function stop(){M.on=false;M.sneak=false;$('m8p').style.display=$('m8v').style.display=$('m8s').style.display=$('m8d').style.display='none';bm.visible=false;$('m8fx').style.opacity=0;$('oa').style.display='inline-block';IN.forEach(I=>{I.g.visible=false;I.cone.visible=I.rg.visible=I.sp.visible=false})}
+function stop(){M.on=false;M.sneak=false;M.sa=0;M.flash=0;M.grace=0;clearTrail();$('m8p').style.display=$('m8v').style.display=$('m8s').style.display=$('m8d').style.display='none';bm.visible=false;$('m8fx').style.opacity=0;$('oa').style.display='inline-block';IN.forEach(I=>{I.g.visible=false;I.cone.visible=I.rg.visible=I.sp.visible=false})}
 function tick(dt){const tc=isTouch&&M.on&&started&&!won;$('m8s').style.display=tc?'block':'none';$('m8d').style.display=tc&&M.step===3?'block':'none';
 if(!M.on||!started||won)return;M.sa+=((M.sneak?1:0)-M.sa)*Math.min(1,dt*8);if(M.grace>0)M.grace-=dt;
 M.lit=TP.some(p=>Math.hypot(P.x-QX-p[0],P.z-QZ-p[1])<6.5);
@@ -173,5 +174,5 @@ bm.material.opacity=.16+.08*Math.sin(t*3)}
 const tgl=()=>{if(M.on&&started&&!won){M.sneak=!M.sneak;toast(M.sneak?'\uD83E\uDD77 Dabe pair \u2014 dheere aur shaant':'\uD83D\uDEB6 Normal chaal')}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.code==='KeyC')tgl();else if(e.code==='KeyE')grab()});
 for(const[id,fn]of[['m8s',tgl],['m8d',grab]]){$(id).addEventListener('click',fn);$(id).addEventListener('touchstart',e=>{e.preventDefault();fn()},{passive:false})}
-return{tick,anim,start,stop,sf:()=>M.on&&M.sneak?.47:1,sn:()=>M.on&&M.sneak,dy:()=>M.sa*.5}})();
+return{tick,anim,start,stop,sf:()=>M.on&&M.sneak?.47:1,sn:()=>M.on&&M.sneak,dy:()=>M.on?M.sa*.5:0}})();
 
