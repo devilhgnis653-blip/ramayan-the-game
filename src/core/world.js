@@ -52,13 +52,13 @@ sc.add(sun,sun.target);
 
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 const U={value:0};
-function wind(m,amp){m.onBeforeCompile=s=>{s.uniforms.uT=U;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+function wind(m,amp){m.userData.windAmplitude=amp;m.onBeforeCompile=s=>{s.uniforms.uT=U;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 float ph=instanceMatrix[3].x*.3+instanceMatrix[3].z*.2;
 transformed.x+=sin(uT*1.5+ph+position.y*.5)*${amp}*position.y;
 transformed.z+=cos(uT*1.2+ph)*${amp}*position.y;`)}}
 function inst(g,m,items,fn,shadow){const im=new T.InstancedMesh(g,m,items.length),d=new T.Object3D(),c=new T.Color();
 items.forEach((it,i)=>{d.position.set(0,0,0);d.rotation.set(0,0,0);d.scale.set(1,1,1);c.set(0xffffff);fn(it,d,c);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c)});
-im.frustumCulled=false;im.castShadow=!!shadow;im.receiveShadow=true;sc.add(im);return im}
+im.frustumCulled=false;setStaticInstanceBounds(T,im,m.userData.windAmplitude||0);im.castShadow=!!shadow;im.receiveShadow=true;sc.add(im);return im}
 function merge(gs){const p=[],u=[],n=[],ix=[];let o=0;for(const g of gs){p.push(...g.attributes.position.array);u.push(...g.attributes.uv.array);n.push(...g.attributes.normal.array);for(const k of g.index.array)ix.push(k+o);o+=g.attributes.position.count}
 const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(p,3));m.setAttribute('uv',new T.Float32BufferAttribute(u,2));m.setAttribute('normal',new T.Float32BufferAttribute(n,3));m.setIndex(ix);return m}
 

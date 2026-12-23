@@ -110,3 +110,23 @@ Exact collision/runtime commit `32c65d41e54ab994fcd05631de04f552502edff7` built 
 - [ ] Next: conservative per-instance-pack bounds to enable existing camera/shadow frustum culling without changing RNG/geometry or increasing draw calls; split oversized vegetation packs only if measured worthwhile. Test actual M2 water/dummies/Guru completion and other authored routes. Real device WebView startup, Android FPS/memory/background recovery and final APK/release remain unverified.
 
 Main and production untouched, no GitHub Actions or deployment triggered.
+
+## Implementation batch 4 — conservative static instance pack culling
+
+- [x] In the actual Three.js r128 renderer, instance packs previously disabled frustum culling entirely. `src/core/instance-bounds.js` now creates pack-local shallow geometry wrappers sharing **all original vertex/index BufferAttributes**; computes bounds from every stored Float32 instance transform, expands local x/z for the original shader's maximum wind displacement (all wind phases), and adds a 1cm rounding margin. Original transform/color order, shader phase, materials, authored geometry, parent and cast/receive flags unchanged. Standard camera **and shadow-camera** frustum checks are independent; no aggressive distance cutoff. The 61 helper-created static packs are bounded, two separate mission-6 manual packs unchanged. Wrapper attributes are shared: no independent disposal added; GPU lifecycle work must preserve shared references.
+- [x] 9/9 local Node tests (including transformed vertex bounds and wind extremes, shared attributes, zero-scale/empty fallbacks), syntax and offline export 24 entry references. Paired real browser fixture `tests/browser-instance-parity.cjs`: ten matched scene/camera positions at 360×240 in software Chromium, shadow maps enabled, varying identical wind times. All 63 authored packs' actual matrices, colors, positions, counts, cast/receive flags and original world RNG/collider count exactly identical. Full-scene main-pass triangle submissions **8,024,864→3,223,801 (~59.8% fewer)**, draw calls **4,128→3,792 (~8.1% fewer)**, no pose increased either. Explicit shadow-camera pack submissions **3,939,612→2,016,520 triangles (~48.8% fewer)**; no pose increased shadow triangles or shadow pack draws. Nine of ten full framebuffers byte-exact, only M2 198/86,400 pixels differed with maximum 1 channel unit. Renderer uploaded geometry count after ten fixtures 2,563→2,584 (wrapper bookkeeping, not GPU bytes). No native FPS, latency or memory claim.
+
+| Same camera | Main triangles old→new | Draw calls old→new |
+|---|---:|---:|
+| M1 spawn | 858,466→504,264 | 2,048→2,037 |
+| M2 Gurukul | 788,364→422,622 | 765→747 |
+| M12 west | 720,892→179,490 | 96→63 |
+| M13 south | 735,010→410,120 | 317→286 |
+| M14 Dandaka | 844,919→115,293 | 154→109 |
+| M15 east | 886,525→87,976 | 419→361 |
+| West join | 731,534→328,932 | 66→43 |
+| South join | 734,512→553,842 | 69→48 |
+| Dandaka join | 844,689→494,722 | 94→53 |
+| Yaksha join | 879,953→126,540 | 100→45 |
+
+- [ ] Next: genuine M2 normal touch walk/strike route and persistence, then visible-region ambient workload review. Full mission clears 2–15 remain open. Physical Android System WebView FPS, startup, memory and release remain unverified. No main/production/hosted CI action.
