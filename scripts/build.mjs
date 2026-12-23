@@ -1,0 +1,11 @@
+import {cp,rm,mkdir,readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {join,resolve,dirname,relative} from 'node:path';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),dist=join(root,'dist');
+const html=await readFile(join(root,'index.html'),'utf8');
+const refs=[...html.matchAll(/<(?:script|link)\s+[^>]*?(?:src|href)="([^"]+)"/g)].map(x=>x[1]);
+if(refs.some(s=>/^(?:[a-z]+:|\/)/i.test(s)||relative(root,resolve(root,s)).startsWith('..')))throw Error('Non-local runtime reference');
+await rm(dist,{recursive:true,force:true});await mkdir(dist);
+for(const f of ['index.html','src','vendor'])await cp(join(root,f),join(dist,f),{recursive:true});
+for(const f of refs)await readFile(join(dist,f));
+console.log('Static game exported to dist; '+refs.length+' entry dependencies verified.');

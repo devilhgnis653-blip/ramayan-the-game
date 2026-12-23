@@ -1,0 +1,10 @@
+Three.js r128 exact engine used by original game:
+https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+MIT license: https://raw.githubusercontent.com/mrdoob/three.js/r128/LICENSE
+
+Tiro Devanagari Hindi regular exact TTF selected by original Google Fonts CSS request:
+https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap
+https://fonts.gstatic.com/s/tirodevanagarihindi/v7/55xyezN7P8T4e0_CfIJrwdodg9HoYw0i-M9fSA.ttf
+OFL: https://raw.githubusercontent.com/google/fonts/main/ofl/tirodevanagarihindi/OFL.txt
+9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2  vendor/three-r128.min.js
+611617bab084f061e4789b91b6f0b5aab776c557cdf0b49f72393f58ef716724  vendor/fonts/TiroDevanagariHindi-Regular.ttf

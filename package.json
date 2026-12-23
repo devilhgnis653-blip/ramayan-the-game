@@ -1,0 +1,8 @@
+{
+  "name": "ramayan-the-game",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.cjs"
+  }
+}
