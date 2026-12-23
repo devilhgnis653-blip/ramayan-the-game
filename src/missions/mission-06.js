@@ -120,7 +120,7 @@ function setObs(r){OB.forEach((o,k)=>{const n=NOB[r];o.hit=false;o.life=0;if(k>=
 function hiCk(){ckM.forEach((m,i)=>m.emissiveIntensity=(M.rd&&i===M.cn%8)?.9:0);const c=CK[M.cn%8];bm.position.set(c.x,YH+20,c.z)}
 function startRun(){const q=pp(0);cx=YX+q[0];cz=YZ+q[1];hd=Math.atan2(-q[2],-q[3]);cyaw=hd;sp=0;st=0;M.lap=0;M.cn=0;M.t=0;M.pen=0;M.fin=0;ph=0;cdn=3.6;pa=-9;sR=-5;offR=1.6;vR=RVS[M.r];tRf=(L*LAPS[M.r]+5)/RVS[M.r];setObs(M.r);hiCk();bm.visible=true;RV_.g.visible=true;
 toast('🐎 Daud '+(M.r+1)+'/3 — taiyaar! '+LAPS[M.r]+' parikrama'+(NOB[M.r]?', '+NOB[M.r]+' rukavat':''))}
-function stopRider(){M.rd=false;bm.visible=false;RV_.g.visible=false;ckM.forEach(m=>m.emissiveIntensity=0);OB.forEach(o=>{o.on=false;o.g.visible=false});cam.fov=70;cam.updateProjectionMatrix();setPark()}
+function stopRider(){M.rd=false;bm.visible=false;RV_.g.visible=false;ckM.forEach(m=>m.emissiveIntensity=0);OB.forEach(o=>{o.on=false;o.hit=false;o.life=0;o.g.visible=false});cam.fov=70;cam.updateProjectionMatrix();setPark()}
 function roundWin(){lit(LN[M.r],true);M.r++;blip(660,990);missionTimeout(()=>blip(880,1320),300);
 if(M.r>=3){stopRider();M.step=4;P.x=YX-1.2;P.z=YZ+31.5;P.vx=P.vz=0;yaw=Math.PI/2;pitch=0;say(SN,'Shabash, rajkumar! Teeno daud sampann — rath par tumhara niyantran adbhut hai. Ab mere paas aao.',9000)}
 else{say(SN,'Uttam! Daud '+M.r+' jeeti. '+(M.r===1?'Ab raste mein bhoose ki rukavatein hain — mod kaat kar nikalo!':'Ab do parikrama aur adhik rukavatein — Rajkumar Bharat bhi tez aa rahe hain!'),6500);missionTimeout(()=>{if(M.on&&M.step===3)startRun()},3800)}}
