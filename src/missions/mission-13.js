@@ -273,7 +273,7 @@ FLG.forEach((f,i)=>f.rotation.y=Math.sin(t*3+i)*.3);MK.forEach((f,i)=>f.rotation
 emL.visible=Math.hypot(P.x-TX,P.z-TZ)<90;emL.intensity=.8+.25*Math.sin(t*9);EM.material.opacity=.4+.15*Math.sin(t*7);
 for(const b of B){if(b.shake>0){b.g.rotation.z=Math.sin(t*40)*.03*b.shake;b.shake=Math.max(0,b.shake-dt*3)}
 if(b.fall>0){b.fall=Math.max(0,b.fall-dt*1.2);b.g.scale.set(1,Math.max(.03,b.fall),1);b.g.rotation.z=(1-b.fall)*.35;if(b.fall<=0)b.g.visible=false}}
-for(let i=0;i<NP;i++){if(PLf[i]>0){PLf[i]-=dt;PVel[i*3+1]-=9*dt;PPos[i*3]+=PVel[i*3]*dt;PPos[i*3+1]+=PVel[i*3+1]*dt;PPos[i*3+2]+=PVel[i*3+2]*dt;if(PLf[i]<=0)PPos[i*3+1]=-999}}pg.attributes.position.needsUpdate=true}
+let debrisChanged=false;for(let i=0;i<NP;i++){if(PLf[i]>0){debrisChanged=true;PLf[i]-=dt;PVel[i*3+1]-=9*dt;PPos[i*3]+=PVel[i*3]*dt;PPos[i*3+1]+=PVel[i*3+1]*dt;PPos[i*3+2]+=PVel[i*3+2]*dt;if(PLf[i]<=0)PPos[i*3+1]=-999}}if(debrisChanged)pg.attributes.position.needsUpdate=true}
 bm.material.opacity=.16+.08*Math.sin(t*3);
 if(!on)return;const s=M.step;
 if(s===1){faceTo(VM,Math.atan2(P.x-VM.g.position.x,P.z-VM.g.position.z),dt);fFollow(dt)}
