@@ -179,13 +179,13 @@ const px=g.position.x,pz=g.position.z;g.position.y=H(px,pz)+VH*(1-sm(4,5.2,Math.
 const sw=mv?Math.sin(M.t*7)*.5:0;h.ra.rotation.x=sw;h.la.rotation.x=-sw;return mv}
 function faceTo(h,a,dt){let e=a-h.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));h.g.rotation.y+=e*Math.min(1,dt*8)}
 function setSeat(h,p,rot){h.g.position.set(p[0],TH+VH+.06,p[1]);h.g.rotation.y=rot;pose(h,true)}
-function reset(){M.step=1;M.sit=false;M.walked=0;M.u=0;M.Hn=0;M.F=0;M.dh=0;M.medT=0;M.fin=0;M.fl=[0,0,0,0];M.sg=4;M.sv=M.sl=M.ss=0;M.ok=true;M.ph=0;M.pr=0;ip=0;pose(VM,false);pose(LK,false);
+function reset(){M.step=1;M.sit=false;M.walked=0;M.u=0;M.Hn=0;M.F=0;M.dh=0;M.medT=0;M.fin=0;M.fl=[0,0,0,0];M.sg=4;M.sv=M.sl=M.ss=0;M.ok=true;M.ph=0;M.pr=0;M.fx=0;ip=0;pose(VM,false);pose(LK,false);
 const a=at(4),b=at(1.5);VM.g.position.set(a.x,H(a.x,a.z),a.z);VM.g.rotation.y=PI/2;LK.g.position.set(b.x,H(b.x,b.z),b.z+1.7);LK.g.rotation.y=PI/2;VM.g.visible=LK.g.visible=true;fReset()}
 function start(){M5.stop();M6.stop();M7.stop();M8.stop();M9.stop();M10.stop();M11.stop();M.on=true;
 P.x=RX-8.4;P.z=SZ-29.5;P.vx=P.vz=0;yaw=PI/2;pitch=0;if(M11.vm)M11.vm.g.visible=false;reset();
 for(const i of ASEC)$(i).style.display='none';$('m12p').style.display='';$('m12b').style.display='none';$('m12z').style.display='none';
 missionTimeout(()=>say('📜 Mission 12 · Bala & Atibala','<b>Maharshi Vishwamitra</b> Ram-Lakshman ko <b>Bala aur Atibala</b> vidya denge — do mantra jo <b>bhookh aur thakaan</b> door karte hain. Pehle Maharshi se milo; phir <b>Tapovan</b> tak paidal chalo — wo baaki sabhi jagahon se poore <b>450 kadam</b> door hai.',14000),400)}
-function stop(){M.on=false;M.step=0;M.sit=false;M.hold=false;for(const i of['m12p','m12b','m12z','m12d'])$(i).style.display='none';bm.visible=false;cam.rotation.z=0;VM.g.visible=LK.g.visible=SF.g.visible=false;if(M11.vm)M11.vm.g.visible=true;pm.opacity=0;shaft.material.opacity=0;fireL.visible=false}
+function stop(){M.on=false;M.step=0;M.sit=false;M.hold=false;M.fx=0;for(const i of['m12p','m12b','m12z','m12d'])$(i).style.display='none';bm.visible=false;cam.rotation.z=0;VM.g.visible=LK.g.visible=SF.g.visible=false;if(M11.vm)M11.vm.g.visible=true;pm.opacity=0;shaft.material.opacity=0;fireL.visible=false}
 function ach(){const d=Math.hypot(P.x-ACH[0],P.z-ACH[1]);if(d>3.4)return toast('💧 Sarovar ke ghat ke paas jao');M.step=4;blip(520,880);missionTimeout(()=>blip(660,990),300);toast('💧 Achaman — tan aur man shuddh hue');
 say(VN,'Jal se achaman karke man shaant hua. Ab mere saamne <b>dhyan-vedi</b> par apne <b>asan</b> par baitho.',10000)}
 function press(v){M.hold=!!v;if(v&&M.on&&started&&!won&&M.step===3)ach()}
@@ -235,7 +235,7 @@ FLG.forEach((f,i)=>f.rotation.y=Math.sin(t*3+i)*.3);TREE.rotation.z=Math.sin(t*.
 MD.forEach((h,i)=>{h.up.rotation.x=.03*Math.sin(t*1.1+i*2)})}
 let aur=0;if(on){const s=M.step;aur=s===5?.3+.4*M.dh:s===6?.7+.3*M.dh:s>=7?1:0}M.fx+=(aur-M.fx)*Math.min(1,dt*1.5);
 pm.opacity=.85*M.fx;shaft.material.opacity=.14*M.fx;VM.ha.material.opacity=.3+.5*M.fx;
-if(M.fx>.01)for(let i=0;i<PN;i++){const p=pp0[i];ppa[i*3]=p[0]+Math.sin(t*.5+i)*.3;ppa[i*3+1]=(p[1]+t*p[3])%7;ppa[i*3+2]=p[2]+Math.cos(t*.4+i)*.3}pgg.attributes.position.needsUpdate=true;
+if(M.fx>.01){for(let i=0;i<PN;i++){const p=pp0[i];ppa[i*3]=p[0]+Math.sin(t*.5+i)*.3;ppa[i*3+1]=(p[1]+t*p[3])%7;ppa[i*3+2]=p[2]+Math.cos(t*.4+i)*.3}pgg.attributes.position.needsUpdate=true}
 bm.material.opacity=.16+.08*Math.sin(t*3);
 if(!on)return;const s=M.step;
 if(s===1){faceTo(VM,Math.atan2(P.x-VM.g.position.x,P.z-VM.g.position.z),dt);fFollow(dt)}
