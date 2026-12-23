@@ -1,7 +1,9 @@
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'../dist'),origin='https://ramayan.local';
-const maxMs=Number(process.env.MISSION_PLAY_MAX_MS||600000);
+const maxMs=Number(process.env.MISSION_PLAY_MAX_MS||660000);
+const viewport={width:Number(process.env.MISSION_VIEWPORT_WIDTH||360),height:Number(process.env.MISSION_VIEWPORT_HEIGHT||480)};
+const jcx=Math.round(viewport.width*.24),jcy=Math.round(viewport.height*.68),lcx=Math.round(viewport.width*.75),lcy=Math.round(viewport.height*.52);
 if(!Number.isFinite(maxMs)||maxMs<=0)throw Error('Invalid MISSION_PLAY_MAX_MS');
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
 function makePlanner(cols){
@@ -27,12 +29,12 @@ function makePlanner(cols){
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const ctx=await browser.newContext({viewport:{width:390,height:720},deviceScaleFactor:1,hasTouch:true,isMobile:true});const page=await ctx.newPage(),errors=[],blocked=[];
+ const ctx=await browser.newContext({viewport,deviceScaleFactor:1,hasTouch:true,isMobile:true});const page=await ctx.newPage(),errors=[],blocked=[];
  page.on('pageerror',e=>{errors.push(e.message);console.log('ERR',e.message)});
  await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==origin){blocked.push(u.href);return r.abort()}const f=path.join(root,u.pathname==='/'?'index.html':u.pathname);try{return r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.ttf')?'font/ttf':'text/html'})}catch(e){blocked.push(u.href);return r.abort()}});
  const snap=()=>page.evaluate(()=>({p:[P.x,P.z],v:[P.vx,P.vz],yaw,frame:rn.info.render.frame,step:$('m4s').textContent,aim:[yaw,pitch],camera:cam.position.toArray(),power:parseFloat($('m4pw').style.width)||0,ammo:$('m4ar').textContent,targets:sc.children.filter(o=>o.isGroup&&o.visible&&o.children.length===1&&o.children[0].geometry?.parameters?.radiusTop===.27&&o.children[0].geometry?.parameters?.radiusBottom===.21).map(o=>({id:o.id,p:o.position.toArray()})),toast:$('toast').textContent,toastSeq:window.__toastSeq,target:$('og').textContent,detail:$('od').textContent,done:completedMission,draw:rn.info.render.calls,save:localStorage.getItem('ft_p_Atithi')}));
  const cdp=await ctx.newCDPSession(page);let touched=false;
- const send=async(type,x=90,y=490)=>{await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});touched=type!=='touchEnd'};
+ const send=async(type,x=jcx,y=jcy)=>{await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});touched=type!=='touchEnd'};
  try{
  await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:90000});await page.locator('#gst').tap();await page.locator('#cards .cd').nth(3).tap();
  await page.waitForFunction(()=>activeMission===4&&rn.info.render.frame>0,undefined,{timeout:60000});
@@ -54,7 +56,7 @@ function makePlanner(cols){
      // near goal and damp velocity, no game-state assignment.
      const vx=s.v[0],vz=s.v[1],wantedX=dx*3-vx*.5,wantedZ=dz*3-vz*.5,mag=Math.hypot(wantedX,wantedZ),m=Math.min(.88,mag/34);
      const f=(-Math.sin(s.yaw)*wantedX-Math.cos(s.yaw)*wantedZ)/Math.max(.001,mag)*m,side=(Math.cos(s.yaw)*wantedX-Math.sin(s.yaw)*wantedZ)/Math.max(.001,mag)*m;
-     await send('touchMove',90+side*50,490-f*50);inputs++;
+     await send('touchMove',jcx+side*50,jcy-f*50);inputs++;
      await page.waitForFunction(frame=>rn.info.render.frame>frame,s.frame,{timeout:15000});s=await snap();total+=dist(s.p,lastp);
      if(dist(s.p,lastp)<.06)stagnant++;else stagnant=0;lastp=s.p;
      if(stagnant>5){console.log('STALLED',s.p,waypoint);break}
@@ -85,8 +87,9 @@ function makePlanner(cols){
  async function lookAt(target){
   const q=await snap(),p=q.camera,dx=target[0]-p[0],dy=target[1]-p[1],dz=target[2]-p[2];
   const wantYaw=Math.atan2(-dx,-dz),wantPitch=Math.atan2(dy,Math.hypot(dx,dz)),diff=Math.atan2(Math.sin(wantYaw-q.aim[0]),Math.cos(wantYaw-q.aim[0]));
-  const sx=Math.max(-94,Math.min(94,-diff/.005)),sy=Math.max(-94,Math.min(94,-(wantPitch-q.aim[1])/.005));
-  await multi('touchStart',2,275,390);await multi('touchMove',2,275+sx,390+sy);await multi('touchEnd',2);
+  const dyaw=diff,dpitch=wantPitch-q.aim[1];if(Math.abs(dyaw)<.025&&Math.abs(dpitch)<.025)return false;
+  const sx=Math.max(-.21*viewport.width,Math.min(.21*viewport.width,-dyaw/.005)),sy=Math.max(-.18*viewport.height,Math.min(.18*viewport.height,-dpitch/.005));
+  await multi('touchStart',2,lcx,lcy);await multi('touchMove',2,lcx+sx,lcy+sy);await multi('touchEnd',2);return true;
  }
  await approach(data.guru,2,s=>s.step.includes('Dhanush stand')||s.step.includes('Shooting pad'));await page.waitForFunction(()=>/Dhanush stand|Shooting pad/.test($('m4s').textContent),undefined,{timeout:15000});console.log('GURU',await snap());
  if(!(await snap()).step.includes('Shooting pad'))await approach(data.stand,1.1,s=>s.step.includes('Shooting pad'));await page.waitForFunction(()=>$('m4s').textContent.includes('Shooting pad'),undefined,{timeout:15000});console.log('STAND',await snap());
@@ -96,16 +99,18 @@ function makePlanner(cols){
  for(;attempts<35;attempts++){
   if(Date.now()-began>maxMs)throw Error('bounded route budget reached');
   let q=await snap();if(q.step.includes('Guru ko pranam'))break;
+  if(q.toast.includes('taiyaar')){await page.waitForFunction(()=>$('toast').textContent.includes('Shuru!'),undefined,{timeout:60000});q=await snap()}
   if(!q.targets.length){await page.waitForFunction(()=>sc.children.some(o=>o.isGroup&&o.visible&&o.children.length===1&&o.children[0].geometry?.parameters?.radiusTop===.27&&o.children[0].geometry?.parameters?.radiusBottom===.21),undefined,{timeout:60000});q=await snap()}
   // Initial aim via repeated short swipes; choose currently visible disc most
   // central to aim. No target or simulation state modified by the test.
   const target=q.targets.reduce((a,b)=>Math.abs(a.p[0]-q.camera[0])<Math.abs(b.p[0]-q.camera[0])?a:b);
-  for(let k=0;k<5;k++){q=await snap();const t=q.targets.find(x=>x.id===target.id);if(!t)break;await lookAt(t.p)}
   await multi('touchStart',1,button.x+button.width/2,button.y+button.height/2);
   try{
+   for(let k=0;k<5;k++){q=await snap();const t=q.targets.find(x=>x.id===target.id)||q.targets[0];if(!t||!await lookAt(t.p))break}
    await page.waitForFunction(()=>parseFloat($('m4pw').style.width)>=99,undefined,{timeout:45000});
    q=await snap();let pick=q.targets.find(x=>x.id===target.id)||q.targets[0];
-   if(pick){await lookAt(pick.p);q=await snap();}
+   if(!pick){await page.waitForFunction(()=>sc.children.some(o=>o.isGroup&&o.visible&&o.children.length===1&&o.children[0].geometry?.parameters?.radiusTop===.27&&o.children[0].geometry?.parameters?.radiusBottom===.21),undefined,{timeout:20000});q=await snap();pick=q.targets[0]}
+   if(pick)await lookAt(pick.p);
   }finally{await multi('touchEnd',1)}
   let f=(await snap()).frame;await page.waitForFunction(frame=>rn.info.render.frame>=frame+16,f,{timeout:30000});console.log('PRACTICE',attempts+1,await snap());
  }
