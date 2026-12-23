@@ -92,10 +92,14 @@ g.rotation.y=-.9;put(g,11,1.5);col(11,1.5,.9)}
 const lit=(m,on)=>{m.color.setHex(on?0xffd070:0x553322);m.emissive.setHex(on?0xffa020:0);m.emissiveIntensity=on?1.6:0};
 
 /* ---- NPCs: Guru Vashistha + 2 shishya archers ---- */
-function human(o){const g=new T.Group(),up=new T.Group(),eg=new T.SphereGeometry(.018,5,4),em=mat(0x111111,.4),sw=o.sw?mat(o.sw,.9):skin,
-dh=new T.Mesh(new T.CylinderGeometry(.2,.34,.9,10),mat(o.cl,.95)),to=new T.Mesh(new T.CylinderGeometry(.19,.23,.45,10),sw),hd=new T.Mesh(new T.SphereGeometry(.14,10,8),skin),hr=new T.Mesh(new T.SphereGeometry(.14,10,8),mat(o.hr,1)),e1=new T.Mesh(eg,em),e2=e1.clone();
+// Immutable NPC primitive buffers are identical across every human factory
+// call. Mesh pose/materials remain independent; never mutate or dispose
+// these shared geometry handles per NPC.
+const humanGeo={eye:new T.SphereGeometry(.018,5,4),robe:new T.CylinderGeometry(.2,.34,.9,10),torso:new T.CylinderGeometry(.19,.23,.45,10),head:new T.SphereGeometry(.14,10,8),arm:new T.CylinderGeometry(.045,.04,.5,6).translate(0,-.25,0)};
+function human(o){const g=new T.Group(),up=new T.Group(),eg=humanGeo.eye,em=mat(0x111111,.4),sw=o.sw?mat(o.sw,.9):skin,
+dh=new T.Mesh(humanGeo.robe,mat(o.cl,.95)),to=new T.Mesh(humanGeo.torso,sw),hd=new T.Mesh(humanGeo.head,skin),hr=new T.Mesh(humanGeo.head,mat(o.hr,1)),e1=new T.Mesh(eg,em),e2=e1.clone();
 dh.position.y=.45;to.position.y=.22;hd.position.y=.56;hr.scale.set(1.1,.85,1.1);hr.position.set(0,.6,-.02);e1.position.set(-.05,.58,.125);e2.position.set(.05,.58,.125);up.add(to,hd,hr,e1,e2);up.position.y=.9;
-const arm=s=>{const a=new T.Group();a.position.set(s*.25,.38,0);a.add(new T.Mesh(new T.CylinderGeometry(.045,.04,.5,6).translate(0,-.25,0),sw));up.add(a);return a},ra=arm(1),la=arm(-1);
+const arm=s=>{const a=new T.Group();a.position.set(s*.25,.38,0);a.add(new T.Mesh(humanGeo.arm,sw));up.add(a);return a},ra=arm(1),la=arm(-1);
 g.add(dh,up);return{g,up,ra,la}}
 const guru=human({cl:0xf1ead8,sw:0xe8791a,hr:0xdddddd});
 {const bd=new T.Mesh(new T.ConeGeometry(.09,.3,8),mat(0xeeeeee,1));bd.rotation.x=Math.PI;bd.position.set(0,.34,.1);guru.up.add(bd);
