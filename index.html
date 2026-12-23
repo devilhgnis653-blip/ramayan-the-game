@@ -14,10 +14,10 @@
 <div class="wrap"><div class="om">ॐ</div><h1 class="ttl">रामायण</h1><div class="sub">धर्म की यात्रा · THE JOURNEY OF DHARMA</div>
 <svg class="dv" viewBox="0 0 240 24"><path d="M30 12H228M20 2Q2 12 20 22M20 2V22"/><path d="M222 6l10 6-10 6z" fill="#f5c542"/></svg>
 <div class="panel"><b class="cn c1">❁</b><b class="cn c2">❁</b><b class="cn c3">❁</b><b class="cn c4">❁</b>
-<h2>🪔 Pravesh · Login</h2><input id="un" autocomplete="username" placeholder="Apna naam (Name)"><input id="pw" type="password" autocomplete="current-password" placeholder="Gupt shabd (Password)">
-<button class="btn" id="lgb">🏹 Pravesh Karo</button><button class="btn gh" id="gst">Atithi (Guest) ban ke chalo</button><p id="lgm">Naya naam = naya khata. Khata sirf is device par save hota hai.</p></div></div></div>
+<h2>🪔 Pravesh · Local Profile</h2><input id="un" autocomplete="username" placeholder="Apna naam (Name)"><input id="pw" type="password" autocomplete="current-password" placeholder="Gupt shabd (Password)">
+<button class="btn" id="lgb">🏹 Pravesh Karo</button><button class="btn gh" id="gst">Atithi (Guest) ban ke chalo</button><p id="localProfileNote">Sirf is browser/device par save hota hai; online login nahi. Apna asli account password na use karein. Naya profile: 8+ akshar. Storage available ho to Atithi save bhi isi device par rahega.</p><p id="lgm" role="status"></p></div></div></div>
 <div class="scr" id="sel" style="display:none"><svg class="mand" viewBox="-100 -100 200 200"></svg><div class="embers"></div>
-<div class="wrap" style="width:auto;padding-bottom:0"><div class="hd"><div class="om">ॐ</div><h1>Mission Chuno</h1><div>Jai Shri Ram, <b id="who"></b> 🙏</div></div>
+<div class="wrap" style="width:auto;padding-bottom:0"><div class="hd"><div class="om">ॐ</div><h1>Mission Chuno</h1><div>Jai Shri Ram, <b id="who"></b> 🙏</div><p id="guestStorageNote" hidden>Storage available nahi: is session ka progress reload ke baad nahi reh sakta.</p></div>
 <div class="cards" id="cards"></div><button class="btn gh" id="lgo" style="width:auto;padding:8px 22px;margin:0 auto 14vh;display:block;position:relative">🚪 Bahar jao (Logout)</button></div></div>
 <div class="ov" id="start" style="display:none"><div class="card"><h1>🌲 Forest Trail</h1>
 <p>Misty Pacific Northwest jungle ki pagdandi par chalo. Door dikh rahi peeli roshni (Lookout Point) tak pahuncho.</p>
@@ -80,6 +80,7 @@
 <script src="src/missions/mission-14.js"></script>
 <script src="src/missions/mission-15.js"></script>
 <script src="src/core/lifecycle.js"></script>
+<script src="src/ui/local-profiles.js"></script>
 <script src="src/ui/profiles.js"></script>
 <script src="src/core/loop.js"></script>
 </body></html>

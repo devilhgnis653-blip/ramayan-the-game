@@ -105,3 +105,6 @@ body.mission-15 #m7d{right:106px}
 /* Startup failure is above both profile and mission screens. */
 #gameStartupError{z-index:100;background:#15120c;color:#fff3d6;backdrop-filter:none}
 #gameStartupError[hidden]{display:none}
+
+#localProfileNote{font-size:13px;color:#f3d9a0;line-height:1.4;margin:10px 0 4px}
+#guestStorageNote{font-size:13px;color:#ffb0a0;margin:6px auto 0;max-width:320px}
