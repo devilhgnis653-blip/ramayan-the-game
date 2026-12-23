@@ -222,7 +222,7 @@ addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.
 addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='Space')drel()});
 cv.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===cv)dstart()});
 addEventListener('mouseup',e=>{if(e.button===0)drel()});
-addEventListener('blur',()=>{draw=false;pow=0});
-{const b=$('m5d');b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();dstart()},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();drel()});b.addEventListener('touchcancel',()=>{draw=false;pow=0})}
-return{tick,anim,start,stop,rd:()=>M.rd,mkHorse}})();
+function cancelInput(){draw=false;pow=0}
+{const b=$('m5d');b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();dstart()},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();drel()});b.addEventListener('touchcancel',cancelInput)}
+return{tick,anim,start,stop,cancelInput,rd:()=>M.rd,mkHorse}})();
 

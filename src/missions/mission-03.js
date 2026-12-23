@@ -95,5 +95,6 @@ cv.addEventListener('mousedown',e=>{if(e.button===2)mR=true;else if(document.poi
 addEventListener('mouseup',e=>{if(e.button===2)mR=false});addEventListener('contextmenu',e=>e.preventDefault());
 const tb=(id,fn)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn(1)},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();fn(0)});b.addEventListener('touchcancel',()=>fn(0))};
 tb('m3a',v=>{if(v)atk()});tb('m3b',v=>{tB=!!v});
-return{tick,anim,start,stop}})();
+function cancelInput(){mR=tB=false}
+return{tick,anim,start,stop,cancelInput}})();
 

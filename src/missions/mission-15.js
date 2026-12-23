@@ -331,8 +331,9 @@ $('m15re').onclick=()=>{resetFight();M.step=3;P.x=1020;P.z=PZ15(1020);P.vx=P.vz=
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.code==='KeyF'||e.code==='Space')slash();else if(e.code==='KeyE')bowDown()});
 addEventListener('keyup',e=>{if(e.code==='KeyE')bowUp()});
 cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===cv)slash();else if(e.button===2&&document.pointerLockElement===cv)bowDown()});addEventListener('mouseup',e=>{if(e.button===2)bowUp()});
-const tb=(id,dn,up)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();dn()},{passive:false});if(up){b.addEventListener('touchend',e=>{e.preventDefault();up()});b.addEventListener('touchcancel',up)}};
+function cancelInput(){PL.dn=false;PL.draw=0}
+const tb=(id,dn,up)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();dn()},{passive:false});if(up){b.addEventListener('touchend',e=>{e.preventDefault();up()});b.addEventListener('touchcancel',cancelInput)}};
 tb('m15d',slash);tb('m15e',bowDown,bowUp);
-return{tick,anim,start,stop,sf,rd:()=>false,dbg:()=>({M,PL,EN,PK,RF,PT,L,sGate,at,CX,CZ,VM,LK,SF,resetFight,ambush,finish})}
+return{tick,anim,start,stop,cancelInput,sf,rd:()=>false,dbg:()=>({M,PL,EN,PK,RF,PT,L,sGate,at,CX,CZ,VM,LK,SF,resetFight,ambush,finish})}
 }catch(e){console.error('Mission 15 load error',e);return{tick(){},anim(){},start(){},stop(){},sf:()=>1,rd:()=>false}}})();
 

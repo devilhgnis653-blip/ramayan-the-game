@@ -1,6 +1,6 @@
 /* ======== Active mission lifecycle ======== */
 const missionModules=[null,MM,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13,M14,M15];
-function releaseInput(){for(const k of Object.keys(K))K[k]=0;drag=false;jid=lid=null;jx=jy=0;jb.style.display='none';jk.style.transform='';P.vx=P.vz=0;setAuto(false)}
+function releaseInput(){for(const k of Object.keys(K))K[k]=0;drag=false;jid=lid=null;jx=jy=0;jb.style.display='none';jk.style.transform='';P.vx=P.vz=0;setAuto(false);for(const m of missionModules)m?.cancelInput?.()}
 function leaveMission(){
  cancelMissionTimers();if(activeMission)missionModules[activeMission].stop();
  activeMission=completedMission=0;started=false;won=false;releaseInput();
@@ -33,5 +33,7 @@ function launchMission(id,direct){
 }
 MM.stop(); // Mission 1 pickup markers are not active before selecting it.
 addEventListener('blur',releaseInput);
+addEventListener('pagehide',releaseInput);
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==cv)releaseInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseInput()});
 

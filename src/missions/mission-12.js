@@ -247,5 +247,6 @@ if(!M.sl){if(!walkTo(LK,SEATL[0],SEATL[1],3.2,dt))M.sl=1}else setSeat(LK,SEATL,-
 if(!walkTo(SF,TX+3.2,TZ,3.2,dt))faceTo(SF,-PI/2,dt)}}
 const bd=$('m12d');bd.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();press(1)},{passive:false});bd.addEventListener('touchend',e=>{e.preventDefault();press(0)});bd.addEventListener('touchcancel',()=>press(0));bd.addEventListener('mousedown',()=>press(1));bd.addEventListener('mouseup',()=>press(0));bd.addEventListener('mouseleave',()=>press(0));
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.code==='KeyE')press(1)});addEventListener('keyup',e=>{if(e.code==='KeyE')press(0)});
-return{tick,anim,start,stop,cam:cam_,rd:()=>M.on&&M.sit,sf:()=>M.on&&M.step>=2&&M.step<=4?1-.22*M.F:1}})();
+function cancelInput(){M.hold=false}
+return{tick,anim,start,stop,cancelInput,cam:cam_,rd:()=>M.on&&M.sit,sf:()=>M.on&&M.step>=2&&M.step<=4?1-.22*M.F:1}})();
 
