@@ -1,3 +1,4 @@
+const collisionGrid=new OrderedCollisionGrid(cols),collisionScratch=[0,0,0];
 const DIRS=['N','NE','E','SE','S','SW','W','NW'];
 function update(dt){
 const px0=P.x,pz0=P.z;
@@ -11,7 +12,7 @@ const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw
 P.vx+=(dx-P.vx)*a;P.vz+=(dz-P.vz)*a;
 const ns=Math.max(1,Math.ceil(Math.hypot(P.vx,P.vz)*dt/.3));let nx=P.x,nz=P.z;
 for(let i=0;i<ns;i++){nx+=P.vx*dt/ns;nz+=P.vz*dt/ns;
-for(const c of cols){const ax=nx-c[0],az=nz-c[1],r=c[2]+.4,d2=ax*ax+az*az;if(d2<r*r){const d=Math.sqrt(d2)||.001;nx=c[0]+ax/d*r;nz=c[1]+az/d*r}}}
+collisionGrid.resolve(nx,nz,collisionScratch);nx=collisionScratch[0];nz=collisionScratch[1]}
 const ox_=P.x,oz_=P.z;nx=Math.max(WX0,Math.min(nz>2250?1250:nz>1100?335:264,nx));nz=Math.max(-215,Math.min(nx>335?2640:M14ZE,nz));if(nx>335&&nz<2250){if(ox_>335)nz=2250;else nx=335}
 if(nz>38&&nx<-64){if(oz_>38)nx=-64;else nz=38}
 if(nz<38&&nx>130){if(oz_<38)nx=130;else nz=38}

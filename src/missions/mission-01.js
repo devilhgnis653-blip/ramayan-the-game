@@ -10,8 +10,7 @@ const put=(o,lx,lz,y=0)=>{o.position.set(AX+lx,AY+y,AZ+lz);sc.add(o);return o};
 const addCol=(lx,lz,r)=>cols.push([AX+lx,AZ+lz,r]);
 const M={herbs:0,wood:0,needH:5,needW:6,phase:0,met:false,lastHint:0,lit:false};
 
-/* clear old trees/rocks/logs colliders from the ashram clearing */
-for(let i=cols.length;i--;)if(inClear(cols[i][0],cols[i][1]))cols.splice(i,1);
+/* Base scenery now registers colliders only for visible authored objects. */
 
 /* ---- textures ---- */
 const dirt=cvs(128,128,(g,w,h)=>{g.fillStyle='#8a6a48';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=100+rs()*70|0;g.fillStyle=`rgb(${v+30},${v},${v-30})`;g.fillRect(rs()*w,rs()*h,2,2)}});dirt.repeat.set(5,5);

@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
 test('entry uses local ordered source files and all 15 authored missions',()=>{
  const html=read('index.html'), scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]);
  const missions=Array.from({length:15},(_,i)=>'src/missions/mission-'+String(i+1).padStart(2,'0')+'.js');
- assert.deepEqual(scripts,['vendor/three-r128.min.js','src/core/world.js',...missions,'src/core/lifecycle.js','src/ui/profiles.js','src/core/loop.js']);
+ assert.deepEqual(scripts,['vendor/three-r128.min.js','src/core/collisions.js','src/core/world.js',...missions,'src/core/lifecycle.js','src/ui/profiles.js','src/core/loop.js']);
  for(const script of scripts){assert(fs.existsSync(path.join(root,script)));new vm.Script(read(script),{filename:script})}
  assert(!/https?:\/\//.test([...html.matchAll(/<(?:script|link)\s+[^>]*?(?:src|href)="([^"]+)"/g)].map(x=>x[1]).join(' ')));
  const ids=[...read('src/ui/profiles.js').matchAll(/\{id:(\d+),ic:/g)].map(x=>+x[1]);assert.deepEqual(ids,Array.from({length:15},(_,i)=>i+1));

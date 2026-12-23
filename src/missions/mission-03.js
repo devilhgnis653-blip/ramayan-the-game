@@ -35,7 +35,7 @@ ra.add(new T.Mesh(new T.BoxGeometry(.06,.8,.025).translate(0,-.9,0),wood));
 const shd=dhaal();up.add(shd);const warn=new T.Sprite(new T.SpriteMaterial({map:wt,transparent:true,depthWrite:false}));warn.scale.set(.6,.6,1);warn.position.y=2.1;warn.visible=false;
 g.add(dh,up,warn);g.scale.setScalar(.95);g.visible=false;sc.add(sh(g));
 return{g,up,ra,la,shd,band,warn,x:CX+1.3,z:CZ+1.4,ty:0,a:-.7,l:0,k:1,sk:0,stun:0}})();
-const CF=[1e5,1e5,.5];cols.push(CF);
+const CF=[1e5,1e5,.5];cols.push(CF);cols.trackMoving(CF);
 /* ---- first-person talwar + dhaal ---- */
 const fpS=new T.Group();{const b=new T.Mesh(new T.BoxGeometry(.07,.8,.03),wood),h=new T.Mesh(new T.CylinderGeometry(.03,.03,.22,6),dark);b.position.y=.4;h.position.y=-.1;fpS.add(b,h)}
 fpS.position.set(.4,-.45,-.6);fpS.rotation.set(.3,0,-.4);fpS.visible=false;cam.add(fpS);

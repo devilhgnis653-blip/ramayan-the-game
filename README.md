@@ -12,6 +12,7 @@ First-person procedural 3D Ramayan-inspired adventure with 15 authored missions.
 
 - `index.html`: authored menus, HUD, controls and overlays.
 - `src/styles/game.css`: extracted original stylesheet.
+- `src/core/collisions.js`: ordered spatial collider broad phase, dynamic collider tracking and mutation revision.
 - `src/core/world.js`: shared procedural terrain, scenery, renderer, input/audio and timer helpers.
 - `src/missions/mission-01.js` through `mission-15.js`: ordered authored world and mission state/logic.
 - `src/core/lifecycle.js`: mission selection, continue, reset, menu and input release.
@@ -22,3 +23,5 @@ First-person procedural 3D Ramayan-inspired adventure with 15 authored missions.
 The scripts intentionally remain classic scripts sharing the original globals in authored dependency order. Keep existing order until cross-mission dependencies are made explicit. This reduces the monolithic HTML without dropping authored world sections. True lazy world allocation, terrain residency and native device performance are separate pending work.
 
 [Audit and progress tracker](docs/MISSION_MOBILE_AUDIT.md) describes completed checks and remaining mission-specific work. Not a Play-ready Android release.
+
+The optional `tests/browser-collision-parity.cjs` checks the exact authored world fixture plus cloned dynamic collider operations. Use the same local Playwright/Chromium setup as the browser smoke.

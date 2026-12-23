@@ -77,10 +77,10 @@ const ground=new T.Mesh(gg,new T.MeshStandardMaterial({map:gt,vertexColors:true,
 /* ---- Trees ---- */
 const bark=cvs(64,128,(g,w,h)=>{g.fillStyle='#5a4636';g.fillRect(0,0,w,h);for(let i=0;i<160;i++){const v=40+R()*60|0;g.fillStyle=`rgba(${v},${v*.8|0},${v*.6|0},.55)`;g.fillRect(R()*w,0,1+R()*3,h)}});
 bark.repeat.set(3,4);
-const cols=[],trees=[];
+const cols=new ColliderList(),trees=[];
 for(let n=0;trees.length<650&&n<5000;n++){const x=rr(-132,132),z=rr(-218,36);
 if(Math.abs(x-tx(z))<4.5||Math.hypot(x-GX,z-GZ)<10)continue;
-trees.push({x,z,h:rr(15,32),l:rr(.13,.2)});cols.push([x,z,.3+trees[trees.length-1].h*.016+.15])}
+trees.push({x,z,h:rr(15,32),l:rr(.13,.2)});if(!inClear(x,z))cols.push([x,z,.3+trees[trees.length-1].h*.016+.15])}
 for(let i=trees.length;i--;)if(inClear(trees[i].x,trees[i].z))trees.splice(i,1);
 const trunkG=new T.CylinderGeometry(.55,1,1,8);trunkG.translate(0,.5,0);
 const coneG=new T.ConeGeometry(1,1,9);coneG.translate(0,.5,0);
@@ -102,14 +102,14 @@ const bushes=[];for(let n=0;bushes.length<220&&n<2000;n++){const x=rr(-125,125),
 inst(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:1}),bushes,(b,d,c)=>{d.position.set(b.x,H(b.x,b.z)+.2,b.z);d.scale.set(b.s,b.s*.6,b.s);c.setHSL(.3,.4,rr(.12,.22));if(inClear(b.x,b.z))d.scale.setScalar(0)},true);
 const rg=new T.DodecahedronGeometry(1,1),rp=rg.attributes.position;
 for(let i=0;i<rp.count;i++){const k=1+.18*Math.sin(rp.getX(i)*5)*Math.cos(rp.getZ(i)*4+rp.getY(i)*3);rp.setXYZ(i,rp.getX(i)*k,rp.getY(i)*k*.7,rp.getZ(i)*k)}rg.computeVertexNormals();
-const rocks=[];for(let i=0;i<170;i++){const z=rr(-215,35),near=R()<.35,x=near?tx(z)+rr(-6,6):rr(-125,125),d=Math.abs(x-tx(z));let s=rr(.2,1.1);if(d<1.5)s=rr(.12,.25);rocks.push({x,z,s});if(s>.6)cols.push([x,z,s*.9])}
+const rocks=[];for(let i=0;i<170;i++){const z=rr(-215,35),near=R()<.35,x=near?tx(z)+rr(-6,6):rr(-125,125),d=Math.abs(x-tx(z));let s=rr(.2,1.1);if(d<1.5)s=rr(.12,.25);rocks.push({x,z,s});if(s>.6&&!inClear(x,z))cols.push([x,z,s*.9])}
 inst(rg,new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),rocks,(r,d,c)=>{d.position.set(r.x,H(r.x,r.z)-r.s*.2,r.z);d.scale.set(r.s,r.s,r.s*rr(.8,1.2));d.rotation.y=R()*6;c.setHSL(.1,.05,rr(.3,.5));if(inClear(r.x,r.z))d.scale.setScalar(0)},true);
 const roots=[];for(let i=0;i<80;i++){const z=rr(-195,5);roots.push({x:tx(z)+rr(-2.3,2.3),z})}
 const rootG=new T.TorusGeometry(.5,.08,6,12,Math.PI);
 inst(rootG,new T.MeshStandardMaterial({map:bark,roughness:1}),roots,(r,d)=>{d.position.set(r.x,H(r.x,r.z)-.03,r.z);d.scale.set(rr(1,2.2),rr(.5,1),1);d.rotation.y=R()*6.28},true);
 const logs=[];for(let n=0;logs.length<28&&n<300;n++){const x=rr(-120,120),z=rr(-210,30);if(Math.abs(x-tx(z))<3.8)continue;
 const len=rr(4,9),rad=rr(.35,.55),a=R()*6.28;logs.push({x,z,len,rad,a});
-for(let t=-len/2;t<=len/2;t+=.6)cols.push([x+Math.cos(a)*t,z-Math.sin(a)*t,rad*.9])}
+if(!inClear(x,z))for(let t=-len/2;t<=len/2;t+=.6)cols.push([x+Math.cos(a)*t,z-Math.sin(a)*t,rad*.9])}
 const logG=new T.CylinderGeometry(1,1,1,10);logG.rotateZ(Math.PI/2);
 const mossG=new T.CylinderGeometry(1.05,1.05,1,10,1,true,Math.PI/2-1.1,2.2);mossG.rotateZ(Math.PI/2);
 const lf=(l,d)=>{d.position.set(l.x,H(l.x,l.z)+l.rad*.35,l.z);d.rotation.y=l.a;d.scale.set(l.len,l.rad,l.rad);if(inClear(l.x,l.z))d.scale.setScalar(0)};
