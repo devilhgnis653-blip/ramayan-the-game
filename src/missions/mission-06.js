@@ -5,7 +5,12 @@ const rs=(()=>{let s=6006;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;ret
 const wood=mat(0x8a6a3a,.9),dark=mat(0x4a3626,1),saf=mat(0xe8791a,.9,{side:T.DoubleSide}),gold=mat(0xf1c232,.45,{metalness:.5}),terra=mat(0xb5522b,.9),stD=mat(0xa88f66,.95);
 /* ---- textures ---- */
 const brickT=cvs(128,128,(g,w,h)=>{g.fillStyle='#c9ab7c';g.fillRect(0,0,w,h);g.strokeStyle='rgba(90,60,30,.45)';for(let y=0;y<8;y++){g.beginPath();g.moveTo(0,y*16);g.lineTo(w,y*16);g.stroke();for(let x=0;x<4;x++){const o=(y%2)*16+x*32;g.beginPath();g.moveTo(o,y*16);g.lineTo(o,y*16+16);g.stroke()}}for(let i=0;i<500;i++){const v=150+rs()*70|0;g.fillStyle=`rgba(${v},${v*.82|0},${v*.55|0},.25)`;g.fillRect(rs()*w,rs()*h,3,2)}});
-const bmat=(rx,ry)=>{const t=brickT.clone();t.needsUpdate=true;t.repeat.set(rx,ry);return mat(0xffffff,.95,{map:t})};
+// City brick maps/materials are immutable after construction (all callers
+// use exact repeat values, same source canvas and material parameters).
+// Cache by exact numeric repeat pair; future disposal must respect sharing.
+const brickMaterials=new Map();
+const bmat=(rx,ry)=>{let row=brickMaterials.get(rx);if(!row)brickMaterials.set(rx,row=new Map());if(row.has(ry))return row.get(ry);
+const t=brickT.clone();t.needsUpdate=true;t.repeat.set(rx,ry);const m=mat(0xffffff,.95,{map:t});row.set(ry,m);return m};
 const trkT=cvs(128,128,(g,w,h)=>{g.fillStyle='#a8845a';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=120+rs()*80|0;g.fillStyle=`rgb(${v+30},${v},${v-40})`;g.fillRect(rs()*w,rs()*h,2,2)}g.fillStyle='rgba(70,45,25,.25)';g.fillRect(34,0,6,h);g.fillRect(88,0,6,h)});
 const flT=cvs(128,80,(g,w,h)=>{g.fillStyle='#e8791a';g.fillRect(0,0,w,h);g.fillStyle='#f6d34a';g.beginPath();g.arc(52,40,16,0,6.283);g.fill();g.strokeStyle='#f6d34a';g.lineWidth=3;for(let i=0;i<12;i++){const a=i*.5236;g.beginPath();g.moveTo(52+Math.cos(a)*20,40+Math.sin(a)*20);g.lineTo(52+Math.cos(a)*30,40+Math.sin(a)*30);g.stroke()}});flT.wrapS=flT.wrapT=T.ClampToEdgeWrapping;
 const flagM=mat(0xffffff,.9,{map:flT,side:T.DoubleSide});
