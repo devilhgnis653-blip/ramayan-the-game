@@ -186,11 +186,11 @@ else if(s===2&&dd(SP)<2.6){M.bow=true;tools.visible=false;M.step=3;blip(500,800)
 else if(s===3&&dd(CP)<2.4){M.step=4;startRound()}
 else if(s===4&&M.live&&M.ar<=0&&!AR.some(a=>a.on&&!a.stuck))roundFail();
 else if(s===5&&dd(GP)<4.2){M.step=6;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(GN,'Sadhu! Tumhara nishana ab chalte lakshya ko bhi bhed leta hai. Dhanurvidya ka mera ashirwad tumhare saath hai.',9000);markMissionComplete(4);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m4win').style.display='flex'},3500)}
-$('m4s').textContent=M.step>5?'Poora \u2705':M.step===4?(M.waiting?'Round '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agla round — taiyaar'):'Round '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar):SL[M.step];
+setNavText('m4s',M.step>5?'Poora \u2705':M.step===4?(M.waiting?'Round '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agla round — taiyaar'):'Round '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar):SL[M.step]);
 const t=tgt(),a=$('oa');
-if(M.step>5){$('og').textContent='\u2705 Mission 4 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-if(M.step===4){$('og').textContent=M.waiting?'Taiyaar:':'Lakshya:';$('od').textContent=M.waiting?'--':M.h+'/'+NEED[M.r];a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
+if(M.step>5){setNavText('og','\u2705 Mission 4 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
+if(M.step===4){setNavText('og',M.waiting?'Taiyaar:':'Lakshya:');setNavText('od',M.waiting?'--':M.h+'/'+NEED[M.r]);a.style.display='none';bm.visible=false;return}
+const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
 const sm4=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 function anim(t,dt){
 /* targets */

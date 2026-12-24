@@ -443,3 +443,8 @@ Exact runtime `b32d56e4a5d5e52c415220c34472a1b9b914ea94` (diagnostic-doc tip `d2
 ### Mission 1 invisible animation budget
 - Confirmed 11 M1 collectible groups, 5 fire flames and 22 fire sparks continued writing absolute transforms/material values every frame even when invisible (including other missions / unlit fire). Skip only transforms of hidden pickups/flames/sparks; still calculate fire state, light, ember, and visibility each frame. Upon visibility, all transforms recompute from the same authored absolute phase, not an accumulated delta. No scenery/motion/gameplay changes.
 - Extracted exact paired source sections with authored counts: 4920 hidden transform/material writes reduced to zero over 60 steady hidden frames; visible transforms, fire/light/ember state and phase identical in 240-frame hidden→visible/lit→hidden/unlit fixture, including collected item removal in committed regression. Operation count, not measured FPS or actual browser/device play. Existing APK unchanged; full local suite at root pending.
+
+
+### M4 stable HUD strings
+- Existing shared navigation setter already suppresses same-value text assignments; the M4 per-frame mission HUD still replaced identical mission/status/distance labels. Reused the existing exact comparison for these three strings; no targeting, difficulty, arrow, phase, completion, visibility, animation or navigation marker change.
+- Extracted existing actual M4 tick and helper in paired fixtures: 180 repeated DOM text setter calls→0 across 60 stable flying-round HUD frames after first update. Mission stage 1–6, score/arrow/retry labels, waypoint transform and completion display remain identical. This does not complete or change M4 gameplay, and is not a measured FPS improvement.
