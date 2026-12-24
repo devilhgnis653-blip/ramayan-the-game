@@ -32,7 +32,7 @@ const localProfiles=(()=>{
     const actual=await derive(crypto,password,bytes(record.salt));if(!isCurrent())return{ok:false,reason:'cancelled'};
     if(!same(actual,bytes(record.hash)))return{ok:false,reason:'password'};
     const current=read(storage);if(!own(current,name)||JSON.stringify(current[name])!==JSON.stringify(record))return{ok:false,reason:'changed'};
-    return{ok:true,migrated:false};
+    return{ok:true,migrated:false,identity:JSON.stringify(record)};
    }
    if(exists){if(!old(record))return{ok:false,reason:'profile'};if(record!==legacy(password))return{ok:false,reason:'password'}}
    else if(password.length<8)return{ok:false,reason:'length'};
@@ -44,9 +44,30 @@ const localProfiles=(()=>{
    next[name]={v:2,kdf:'PBKDF2-SHA256',iter:ITER,salt:hex(salt),hash:hex(digest)};
    storage.setItem(KEY,JSON.stringify(next));
    const saved=read(storage);if(JSON.stringify(saved[name])!==JSON.stringify(next[name]))return{ok:false,reason:'unavailable'};
-   return{ok:true,migrated:exists};
+   return{ok:true,migrated:exists,identity:JSON.stringify(saved[name])};
   }catch(e){return{ok:false,reason:'unavailable'}}
  }
- return{signIn};
+ // Do not overwrite a malformed save, a changed named profile, or unrelated
+ // completion markers from a newer tab. Merge only the newly earned IDs;
+ // this conservative read/write/proof is not a transactional multi-tab lock.
+ function readProgress(storage,name){
+  const raw=storage.getItem('ft_p_'+name),data=raw===null?{}:JSON.parse(raw);
+  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('progress');
+  return Object.assign(Object.create(null),data);
+ }
+ function mergeProgress({storage,name,identity,pending}){
+  try{
+   const isOwner=()=>{if(name==='Atithi')return true;const current=read(storage);return own(current,name)&&valid(current[name])&&JSON.stringify(current[name])===identity};
+   if(!name||!isOwner())return{ok:false};
+   const key='ft_p_'+name,raw=storage.getItem(key),next=readProgress(storage,name);
+   for(const id of pending){if(!Number.isInteger(id)||id<1||id>15)return{ok:false};next[id]=1}
+   if(!isOwner()||storage.getItem(key)!==raw)return{ok:false};
+   const encoded=JSON.stringify(next);
+   if(encoded!==raw)storage.setItem(key,encoded);
+   if(!isOwner()||storage.getItem(key)!==encoded)return{ok:false};
+   return{ok:true,progress:next};
+  }catch(e){return{ok:false}}
+ }
+ return{signIn,readProgress,mergeProgress};
 })();
 if(typeof module!=='undefined')module.exports=localProfiles;
