@@ -1,6 +1,6 @@
 /* ======== Login + Mission select (Ramayan UI) ======== */
 (()=>{
-const $=s=>document.querySelectorAll(s);
+const $$=s=>document.querySelectorAll(s);
 for(const m of $$('.mand')){let h='';for(let i=0;i<16;i++)h+=`<ellipse cx="0" cy="-58" rx="8" ry="26" transform="rotate(${i*22.5})"/>`;for(let i=0;i<24;i++)h+=`<circle cx="0" cy="-86" r="2" transform="rotate(${i*15})"/>`;m.innerHTML=h+'<circle r="30"/><circle r="90"/><circle r="96"/>'}
 for(const e of $$('.embers'))for(let i=0;i<22;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*10}s;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px`;e.appendChild(s)}
 const MS=[
@@ -28,8 +28,15 @@ async function login(){
  const messages={name:'Pehle apna naam likho.',password:'Gupt shabd galat hai.',length:'Naya local profile: kam se kam 8 akshar rakhein.',guestReserved:'Atithi ke liye Guest button use karein.',changed:'Local profile badla hai; dobara koshish karein.',profile:'Local profile record samajh nahi aaya. Guest se khelein.',unavailable:'Local profile protection ya storage available nahi hai. Guest se khel sakte hain.'};msg(messages[result.reason]||messages.unavailable);
 }
 function play(id){launchMission(id,true)}
-saveMissionCompletion=id=>{prog[id]=1;pending.add(id);const result=localProfiles.mergeProgress({storage:localStorage,name:user,identity:profileIdentity,pending});if(result.ok){prog=result.progress;pending.clear();$('guestStorageNote').hidden=true}else{$('guestStorageNote').hidden=false;$('guestStorageNote').textContent='Progress is session mein hai, device par save nahi hua. Reload karne par kho sakta hai.';if(typeof MM!=='undefined')MM.toast('Progress device par save nahi hua.')}};
-function menu(){leaveMission();if(document.exitPointerLock)document.exitPointerLock();$('sel').style.display='flex';$('sel').scrollTop=0;render()}
+function flushProgress(reportToast){
+ if(!pending.size)return;
+ const result=localProfiles.mergeProgress({storage:localStorage,name:user,identity:profileIdentity,pending});
+ if(result.ok){prog=result.progress;pending.clear();$('guestStorageNote').hidden=true;return}
+ $('guestStorageNote').hidden=false;$('guestStorageNote').textContent='Progress is session mein hai, device par save nahi hua. Reload karne par kho sakta hai.';
+ if(reportToast&&typeof MM!=='undefined')MM.toast('Progress device par save nahi hua.');
+}
+saveMissionCompletion=id=>{prog[id]=1;pending.add(id);flushProgress(true)};
+function menu(){leaveMission();flushProgress(false);if(document.exitPointerLock)document.exitPointerLock();$('sel').style.display='flex';$('sel').scrollTop=0;render()}
 $('missionMenu').onclick=menu;
 for(let i=1;i<=15;i++)$('m'+i+'ok').onclick=()=>{if(activeMission!==i||completedMission!==i)return;if(i===15)menu();else launchMission(i+1,false)};
 $('lgb').onclick=login;$('gst').onclick=()=>{loginAttempt++;loginBusy=false;$('lgb').disabled=false;$('pw').value='';msg('');enter('Atithi')};$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
