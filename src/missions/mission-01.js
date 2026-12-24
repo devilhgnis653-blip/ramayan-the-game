@@ -181,11 +181,11 @@ else{const dx=tx2-P.x,dz=tz2-P.z;$('og').textContent=lab+':';$('oa').style.displ
 
 let fire=.08;
 function anim(t,dt){
-for(const it of items){if(it.got)continue;it.ring.rotation.z=t*1.6;it.beam.material.opacity=.16+.08*Math.sin(t*3+it.x);it.g.children[0].position.y=it.t==='h'?Math.sin(t*2+it.x)*.05:0}
+for(const it of items){if(it.got||!it.g.visible)continue;it.ring.rotation.z=t*1.6;it.beam.material.opacity=.16+.08*Math.sin(t*3+it.x);it.g.children[0].position.y=it.t==='h'?Math.sin(t*2+it.x)*.05:0}
 fire+=((M.lit?1:.08)-fire)*Math.min(1,dt*1.2);
-flames.forEach((f,i)=>{f.visible=fire>.2;const k=fire*(1+.18*Math.sin(t*9+i*1.7)+.1*Math.sin(t*15+i));f.scale.set(1+.1*Math.sin(t*7+i),k,1+.1*Math.cos(t*8+i))});
+flames.forEach((f,i)=>{f.visible=fire>.2;if(!f.visible)return;const k=fire*(1+.18*Math.sin(t*9+i*1.7)+.1*Math.sin(t*15+i));f.scale.set(1+.1*Math.sin(t*7+i),k,1+.1*Math.cos(t*8+i))});
 fireL.intensity=.5+fire*2.2+.3*Math.sin(t*13);ember.scale.y=.3+.1*Math.sin(t*6);
-sparks.forEach((s,i)=>{s.visible=fire>.5;const q=(t*.7+s.userData.p)%1;s.position.set(Math.sin(s.userData.p*40+t*2)*.5*q,.5+q*3,Math.cos(s.userData.p*30+t*2)*.5*q);s.scale.setScalar(1-q*.7)});
+sparks.forEach((s,i)=>{s.visible=fire>.5;if(!s.visible)return;const q=(t*.7+s.userData.p)%1;s.position.set(Math.sin(s.userData.p*40+t*2)*.5*q,.5+q*3,Math.cos(s.userData.p*30+t*2)*.5*q);s.scale.setScalar(1-q*.7)});
 if(pot.visible){pot.position.y=AY+3+Math.sin(t*1.5)*.15;potM.rotation.y=t*.8}
 fc.rotation.y=.25*Math.sin(t*1.8);fc.rotation.z=.05*Math.sin(t*2.3);
 let tg=-Math.PI/2;const rdx=P.x-(AX+RX),rdz=P.z-(AZ+RZ);if(Math.hypot(rdx,rdz)<22)tg=Math.atan2(rdx,rdz);
