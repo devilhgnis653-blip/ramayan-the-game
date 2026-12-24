@@ -167,6 +167,20 @@ function cancelMissionTimeout(id){const r=missionTimers.get(id);if(r){clearTimeo
 function cancelMissionTimers(){missionEpoch++;for(const id of missionTimers.keys())cancelMissionTimeout(id)}
 function pauseMissionTimers(){if(missionTimersPaused)return;missionTimersPaused=true;const now=performance.now();for(const r of missionTimers.values()){r.remaining=Math.max(0,r.due-now);clearTimeout(r.handle);r.token++;r.handle=null}}
 function resumeMissionTimers(){if(!missionTimersPaused)return;missionTimersPaused=false;for(const[id,r]of missionTimers)armMissionTimer(id,r)}
+// The simulation loop is paused both when hidden and while graphics recover.
+// Keep authored delayed actions and the visible clock on the same timeline,
+// including overlapping interruptions, rather than resuming on the first exit.
+const gameplayPauseReasons=new Set();let gameplayPausedAt=0;
+function pauseGameplay(reason){
+ if(gameplayPauseReasons.has(reason))return;
+ if(!gameplayPauseReasons.size){gameplayPausedAt=performance.now();pauseMissionTimers()}
+ gameplayPauseReasons.add(reason);
+}
+function resumeGameplay(reason){
+ if(!gameplayPauseReasons.delete(reason)||gameplayPauseReasons.size)return;
+ if(started)t0+=performance.now()-gameplayPausedAt;
+ resumeMissionTimers();
+}
 function markMissionComplete(id){if(activeMission===id&&completedMission!==id){completedMission=id;saveMissionCompletion(id)}}
 let SM=1;const SPDS=[1,2,5,10,15,20];
 function setSpeed(m){SM=m;document.querySelectorAll('#spd button[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===m))}

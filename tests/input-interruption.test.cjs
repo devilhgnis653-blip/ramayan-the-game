@@ -22,7 +22,7 @@ test('M15 interrupted charge cannot consume ammo even if late touchend arrives; 
 });
 test('blur, pagehide and hidden visibility or lost pointer lock clear controls; visible/lock acquisition do not',()=>{
  const src=read('src/core/lifecycle.js'),windowEvents={},docEvents={},cv={},calls=[];
- const ctx=vm.createContext({K:{KeyW:1,KeyE:1},drag:true,jid:4,lid:5,jx:.9,jy:.5,jb:{style:{}},jk:{style:{}},P:{vx:4,vz:5},missionModules:[null,...Array.from({length:15},(_,i)=>({cancelInput:()=>calls.push(i)}))],setAuto:v=>assert.equal(v,false),addEventListener:(n,fn)=>windowEvents[n]=fn,document:{hidden:false,pointerLockElement:cv,addEventListener:(n,fn)=>docEvents[n]=fn},cv});
+ const ctx=vm.createContext({K:{KeyW:1,KeyE:1},drag:true,jid:4,lid:5,jx:.9,jy:.5,jb:{style:{}},jk:{style:{}},P:{vx:4,vz:5},missionModules:[null,...Array.from({length:15},(_,i)=>({cancelInput:()=>calls.push(i)}))],setAuto:v=>assert.equal(v,false),pauseGameplay:()=>{},resumeGameplay:()=>{},addEventListener:(n,fn)=>windowEvents[n]=fn,document:{hidden:false,pointerLockElement:cv,addEventListener:(n,fn)=>docEvents[n]=fn},cv});
  vm.runInContext(fn(src,'releaseInput')+'\n'+src.slice(src.indexOf("addEventListener('blur',releaseInput);"),src.indexOf('/* A restored WebGL')),ctx);
  docEvents.visibilitychange();docEvents.pointerlockchange();assert.equal(calls.length,0);
  for(const cb of [windowEvents.blur,windowEvents.pagehide,()=>{ctx.document.hidden=true;docEvents.visibilitychange()},()=>{ctx.document.pointerLockElement=null;docEvents.pointerlockchange()}]){

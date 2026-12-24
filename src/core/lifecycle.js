@@ -35,13 +35,14 @@ MM.stop(); // Mission 1 pickup markers are not active before selecting it.
 addEventListener('blur',releaseInput);
 addEventListener('pagehide',releaseInput);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==cv)releaseInput()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseInput()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInput();pauseGameplay('hidden')}else resumeGameplay('hidden')});
+if(document.hidden)pauseGameplay('hidden');
 
 
 /* A restored WebGL context must not resume invisible gameplay or old held input. */
 const gameContextRecovery=(()=>{
- const panel=$('gameContextRecovery'),retry=$('contextReload'),message=$('contextMessage');let state='ready',lostAt=0;const oldInert=new Map();
- function lose(e){e?.preventDefault();if(state!=='ready'){state='lost';return}state='lost';lostAt=performance.now();pauseMissionTimers();releaseInput();
+ const panel=$('gameContextRecovery'),retry=$('contextReload'),message=$('contextMessage');let state='ready';const oldInert=new Map();
+ function lose(e){e?.preventDefault();if(state!=='ready'){state='lost';return}state='lost';pauseGameplay('graphics');releaseInput();
   if(document.pointerLockElement===cv&&document.exitPointerLock)document.exitPointerLock();
   message.textContent='Graphics ruk gaye hain. Game ruka hai; graphics wapas aane par yahin se jaari hoga.';panel.hidden=false;
   for(const child of document.body.children)if(child!==panel){oldInert.set(child,child.inert);child.inert=true}retry.focus();
@@ -53,7 +54,7 @@ const gameContextRecovery=(()=>{
   if(state==='restoring'&&!document.hidden&&!rn.getContext().isContextLost()){
    if(started){try{const before=rn.info.render.frame;rn.render(sc,cam);if(rn.getContext().isContextLost()||rn.info.render.frame===before)return true}catch(e){console.error('Context restoration failed',e);state='lost';message.textContent='Graphics wapas nahi aaye. Dobara load karein.';return true}}
    // Keep the game clock and all owned mission delays at their pre-loss value.
-   if(started)t0+=performance.now()-lostAt;releaseInput();resumeMissionTimers();state='ready';panel.hidden=true;for(const [child,inert] of oldInert)child.inert=inert;oldInert.clear();
+   releaseInput();resumeGameplay('graphics');state='ready';panel.hidden=true;for(const [child,inert] of oldInert)child.inert=inert;oldInert.clear();
    retry.blur();
   }
   return true;
