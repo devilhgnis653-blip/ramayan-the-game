@@ -31,3 +31,17 @@ test('hidden-only interruption freezes timer and clock; menu pause cannot modify
  q.run('resumeGameplay("hidden")');assert.equal(q.run('t0'),8700);q.advance(9599);assert.deepEqual(q.events,[]);q.advance(9600);assert.deepEqual(q.events,['done']);
  q.run('started=false;pauseGameplay("hidden")');q.advance(12000);q.run('resumeGameplay("hidden")');assert.equal(q.run('t0'),8700);
 });
+
+test('pagehide without visibilitychange and overlapping hidden/graphics reasons freeze mission deadlines until final resume',()=>{
+ const source=life.slice(life.indexOf("addEventListener('blur',releaseInput);"),life.indexOf('/* A restored WebGL'));
+ for(const order of ['pagehide-only','pageshow-first','pageshow-last']){
+  const q=timerFixture();q.run(`let started=true,t0=100;const windowEvents={},docEvents={},cv={},document={hidden:false,addEventListener:(n,f)=>docEvents[n]=f};function addEventListener(n,f){windowEvents[n]=f}function releaseInput(){}; ${source};missionTimeout(()=>events.push("done"),1000)`);
+  q.advance(400);const stale=[...q.pending.values()][0].fn;q.run('windowEvents.pagehide()');
+  q.advance(600);if(order!=='pagehide-only')q.run('document.hidden=true;docEvents.visibilitychange();pauseGameplay("graphics")');
+  q.advance(5000);stale();assert.deepEqual(q.events,[]);
+  if(order==='pageshow-first'){q.run('windowEvents.pageshow();document.hidden=false;docEvents.visibilitychange()');q.advance(6000);q.run('resumeGameplay("graphics")')}
+  else if(order==='pageshow-last'){q.run('resumeGameplay("graphics");document.hidden=false;docEvents.visibilitychange()');q.advance(6000);q.run('windowEvents.pageshow()')}
+  else{q.advance(6000);q.run('windowEvents.pageshow()')}
+  assert.equal(q.run('t0'),5700);q.advance(6599);assert.deepEqual(q.events,[]);q.advance(6600);assert.deepEqual(q.events,['done']);
+ }
+});

@@ -33,7 +33,8 @@ function launchMission(id,direct){
 }
 MM.stop(); // Mission 1 pickup markers are not active before selecting it.
 addEventListener('blur',releaseInput);
-addEventListener('pagehide',releaseInput);
+addEventListener('pagehide',()=>{releaseInput();pauseGameplay('pagehide')});
+addEventListener('pageshow',()=>{releaseInput();resumeGameplay('pagehide')});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==cv)releaseInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInput();pauseGameplay('hidden')}else resumeGameplay('hidden')});
 if(document.hidden)pauseGameplay('hidden');
