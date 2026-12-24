@@ -24,3 +24,20 @@ test('normal named local login through the complete profile IIFE keeps profile i
  assert.equal(f.byId('who').textContent,'Test');assert.equal(f.byId('pw').value,'');assert.equal(f.byId('cards').children.length,15);
  f.complete(4);assert.deepEqual(JSON.parse(s.getItem('ft_p_Test')),{'3':1,'4':1});assert.equal(s.getItem('ft_p_Atithi'),'{"7":1}');
 });
+
+test('switching profiles retains only the authenticated owner’s pending progress during this session',async()=>{
+ const s=memory({ft_p_Atithi:'{"1":1}'}),f=makeProfileFixture(localProfiles,s);
+ f.byId('gst').onclick();s.block(true);f.complete(2);f.byId('lgo').onclick();
+ f.byId('un').value='Test';f.byId('pw').value='fictional-test-pass';await f.byId('lgb').onclick();
+ assert.equal(f.byId('who').textContent,'Test');assert(!f.byId('cards').children[1].innerHTML.includes('Poora'));
+ f.complete(3);f.byId('lgo').onclick();s.block(false);f.byId('gst').onclick();
+ assert.deepEqual(JSON.parse(s.getItem('ft_p_Atithi')),{'1':1,'2':1});assert.equal(s.getItem('ft_p_Test'),null);
+ f.byId('lgo').onclick();f.byId('pw').value='fictional-test-pass';await f.byId('lgb').onclick();
+ assert.deepEqual(JSON.parse(s.getItem('ft_p_Test')),{'3':1});assert.equal(f.byId('guestStorageNote').hidden,true);
+});
+test('a newly created credential with the same name never inherits another owner’s pending marker',async()=>{
+ const s=memory({}),f=makeProfileFixture(localProfiles,s);
+ f.byId('un').value='Test';f.byId('pw').value='fictional-test-pass';await f.byId('lgb').onclick();s.block(true);f.complete(5);f.byId('lgo').onclick();
+ s.removeItem('ft_u');s.block(false);f.byId('pw').value='fictional-second-pass';await f.byId('lgb').onclick();
+ assert.equal(f.byId('who').textContent,'Test');assert.equal(s.getItem('ft_p_Test'),null);assert(!f.byId('cards').children[4].innerHTML.includes('Poora'));
+});
