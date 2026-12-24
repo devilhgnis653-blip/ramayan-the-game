@@ -9,11 +9,12 @@ const state=(n)=>{
 function script(s,n){
  const start=n===4?'startRound':'startRun';
  const body=slice(s,'roundWin','roundFail')+slice(s,'roundFail',n===6?'start':'hitT')+slice(s,start,n===6?'stopRider':'roundWin');
- const hud=s.split('\n').find(l=>l.startsWith("$('m"+n+"s').textContent="));
- const objective=s.split('\n').find(l=>l.startsWith("if(M.step==="+(n===6?3:4)+"){\$('og')".replace('\\$','$')));
+ const hud=s.split('\n').find(l=>l.startsWith("$('m"+n+"s').textContent=")||l.startsWith("setNavText('m"+n+"s',"));
+ const step=n===6?3:4,objective=s.split('\n').find(l=>l.startsWith("if(M.step==="+step+"){$('og')")||l.startsWith("if(M.step==="+step+"){setNavText('og',"));
  assert(hud&&objective);
  const ammo=n===6?'':"$('m"+n+"ar').textContent="+s.split("$('m"+n+"ar').textContent=")[1].split(';')[0]+';';
- return body+'\nfunction ui(){'+hud+'\n'+ammo+'\n'+objective+'\n}';
+ const helper=hud.startsWith('setNavText(')?fs.readFileSync(path.resolve(__dirname,'../src/core/loop.js'),'utf8').match(/function setNavText[^\n]+/)[0]+'\n':'';
+ return helper+body+'\nfunction ui(){'+hud+'\n'+ammo+'\n'+objective+'\n}';
 }
 function execute(s,n,f){const st=state(n);vm.runInNewContext(script(s,n),st.ctx);vm.runInNewContext(f+'();ui()',st.ctx);return st}
 const core=m=>Object.fromEntries(Object.entries(m).filter(([k])=>k!=='waiting'));
