@@ -1,5 +1,13 @@
 const collisionGrid=new OrderedCollisionGrid(cols),collisionScratch=[0,0,0];
 const DIRS=['N','NE','E','SE','S','SW','W','NW'];
+// Text setters replace child text nodes even when the displayed value is unchanged.
+function setNavText(id,value){const node=$(id);if(node.textContent!==value)node.textContent=value}
+function updateNavigationHud(){
+ const dx=GX-P.x,dz=GZ-P.z;setNavText('ds',Math.round(Math.hypot(dx,dz))+' m');
+ setNavText('cp',DIRS[Math.round((((-yaw*180/Math.PI)%360)+360)%360/45)%8]);
+ $('ar').style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
+ if(started&&!won){const s2=((performance.now()-t0)/1000)|0;setNavText('tm',Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0'))}
+}
 function update(dt){
 const px0=P.x,pz0=P.z;
 if(!started||won){yaw+=started?0:dt*.05;P.vx=P.vz=0}
@@ -24,10 +32,7 @@ if(activeMission===0&&d<4+Math.min(8,spd*dt)){won=true;if(document.exitPointerLo
 const g=H(P.x,P.z),spd=Math.hypot(P.vx,P.vz);P.y+=(g+1.7-M8.dy()-P.y)*Math.min(1,dt*10);
 cam.position.set(P.x,P.y+Math.sin(bobT)*.045*Math.min(1,spd/3),P.z);cam.rotation.set(pitch,yaw,0);M6.cam();M10.cam();M11.cam();M12.cam();
 sun.position.set(P.x+35,P.y+55,P.z+22);sun.target.position.set(P.x,P.y,P.z);sun.target.updateMatrixWorld();
-const dx=GX-P.x,dz=GZ-P.z;$('ds').textContent=Math.round(Math.hypot(dx,dz))+' m';
-$('cp').textContent=DIRS[Math.round((((-yaw*180/Math.PI)%360)+360)%360/45)%8];
-$('ar').style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
-if(started&&!won){const s2=((performance.now()-t0)/1000)|0;$('tm').textContent=Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')}
+updateNavigationHud();
 // Dharma Focus (M7) is a global unlocked skill. M15 also confines its region.
 if(activeMission===1)MM.tick(px0,pz0);else if(activeMission&&activeMission!==7&&activeMission!==15)missionModules[activeMission].tick(dt);
 M7.tick();M15.tick(dt);
