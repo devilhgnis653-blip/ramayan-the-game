@@ -213,8 +213,8 @@ FLG.forEach((f,i)=>{f.rotation.y=Math.sin(t*2.2+i)*.35});
 /* first-person bow */
 const on=M.on&&M.bow&&M.step>=3&&M.step<=5;
 kick=Math.max(0,kick-dt*5);pull+=((draw?pow*.42:0)-pull)*Math.min(1,dt*(draw?10:30));
-FB.visible=on;FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
-sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4;fa.visible=on&&(draw||cd<=0);
+FB.visible=on;if(on){FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
+sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4}fa.visible=on&&(draw||cd<=0);
 if(M.on){const fv=on?70-10*(pull/.42):70;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}}
 $('m5x').style.display=on?'block':'none';$('m5pw').style.width=(draw?pow*100:0)+'%';$('m5ar').textContent='\uD83C\uDFF9 '+(M.step===4?(M.waiting?'—':M.ar):'\u221E');
 $('m5d').style.display=on&&isTouch?'block':'none';bm.material.opacity=.16+.08*Math.sin(t*3)}

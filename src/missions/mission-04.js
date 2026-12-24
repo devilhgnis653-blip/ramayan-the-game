@@ -217,9 +217,9 @@ for(const q of AC){const p=(t+q.off)%3.6,pl=p<2?sm4(0,1.8,p):0,sh_=p<2.2;q.ar.vi
 /* first-person bow */
 const on=M.on&&M.bow&&M.step>=3&&M.step<=5;
 kick=Math.max(0,kick-dt*5);pull+=((draw?pow*.42:0)-pull)*Math.min(1,dt*(draw?10:30));
-FB.visible=on;FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
-sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4;fa.visible=on&&(draw||cd<=0);
-const fv=on?70-10*(pull/.42):70;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}
+FB.visible=on;if(on){FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
+sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4}fa.visible=on&&(draw||cd<=0);
+if(M.on){const fv=on?70-10*(pull/.42):70;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}}
 $('m4x').style.display=on?'block':'none';$('m4pw').style.width=(draw?pow*100:0)+'%';$('m4ar').textContent='\uD83C\uDFF9 '+(M.step===4?(M.waiting?'—':M.ar):'\u221E');
 $('m4d').style.display=on&&isTouch?'block':'none';bm.material.opacity=.16+.08*Math.sin(t*3)}
 addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.tagName!=='INPUT'&&!e.repeat)dstart()});
