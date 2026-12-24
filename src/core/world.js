@@ -38,8 +38,32 @@ const H=(x,z)=>{if(x>880&&z>2200)return H15(x,z);const h=H5(x,z);if(z>700){const
 const inClear=(x,z)=>(x<-80&&x>-142&&Math.abs(z-PZ12(x))<3.8)||Math.hypot(x-AX,z-AZ)<15||(Math.abs(z-AZ)<3&&x>tx(AZ)-1&&x<AX)||Math.hypot(x-KX,z-KZ)<18||Math.hypot(x-BX,z-BZ)<23||Math.hypot(x-SX,z-SZ)<36||Math.hypot(x-YX,z-YZ)<44||Math.hypot(x-VX,z-VZ)<25||(Math.abs(z-VZ)<3.4&&x>VX&&x<tx(VZ)+1)||(Math.abs(z-YZ)<3.2&&x>tx(YZ)-1&&x<YX)||Math.hypot(x-QX,z-QZ)<31||(Math.abs(z-QZ)<3.4&&x>tx(QZ)-1&&x<QX);
 const GX=tx(-190),GZ=-190;
 
+// The packaged Android WebView renders the same authored scene at a bounded
+// pixel budget. Hosted browser/desktop rendering keeps the original cap.
+function isPackagedAndroid(location,ua){
+ return location.origin==='https://appassets.androidplatform.net'&&location.pathname==='/assets/index.html'&&/Android/i.test(ua);
+}
+function createRenderBudget(native,dpr){
+ const cap=Math.min(dpr,native?1:1.5),levels=[cap,...(native?[.9,.8,.7,.65].filter(x=>x<cap):[])];
+ let i=0,slow=0,fast=0,epoch=null;
+ function reset(){slow=fast=0;epoch=null}
+ function observe(seconds,mission){
+  if(!native)return null;
+  if(epoch!==mission){reset();epoch=mission;return null}
+  // Hidden/resume gaps and very large startup/shader stalls are not sustained samples.
+  if(!Number.isFinite(seconds)||seconds<=0||seconds>.25){slow=fast=0;return null}
+  if(seconds>=.042){slow++;fast=0}
+  else if(seconds<=.026){fast++;slow=0}
+  else{slow=fast=0}
+  if(slow>=90){slow=fast=0;if(i<levels.length-1)return levels[++i]}
+  if(fast>=240){slow=fast=0;if(i>0)return levels[--i]}
+  return null;
+ }
+ return{initial:cap,observe,reset};
+}
+const pixelBudget=createRenderBudget(isPackagedAndroid(location,navigator.userAgent),devicePixelRatio);
 const rn=new T.WebGLRenderer({canvas:$('c'),antialias:!isTouch});
-rn.setPixelRatio(Math.min(devicePixelRatio,1.5));
+rn.setPixelRatio(pixelBudget.initial);
 rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;
 rn.toneMapping=T.ACESFilmicToneMapping;rn.toneMappingExposure=.95;rn.outputEncoding=T.sRGBEncoding;
 const sc=new T.Scene(),FOG=0xa7b6ae;sc.background=new T.Color(FOG);sc.fog=new T.FogExp2(FOG,.017);
@@ -208,7 +232,7 @@ cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 const P={x:tx(0),z:0,vx:0,vz:0,y:0};P.y=H(P.x,P.z)+1.7;
 let bobT=0,stepAcc=0,clock=new T.Clock(),gt_=0;
 function resetGame(){setAuto(false);P.x=tx(0);P.z=0;P.vx=P.vz=0;yaw=0;pitch=0;won=false;t0=performance.now()}
-function resize(){rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+function resize(){pixelBudget.reset();rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 $('go').onclick=()=>{started=true;$('start').style.display='none';initAudio();t0=performance.now();if(!isTouch){try{cv.requestPointerLock()}catch(e){}}};
 $('again').onclick=()=>{$('win').style.display='none';resetGame();if(!isTouch){try{cv.requestPointerLock()}catch(e){}}};
