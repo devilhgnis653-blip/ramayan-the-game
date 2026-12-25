@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const src=id=>fs.readFileSync(new URL('../src/missions/mission-0'+id+'.js','file://'+__filename),'utf8');
-function bow(source,id){const start=source.indexOf('/* first-person bow */'),end=id===4?source.indexOf('/* bow HUD */',start):source.indexOf("$('m"+id+"x').style.display=on?",start);return source.slice(start,end)}
+function bow(source,id){const start=source.indexOf('/* first-person bow */'),end=id===4?source.indexOf('/* bow HUD */',start):source.indexOf("updateBowHud(on,draw,pow)",start);return source.slice(start,end)}
 function legacy(s,id){s=s.replace('FB.visible=on;if(on){','FB.visible=on;').replace('fa.position.z=pull-.4}fa.visible','fa.position.z=pull-.4;fa.visible');if(id===4)s=s.replace('if(M.on){const fv=', 'const fv=').replace('cam.updateProjectionMatrix()}}','cam.updateProjectionMatrix()}');return s}
 function fixture(source,cam){let dirty=0,transforms=0;const M={on:false,bow:false,step:3};
  const v=()=>({value:null,set(...vs){this.value=vs;transforms++}}), FB={visible:false,position:v(),rotation:v()}, sg={attributes:{position:{z:0,setZ(i,z){this.z=z;transforms++},set needsUpdate(value){if(value)dirty++}}}},rh={position:{z:0}},fa={position:{z:0},visible:false};

@@ -183,12 +183,12 @@ if(s===1&&dd(GP)<4.2){M.step=2;say(SN,'Jai Shri Ram, rajkumar! Raja Dasharath ke
 else if(s===2&&dd(SP)<2.6){M.bow=true;tools.visible=false;M.step=3;blip(500,800);toast('\uD83C\uDFF9 Bow + tarkash mil gaye');say(SN,'Ab <b>shahi ghode</b> ke paas jao \u2014 sawari apne aap ho jayegi. '+(isTouch?'Daud mein <b>left stick aage / peeche</b> se gati, <b>daayen / baayen</b> se kinare-kinare chalo. <b>🏹 dabaye rakho</b> aur right-side swipe se lakshya dekho, phir button chhodo.':'Daud mein <b>W / S</b> se gati, <b>A / D</b> se kinare-kinare chalo, dhanush ke liye <b>F / Space / mouse dabaye rakho</b> aur daayen-baayen ghoom kar lakshya dekho.'),16000)}
 else if(s===3&&dd(HP)<3.4){M.rd=true;M.step=4;M.r=0;P.x=SX-3;P.z=SZ+24.5;P.vx=P.vz=0;blip(500,800);say(SN,'Vayuvega par sawar! Lakshya <b>daayen (jungle) ki ore</b> aur <b>baayen (nadi) ki ore</b> hain. Tir ko ghode ki gati ke aage chhodo \u2014 zor se kheenchne par halka aim-assist milta hai.',11000);startRun()}
 else if(s===5&&dd(GP)<4.2){M.step=6;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(SN,'Sadhu! Ghode par chadhe hue bhi tumhara lakshya achook hai. Sarayu ka ashirwad tumhare saath hai.',9000);markMissionComplete(5);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m5win').style.display='flex'},3500)}
-$('m5s').textContent=M.step>5?'Poora \u2705':M.step===4?(M.waiting?'Run '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agli daud — taiyaar'):'Run '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar):SL[M.step];
+setNavText('m5s',M.step>5?'Poora \u2705':M.step===4?(M.waiting?'Run '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agli daud — taiyaar'):'Run '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar):SL[M.step]);
 if(M.rd)cam.position.y=H(P.x,P.z)+2.6+Math.sin(gal*2)*.05*Math.min(1,hv/5);
 const t=tgt(),a=$('oa');
-if(M.step>5){$('og').textContent='\u2705 Mission 5 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-if(M.step===4){$('og').textContent=M.waiting||ph===0?'Taiyaar:':'Lakshya:';$('od').textContent=M.waiting?'--':ph===0?Math.max(0,Math.ceil(cdn))+'s':M.h+'/'+NEED[M.r];a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
+if(M.step>5){setNavText('og','\u2705 Mission 5 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
+if(M.step===4){setNavText('og',M.waiting||ph===0?'Taiyaar:':'Lakshya:');setNavText('od',M.waiting?'--':ph===0?Math.max(0,Math.ceil(cdn))+'s':M.h+'/'+NEED[M.r]);a.style.display='none';bm.visible=false;return}
+const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
 function anim(t,dt){
 wtT.offset.y-=dt*.05;boat.position.y=SY-.42+Math.sin(t*1.1)*.03;boat.rotation.z=Math.sin(t*.9)*.02;
 /* ghoda ki sawari */
@@ -216,8 +216,15 @@ kick=Math.max(0,kick-dt*5);pull+=((draw?pow*.42:0)-pull)*Math.min(1,dt*(draw?10:
 FB.visible=on;if(on){FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
 sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4}fa.visible=on&&(draw||cd<=0);
 if(M.on){const fv=on?70-10*(pull/.42):70;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}}
-$('m5x').style.display=on?'block':'none';$('m5pw').style.width=(draw?pow*100:0)+'%';$('m5ar').textContent='\uD83C\uDFF9 '+(M.step===4?(M.waiting?'—':M.ar):'\u221E');
-$('m5d').style.display=on&&isTouch?'block':'none';bm.material.opacity=.16+.08*Math.sin(t*3)}
+updateBowHud(on,draw,pow);bm.material.opacity=.16+.08*Math.sin(t*3)}
+function updateBowHud(on,draw,pow){
+ const display=on?'block':'none',width=(draw?pow*100:0)+'%',touch=on&&isTouch?'block':'none';
+ const x=$('m5x').style,p=$('m5pw').style,d=$('m5d').style;
+ if(x.display!==display)x.display=display;
+ if(p.width!==width)p.width=width;
+ setNavText('m5ar','\uD83C\uDFF9 '+(M.step===4?(M.waiting?'—':M.ar):'\u221E'));
+ if(d.display!==touch)d.display=touch;
+}
 addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.tagName!=='INPUT'&&!e.repeat)dstart()});
 addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='Space')drel()});
 cv.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===cv)dstart()});
