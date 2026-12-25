@@ -72,7 +72,7 @@ else if(n.role==='w')q.push({k:'go',x:sp[0],z:sp[1]},{k:'idle',d:rb(3,7),f:rb(0,
 else if(n.role==='l')q.push({k:'go',x:n.seat[0],z:n.seat[1]},{k:'sit',sub:'read',d:rb(25,45),f:n.sf},...chore());
 else q.push(...chore())}
 function mv(n,x,z,sp,dt){const dx=x-n.x,dz=z-n.z,d=Math.hypot(dx,dz);if(d<.15)return true;const k=Math.min(1,sp*dt/d);n.x+=dx*k;n.z+=dz*k;n.ty=Math.atan2(dx,dz);return false}
-function pose(n,m,t,dt){const P=n.p,I=P.it,w=Math.sin(t*6+n.ph);n.sit+=((m==='sit'?1:0)-n.sit)*Math.min(1,dt*6);
+function pose(n,m,t){const P=n.p,I=P.it,w=Math.sin(t*6+n.ph);
 let l=0,r=0,ln=0,bob=0;I.sw.visible=I.br.visible=I.ax.visible=I.bk.visible=false;P.pot.visible=n.carry;P.dh.rotation.z=0;
 if(m==='walk'){r=w*.6;l=-w*.6;bob=Math.abs(w)*.05;P.dh.rotation.z=w*.05;if(n.carry)r=l=-2.8}
 else if(m==='sit'){if(n.sub==='read'){I.bk.visible=true;r=l=-1.2;ln=.2}else if(n.sub==='teach'){r=-1.2+Math.sin(t*2)*.5;l=-.8}else r=l=-.8}
@@ -106,7 +106,15 @@ else if(s===4&&dd(GP)<4.2){M.step=5;blip(1046,1568);missionTimeout(()=>blip(1046
 const t=tgt();$('m2s').textContent=M.step>4?'Poora \u2705':SL[M.step];
 if(M.step>4){$('og').textContent='\u2705 Mission 2 poora';$('od').textContent='';$('oa').style.display='none';bm.visible=false;return}
 if(t){const dx=t[0]-P.x,dz=t[1]-P.z,a=$('oa');$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}}
+// All NPC routines remain live; only visual synchronization can be omitted
+// beyond the camera's entire frustum and the player-centred shadow region.
+// Include a conservative 80 m Gurukul footprint/next-frame movement margin.
+function gurukulRenderNear(){
+ const reach=cam.far*Math.hypot(1,Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,cam.aspect))+80;
+ return Math.hypot(P.x-KX,P.z-KZ)<=Math.max(400,reach)||Math.hypot(cam.position.x-KX,cam.position.z-KZ)<=reach;
+}
 function anim(t,dt){
+const renderNear=gurukulRenderNear();
 for(const n of N){let m='idle',s=n.q[0];
 if(n.role==='s'){const act=(t%28)<19,pr=n.si>>1,sd=n.si&1,tx_=act?SPX[pr]+(sd?-.9:.9):14+sd*1.3,tz_=act?SPZ[pr]:-4+n.si*1.1;
 if(!mv(n,tx_,tz_,1.8,dt))m='walk';else{m=act?'spar':'sit';n.sub='med';n.ty=act?(sd?1.57:-1.57):-1.57}}
@@ -114,7 +122,8 @@ else{if(!s){plan(n);s=n.q[0]}
 if(s.k==='go'){n.carry=!!s.p;if(mv(n,s.x,s.z,s.p?1.1:1.25,dt))n.q.shift();else m='walk'}
 else{n.carry=false;m=s.k;n.ty=s.f;n.sub=s.sub||'med';s.d-=dt;if(s.d<=0)n.q.shift()}}
 if((n.role==='g'||n.role==='x')&&Math.hypot(P.x-KX-n.x,P.z-KZ-n.z)<10)n.ty=Math.atan2(P.x-KX-n.x,P.z-KZ-n.z);
-const g=n.p.g;let d=n.ty-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*7);g.position.set(KX+n.x,KY,KZ+n.z);pose(n,m,t,dt)}
+const g=n.p.g;if(n.ry===undefined)n.ry=g.rotation.y;let d=n.ty-n.ry;d=Math.atan2(Math.sin(d),Math.cos(d));n.ry+=d*Math.min(1,dt*7);n.sit+=((m==='sit'?1:0)-n.sit)*Math.min(1,dt*6);
+if(renderNear){g.rotation.y=n.ry;g.position.set(KX+n.x,KY,KZ+n.z);pose(n,m,t)}}
 const on3=M.on&&M.step===3;sword.visible=on3;
 if(sw>0){sw+=dt*3.2;const k=Math.sin(Math.min(1,sw)*Math.PI);sword.rotation.set(.3-k*1.5,k*.6,-.4+k*.9);if(sw>=1){sw=0;sword.rotation.set(.3,0,-.4)}}
 for(const d of D){d.w*=Math.max(0,1-dt*2.5);d.pv.rotation.z=Math.sin(t*20)*.22*d.w}

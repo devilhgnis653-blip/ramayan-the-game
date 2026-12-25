@@ -12,7 +12,8 @@ function script(s,n){
  const hud=s.split('\n').find(l=>l.startsWith("$('m"+n+"s').textContent=")||l.startsWith("setNavText('m"+n+"s',"));
  const step=n===6?3:4,objective=s.split('\n').find(l=>l.startsWith("if(M.step==="+step+"){$('og')")||l.startsWith("if(M.step==="+step+"){setNavText('og',"));
  assert(hud&&objective);
- const ammo=n===6?'':"$('m"+n+"ar').textContent="+s.split("$('m"+n+"ar').textContent=")[1].split(';')[0]+';';
+ const ammoSetter=s.split('\n').find(l=>l.trimStart().startsWith("setNavText('m"+n+"ar',"));
+ const ammo=n===6?'':ammoSetter?ammoSetter.trim():"$('m"+n+"ar').textContent="+s.split("$('m"+n+"ar').textContent=")[1].split(';')[0]+';';
  const helper=hud.startsWith('setNavText(')?fs.readFileSync(path.resolve(__dirname,'../src/core/loop.js'),'utf8').match(/function setNavText[^\n]+/)[0]+'\n':'';
  return helper+body+'\nfunction ui(){'+hud+'\n'+ammo+'\n'+objective+'\n}';
 }

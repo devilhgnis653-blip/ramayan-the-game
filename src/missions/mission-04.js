@@ -220,8 +220,16 @@ kick=Math.max(0,kick-dt*5);pull+=((draw?pow*.42:0)-pull)*Math.min(1,dt*(draw?10:
 FB.visible=on;if(on){FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
 sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4}fa.visible=on&&(draw||cd<=0);
 if(M.on){const fv=on?70-10*(pull/.42):70;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}}
-$('m4x').style.display=on?'block':'none';$('m4pw').style.width=(draw?pow*100:0)+'%';$('m4ar').textContent='\uD83C\uDFF9 '+(M.step===4?(M.waiting?'—':M.ar):'\u221E');
-$('m4d').style.display=on&&isTouch?'block':'none';bm.material.opacity=.16+.08*Math.sin(t*3)}
+/* bow HUD */
+updateBowHud(on,draw,pow);bm.material.opacity=.16+.08*Math.sin(t*3)}
+function updateBowHud(on,draw,pow){
+ const display=on?'block':'none',width=(draw?pow*100:0)+'%',touch=on&&isTouch?'block':'none';
+ const x=$('m4x').style,p=$('m4pw').style,d=$('m4d').style;
+ if(x.display!==display)x.display=display;
+ if(p.width!==width)p.width=width;
+ setNavText('m4ar','\uD83C\uDFF9 '+(M.step===4?(M.waiting?'—':M.ar):'\u221E'));
+ if(d.display!==touch)d.display=touch;
+}
 addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.tagName!=='INPUT'&&!e.repeat)dstart()});
 addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='Space')drel()});
 cv.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===cv)dstart()});
