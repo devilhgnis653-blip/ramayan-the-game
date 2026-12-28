@@ -173,11 +173,11 @@ const kd=Math.hypot(P.x-AX,P.z-AZ),now=performance.now();
 if(!M.met&&kd<16){M.met=true;if(M.phase===0)say(RN,'Pranam, vatsa! Ayodhya ke Maharaj Dasharath ke liye Putrakameshti Yajna hona hai. Jungle se <b>5 Tulsi-jadi</b> aur <b>6 sukhi lakdi</b> ke gathe laao. Jahan peeli-hari roshni chamke, wahan dekhna.',11000)}
 if(M.phase===1&&kd<6.5)finish();
 else if(M.phase===0&&kd<6&&now-M.lastHint>10000){M.lastHint=now;say(RN,'Abhi <b>'+(M.needH-M.herbs)+'</b> jadi-booti aur <b>'+(M.needW-M.wood)+'</b> lakdi ke gathe baaki hain, vatsa.',6000)}
-$('hb').textContent=M.herbs+'/'+M.needH;$('wb').textContent=M.wood+'/'+M.needW;
+setNavText('hb',M.herbs+'/'+M.needH);setNavText('wb',M.wood+'/'+M.needW);
 let tx2=AX,tz2=AZ,lab='Rishi';
 if(M.phase===0){let b=1e9;for(const it of items)if(!it.got){const d=Math.hypot(it.x-P.x,it.z-P.z);if(d<b){b=d;tx2=it.x;tz2=it.z;lab=it.t==='h'?'Jadi-booti':'Lakdi'}}}
-if(M.phase===2){$('og').textContent='\u2705 Mission 1 poora';$('od').textContent='';$('oa').style.display='none'}
-else{const dx=tx2-P.x,dz=tz2-P.z;$('og').textContent=lab+':';$('oa').style.display='inline-block';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';$('oa').style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`}}
+if(M.phase===2){setNavText('og','\u2705 Mission 1 poora');setNavText('od','');$('oa').style.display='none'}
+else{const dx=tx2-P.x,dz=tz2-P.z;setNavText('og',lab+':');$('oa').style.display='inline-block';setNavText('od',Math.round(Math.hypot(dx,dz))+' m');$('oa').style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`}}
 
 let fire=.08;
 function anim(t,dt){

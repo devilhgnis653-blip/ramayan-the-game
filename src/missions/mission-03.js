@@ -70,10 +70,10 @@ if(s===1&&dd(GP)<4.2){M.step=2;say(GN,'Pranam, vatsa! Gurukul Basics ka agla paa
 else if(s===2&&dd(SP)<2.4){M.got=true;tools.visible=false;M.step=3;blip(500,800);toast('\u2694 Lakdi ki talwar + \uD83D\uDEE1 dhaal mil gayi');say(GN,'Ab <b>akhada</b> mein jao. Shishya apna vaar uthayega \u2014 <b>dhaal (B / right-click / \uD83D\uDEE1 dabaye rakho)</b> se roko, phir <b>F / Space / click / \u2694</b> se maaro. Har round mein 3 vaar!',14000)}
 else if(s===3&&dd(CP)<2.6){M.step=4;startRound()}
 else if(s===5&&dd(GP)<4.2){M.step=6;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(GN,'Sadhu! Tumne vaar aur bachav dono sikh liye. Gurukul Basics sampann hue \u2014 mera ashirwad tumhare saath hai.',9000);markMissionComplete(3);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m3win').style.display='flex'},3500)}
-$('m3s').textContent=M.step>5?'Poora \u2705':M.step===4?'Round '+(M.r+1)+'/3 \u00B7 Vaar '+M.h+'/3 \u00B7 '+'\u2764'.repeat(Math.max(0,M.hp))+'\uD83D\uDDA4'.repeat(3-Math.max(0,M.hp)):SL[M.step];
+setNavText('m3s',M.step>5?'Poora \u2705':M.step===4?'Round '+(M.r+1)+'/3 \u00B7 Vaar '+M.h+'/3 \u00B7 '+'\u2764'.repeat(Math.max(0,M.hp))+'\uD83D\uDDA4'.repeat(3-Math.max(0,M.hp)):SL[M.step]);
 const t=tgt(),a=$('oa');
-if(!t){$('og').textContent='\u2705 Mission 3 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=M.step!==4;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
+if(!t){setNavText('og','\u2705 Mission 3 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
+const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=M.step!==4;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
 const sA=new T.Vector3(-.42,.28,0),sB=new T.Vector3(-.12,.34,.42);
 function anim(t,dt){F.g.visible=M.on;if(!M.on){CF[0]=1e5;return}
 const f=M.step===4,dx=P.x-F.x,dz=P.z-F.z,d=Math.hypot(dx,dz);
