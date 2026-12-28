@@ -249,7 +249,11 @@ m.g.position.set(e.x,e.y,e.z);return}
 let mv=false;const sp=e.spd;
 if(e.st==='chase'){m.g.rotation.y+=((()=>{let q=ang-m.g.rotation.y;return Math.atan2(Math.sin(q),Math.cos(q))})())*Math.min(1,dt*7);e.cd-=dt;const rng=e.k==='c'?3.6:2.1;
 if(dist>rng*.9){e.x+=dx/dist*sp*dt;e.z+=dz/dist*sp*dt;mv=true}
-else if(e.cd<=0){e.n++;if(e.k==='c'&&e.n%3===0){e.st='charge';e.t=0;e.dx=dx/dist;e.dz=dz/dist;blip(120,200);toast('⚠ Senapati dahaad raha hai — side mein hato!')}else{e.st='wind';e.t=0;e.dx=dx/dist;e.dz=dz/dist}}}
+else if(e.cd<=0){e.n++;
+// An exactly overlapping player/NPC has no direction vector. Use the
+// current finite visual heading instead of injecting NaN into the scene.
+const dirX=dist>0?dx/dist:Math.sin(m.g.rotation.y),dirZ=dist>0?dz/dist:Math.cos(m.g.rotation.y);
+if(e.k==='c'&&e.n%3===0){e.st='charge';e.t=0;e.dx=dirX;e.dz=dirZ;blip(120,200);toast('⚠ Senapati dahaad raha hai — side mein hato!')}else{e.st='wind';e.t=0;e.dx=dirX;e.dz=dirZ}}}
 else if(e.st==='wind'){e.t+=dt;const WT=e.k==='c'?1.05:.55,k=Math.min(1,e.t/WT);m.ra.rotation.x=-.5-k*2.1;m.wg.material.opacity=.3+.6*k;m.g.rotation.y+=((()=>{let q=ang-m.g.rotation.y;return Math.atan2(Math.sin(q),Math.cos(q))})())*Math.min(1,dt*(e.k==='c'?2:4));
 if(e.k==='c'){ringM.visible=true;const r=4.2*k;ringM.scale.set(r,1,r);ringM.position.set(e.x,H(e.x,e.z)+.15,e.z)}
 if(e.t>=WT){m.wg.material.opacity=0;ringM.visible=false;m.ra.rotation.x=.4;
