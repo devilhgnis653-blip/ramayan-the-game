@@ -79,7 +79,10 @@ function anim(t,dt){F.g.visible=M.on;if(!M.on){CF[0]=1e5;return}
 const f=M.step===4,dx=P.x-F.x,dz=P.z-F.z,d=Math.hypot(dx,dz);
 if(M.step>=3&&d<16)F.ty=Math.atan2(dx,dz);
 if(f){t3-=dt;if(t3<=0){if(st==='rest'){if(M.hp>0&&M.r<3){st='guard';t3=1.4;M.live=true;toast('\u2694 Shuru!')}}else if(M.live){if(st==='guard'){st='wind';t3=WT[M.r]}else if(st==='wind')strike();else{st='guard';t3=GT[M.r]+Math.random()*.6}}}
-if(M.live){const sp=d>2.7?1.6:d<1.5?-.9:0;F.x+=dx/d*sp*dt;F.z+=dz/d*sp*dt;const ox=F.x-CX,oz=F.z-CZ,r=Math.hypot(ox,oz);if(r>2.6){F.x=CX+ox/r*2.6;F.z=CZ+oz/r*2.6}}}
+if(M.live){const sp=d>2.7?1.6:d<1.5?-.9:0;
+// Exact overlap has no direction; keep the last finite position rather than
+// contaminating the moving collider, scene and navigation with 0/0.
+if(d>0){F.x+=dx/d*sp*dt;F.z+=dz/d*sp*dt}const ox=F.x-CX,oz=F.z-CZ,r=Math.hypot(ox,oz);if(r>2.6){F.x=CX+ox/r*2.6;F.z=CZ+oz/r*2.6}}}
 F.sk=Math.max(0,F.sk-dt);F.stun=Math.max(0,F.stun-dt);
 const w=st==='wind',rc=st==='rec',ta=w?-2.9:rc?(F.sk>0?-.9:-.3):st==='rest'?-.4:-.7,tl=F.stun>0?-.35:rc?.3:w?-.1:0,tk=st==='guard'?1:w?.2:st==='rest'?.5:0,q=Math.min(1,dt*(w?6:14));
 F.a+=(ta-F.a)*q;F.l+=(tl-F.l)*q;F.k+=(tk-F.k)*q;F.ra.rotation.x=F.a;F.la.rotation.x=-.5;F.up.rotation.x=F.l;F.shd.position.lerpVectors(sA,sB,F.k);F.shd.rotation.y=(1-F.k)*1.57;F.warn.visible=w&&Math.sin(t*30)>-.3;
