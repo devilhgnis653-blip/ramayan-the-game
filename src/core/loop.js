@@ -15,7 +15,7 @@ function updateNavigationHud(){
 }
 let movementYaw,movementSin,movementCos;
 function update(dt){
-const px0=P.x,pz0=P.z;
+const px0=P.x,pz0=P.z;let spd=0;
 if(!started||won){yaw+=started?0:dt*.05;P.vx=P.vz=0}
 else{
 yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*dt*1.8;
@@ -25,17 +25,18 @@ const run=AR||K.ShiftLeft||K.ShiftRight||Math.hypot(jx,jy)>.92,sp=(run?6.2:3.4)*
 if(!Object.is(movementYaw,yaw)){movementYaw=yaw;movementSin=Math.sin(yaw);movementCos=Math.cos(yaw)}
 const dx=(-movementSin*f+movementCos*s)*sp,dz=(-movementCos*f-movementSin*s)*sp,a=Math.min(1,dt*8);
 P.vx+=(dx-P.vx)*a;P.vz+=(dz-P.vz)*a;
-const ns=Math.max(1,Math.ceil(Math.hypot(P.vx,P.vz)*dt/.3));let nx=P.x,nz=P.z;
+// Collision substeps and subsequent bob/step calculations share the same velocity.
+spd=Math.hypot(P.vx,P.vz);const ns=Math.max(1,Math.ceil(spd*dt/.3));let nx=P.x,nz=P.z;
 for(let i=0;i<ns;i++){nx+=P.vx*dt/ns;nz+=P.vz*dt/ns;
 collisionGrid.resolve(nx,nz,collisionScratch);nx=collisionScratch[0];nz=collisionScratch[1]}
 const ox_=P.x,oz_=P.z;nx=Math.max(WX0,Math.min(nz>2250?1250:nz>1100?335:264,nx));nz=Math.max(-215,Math.min(nx>335?2640:M14ZE,nz));if(nx>335&&nz<2250){if(ox_>335)nz=2250;else nx=335}
 if(nz>38&&nx<-64){if(oz_>38)nx=-64;else nz=38}
 if(nz<38&&nx>130){if(oz_<38)nx=130;else nz=38}
 P.x=nx;P.z=nz;
-const spd=Math.hypot(P.vx,P.vz);bobT+=dt*spd/SM*1.7;stepAcc+=spd*dt;if(stepAcc>(run?2.3:1.7)*Math.max(1,SM/2)){stepAcc=0;if(SM<=5&&!M8.sn())step(run)}
+bobT+=dt*spd/SM*1.7;stepAcc+=spd*dt;if(stepAcc>(run?2.3:1.7)*Math.max(1,SM/2)){stepAcc=0;if(SM<=5&&!M8.sn())step(run)}
 if(activeMission===0&&Math.hypot(GX-P.x,GZ-P.z)<4+Math.min(8,spd*dt)){won=true;if(document.exitPointerLock)document.exitPointerLock();const s2=((performance.now()-t0)/1000)|0;$('wt').textContent='Aapne Lookout Point '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')+' mein pahunch liya.';$('win').style.display='flex'}
 }
-const g=playerGround(P.x,P.z),spd=Math.hypot(P.vx,P.vz);P.y+=(g+1.7-M8.dy()-P.y)*Math.min(1,dt*10);
+const g=playerGround(P.x,P.z);P.y+=(g+1.7-M8.dy()-P.y)*Math.min(1,dt*10);
 cam.position.set(P.x,P.y+Math.sin(bobT)*.045*Math.min(1,spd/3),P.z);cam.rotation.set(pitch,yaw,0);M6.cam();M10.cam();M11.cam();M12.cam();
 sun.position.set(P.x+35,P.y+55,P.z+22);sun.target.position.set(P.x,P.y,P.z);sun.target.updateMatrixWorld();
 updateNavigationHud();
