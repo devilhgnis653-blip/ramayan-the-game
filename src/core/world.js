@@ -248,8 +248,14 @@ cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 const P={x:tx(0),z:0,vx:0,vz:0,y:0};P.y=H(P.x,P.z)+1.7;
 let bobT=0,stepAcc=0,clock=new T.Clock(),gt_=0;
 function resetGame(){setAuto(false);P.x=tx(0);P.z=0;P.vx=P.vz=0;yaw=0;pitch=0;won=false;t0=performance.now()}
-let touchViewportWidth=innerWidth,touchViewportHeight=innerHeight;
-function resize(){if(innerWidth!==touchViewportWidth||innerHeight!==touchViewportHeight){touchViewportWidth=innerWidth;touchViewportHeight=innerHeight;releaseWorldTouch()}pixelBudget.reset();rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+let touchViewportWidth=innerWidth,touchViewportHeight=innerHeight,viewportSized=false;
+function resize(){const w=innerWidth,h=innerHeight,changed=w!==touchViewportWidth||h!==touchViewportHeight;
+ // A duplicate viewport event has no new size or camera aspect. Avoid clearing
+ // the drawing buffer and interrupting sustained mobile pixel-budget sampling.
+ if(viewportSized&&!changed)return;
+ if(changed){touchViewportWidth=w;touchViewportHeight=h;releaseWorldTouch()}
+ pixelBudget.reset();rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();viewportSized=true
+}
 addEventListener('resize',resize);resize();
 $('go').onclick=()=>{started=true;$('start').style.display='none';initAudio();t0=performance.now();if(!isTouch){try{cv.requestPointerLock()}catch(e){}}};
 $('again').onclick=()=>{$('win').style.display='none';resetGame();if(!isTouch){try{cv.requestPointerLock()}catch(e){}}};
