@@ -15,10 +15,10 @@ test('all hold states clear without invoking normal completion/release actions',
 });
 test('M15 interrupted charge cannot consume ammo even if late touchend arrives; ordinary release unchanged',()=>{
  const s=script(15),events={},shots=[],button={addEventListener:(ev,cb)=>events[ev]=cb};
- const ctx=vm.createContext({$:()=>button,PL:{dn:true,draw:.9,arw:7},shoot:v=>shots.push(v),bowDown(){},slash(){}});
+ const ctx=vm.createContext({$:()=>button,PL:{dn:true,draw:.9,arw:7,touchOwner:1},shoot:v=>shots.push(v),bowDown(){},slash(){}});
  vm.runInContext(fn(s,'bowUp')+'\n'+fn(s,'cancelInput')+'\n'+s.slice(s.indexOf('const tb=(id,dn,up)=>'),s.indexOf('return{tick,anim,start,stop,cancelInput'))+'\n',ctx);
- events.touchcancel();events.touchend({preventDefault(){}});assert.deepEqual(shots,[]);
- ctx.PL.dn=true;ctx.PL.draw=.8;events.touchend({preventDefault(){}});assert.deepEqual(shots,[.8]);
+ const e={changedTouches:[{identifier:1}],preventDefault(){}};events.touchcancel(e);events.touchend(e);assert.deepEqual(shots,[]);
+ ctx.PL.dn=true;ctx.PL.draw=.8;ctx.PL.touchOwner=1;events.touchend(e);assert.deepEqual(shots,[.8]);
 });
 test('blur, pagehide and hidden visibility or lost pointer lock clear controls; visible/lock acquisition do not',()=>{
  const src=read('src/core/lifecycle.js'),windowEvents={},docEvents={},cv={},calls=[];

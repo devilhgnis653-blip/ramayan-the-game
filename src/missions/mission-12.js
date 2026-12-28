@@ -179,19 +179,19 @@ const px=g.position.x,pz=g.position.z;g.position.y=H(px,pz)+VH*(1-sm(4,5.2,Math.
 const sw=mv?Math.sin(M.t*7)*.5:0;h.ra.rotation.x=sw;h.la.rotation.x=-sw;return mv}
 function faceTo(h,a,dt){let e=a-h.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));h.g.rotation.y+=e*Math.min(1,dt*8)}
 function setSeat(h,p,rot){h.g.position.set(p[0],TH+VH+.06,p[1]);h.g.rotation.y=rot;pose(h,true)}
-function reset(){M.step=1;M.sit=false;M.walked=0;M.u=0;M.Hn=0;M.F=0;M.dh=0;M.medT=0;M.fin=0;M.fl=[0,0,0,0];M.sg=4;M.sv=M.sl=M.ss=0;M.ok=true;M.ph=0;M.pr=0;M.fx=0;ip=0;pose(VM,false);pose(LK,false);
+function reset(){M.touchOwner=null;M.hold=false;M.step=1;M.sit=false;M.walked=0;M.u=0;M.Hn=0;M.F=0;M.dh=0;M.medT=0;M.fin=0;M.fl=[0,0,0,0];M.sg=4;M.sv=M.sl=M.ss=0;M.ok=true;M.ph=0;M.pr=0;M.fx=0;ip=0;pose(VM,false);pose(LK,false);
 const a=at(4),b=at(1.5);VM.g.position.set(a.x,H(a.x,a.z),a.z);VM.g.rotation.y=PI/2;LK.g.position.set(b.x,H(b.x,b.z),b.z+1.7);LK.g.rotation.y=PI/2;VM.g.visible=LK.g.visible=true;fReset()}
 function start(){M5.stop();M6.stop();M7.stop();M8.stop();M9.stop();M10.stop();M11.stop();M.on=true;
 P.x=RX-8.4;P.z=SZ-29.5;P.vx=P.vz=0;yaw=PI/2;pitch=0;if(M11.vm)M11.vm.g.visible=false;reset();
 for(const i of ASEC)$(i).style.display='none';$('m12p').style.display='';$('m12b').style.display='none';$('m12z').style.display='none';
 missionTimeout(()=>say('📜 Mission 12 · Bala & Atibala','<b>Maharshi Vishwamitra</b> Ram-Lakshman ko <b>Bala aur Atibala</b> vidya denge — do mantra jo <b>bhookh aur thakaan</b> door karte hain. Pehle Maharshi se milo; phir <b>Tapovan</b> tak paidal chalo — wo baaki sabhi jagahon se poore <b>450 kadam</b> door hai.',14000),400)}
-function stop(){M.on=false;M.step=0;M.sit=false;M.hold=false;M.fx=0;for(const i of['m12p','m12b','m12z','m12d'])$(i).style.display='none';bm.visible=false;cam.rotation.z=0;VM.g.visible=LK.g.visible=SF.g.visible=false;if(M11.vm)M11.vm.g.visible=true;pm.opacity=0;shaft.material.opacity=0;fireL.visible=false}
+function stop(){M.touchOwner=null;M.on=false;M.step=0;M.sit=false;M.hold=false;M.fx=0;for(const i of['m12p','m12b','m12z','m12d'])$(i).style.display='none';bm.visible=false;cam.rotation.z=0;VM.g.visible=LK.g.visible=SF.g.visible=false;if(M11.vm)M11.vm.g.visible=true;pm.opacity=0;shaft.material.opacity=0;fireL.visible=false}
 function ach(){const d=Math.hypot(P.x-ACH[0],P.z-ACH[1]);if(d>3.4)return toast('💧 Sarovar ke ghat ke paas jao');M.step=4;blip(520,880);missionTimeout(()=>blip(660,990),300);toast('💧 Achaman — tan aur man shuddh hue');
 say(VN,'Jal se achaman karke man shaant hua. Ab mere saamne <b>dhyan-vedi</b> par apne <b>asan</b> par baitho.',10000)}
 function press(v){M.hold=!!v;if(v&&M.on&&started&&!won&&M.step===3)ach()}
 function sit(){M.sit=true;M.step=5;M.dh=0;M.medT=0;P.x=SEATR[0];P.z=SEATR[1];P.vx=P.vz=0;yaw=PI/2;pitch=-.03;blip(440,660);
 say(VN,'Aankhein shaant rakho aur saans par dhyan do. Jab <b>ॐ ka chakra phoole</b> — saans bharo: <b>E dabaye rakho</b> (touch: 🧘 button dabaye rakho). Jab sikude — <b>chhod do</b>. Pehle <b>Bala</b> mantra.',14000)}
-function finish(){M.step=7;M.fin=0;M.hold=false;blip(784,1568);missionTimeout(()=>blip(1046,1568),400);missionTimeout(()=>blip(1318,1976),800);
+function finish(){M.touchOwner=null;M.step=7;M.fin=0;M.hold=false;blip(784,1568);missionTimeout(()=>blip(1046,1568),400);missionTimeout(()=>blip(1318,1976),800);
 say(VN,'Sadhu, Ram! Bala aur Atibala — dono vidya ab tumhare paas hain. Ab bhookh aur thakaan tumhe parast nahi kar sakengi. Chalo, Siddhashrama ki ore.',12000);
 markMissionComplete(12);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m12win').style.display='flex'},5200)}
 function tick(dt){if(!M.on)return;const s=M.step;
@@ -245,8 +245,8 @@ else if(s===3){walkTo(VM,TX+6.2,TZ-3.4,3.4,dt);walkTo(LK,TX+6.8,TZ+1.6,3.4,dt);w
 else if(s>=4){if(!M.sv){if(!walkTo(VM,SEATV[0],SEATV[1],3.2,dt))M.sv=1}else{setSeat(VM,SEATV,PI/2);VM.up.rotation.x=.04*Math.sin(t*1.1);if(s===7){VM.ra.rotation.set(-1.9,0,-.5);VM.la.rotation.set(-1.9,0,.5)}}
 if(!M.sl){if(!walkTo(LK,SEATL[0],SEATL[1],3.2,dt))M.sl=1}else setSeat(LK,SEATL,-PI/2);
 if(!walkTo(SF,TX+3.2,TZ,3.2,dt))faceTo(SF,-PI/2,dt)}}
-const bd=$('m12d');bd.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();press(1)},{passive:false});bd.addEventListener('touchend',e=>{e.preventDefault();press(0)});bd.addEventListener('touchcancel',()=>press(0));bd.addEventListener('mousedown',()=>press(1));bd.addEventListener('mouseup',()=>press(0));bd.addEventListener('mouseleave',()=>press(0));
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.code==='KeyE')press(1)});addEventListener('keyup',e=>{if(e.code==='KeyE')press(0)});
-function cancelInput(){M.hold=false}
+const bd=$('m12d'),owns=e=>Array.from(e.changedTouches).some(t=>t.identifier===M.touchOwner);bd.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(M.touchOwner!=null||M.hold||!e.changedTouches.length)return;M.touchOwner=e.changedTouches[0].identifier;press(1)},{passive:false});bd.addEventListener('touchend',e=>{e.preventDefault();if(M.touchOwner==null||!owns(e))return;M.touchOwner=null;press(0)},{passive:false});bd.addEventListener('touchcancel',e=>{if(M.touchOwner!=null&&owns(e))cancelInput()});bd.addEventListener('mousedown',()=>{if(M.touchOwner==null)press(1)});bd.addEventListener('mouseup',()=>{if(M.touchOwner==null)press(0)});bd.addEventListener('mouseleave',()=>{if(M.touchOwner==null)press(0)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.code==='KeyE'&&M.touchOwner==null)press(1)});addEventListener('keyup',e=>{if(e.code==='KeyE'&&M.touchOwner==null)press(0)});
+function cancelInput(){M.touchOwner=null;M.hold=false}
 return{tick,anim,start,stop,cancelInput,cam:cam_,rd:()=>M.on&&M.sit,sf:()=>M.on&&M.step>=2&&M.step<=4?1-.22*M.F:1}})();
 
