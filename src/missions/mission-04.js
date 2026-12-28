@@ -218,7 +218,7 @@ for(const q of AC){const p=(t+q.off)%3.6,pl=p<2?sm4(0,1.8,p):0,sh_=p<2.2;q.ar.vi
 const on=M.on&&M.bow&&M.step>=3&&M.step<=5;
 kick=Math.max(0,kick-dt*5);pull+=((draw?pow*.42:0)-pull)*Math.min(1,dt*(draw?10:30));
 FB.visible=on;if(on){FB.position.set(-.3,-.14,-.85+.06*kick);FB.rotation.set(.05,.08,.1);
-sg.attributes.position.setZ(1,pull);sg.attributes.position.needsUpdate=true;rh.position.z=pull;fa.position.z=pull-.4}fa.visible=on&&(draw||cd<=0);
+const pa=sg.attributes.position;if(!Object.is(pa.getZ(1),Math.fround(pull))){pa.setZ(1,pull);pa.needsUpdate=true}rh.position.z=pull;fa.position.z=pull-.4}fa.visible=on&&(draw||cd<=0);
 if(M.on){const fv=on?70-10*(pull/.42):70;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}}
 /* bow HUD */
 updateBowHud(on,draw,pow);bm.material.opacity=.16+.08*Math.sin(t*3)}
