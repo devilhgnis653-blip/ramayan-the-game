@@ -55,7 +55,9 @@ const playerGround=createPlayerGroundSample(H);
 // Keep a separate exact sample for objective markers so regular player ground
 // reads never evict a stationary navigation target.
 const objectiveGround=createPlayerGroundSample(H);
-const inClear=(x,z)=>(x<-80&&x>-142&&Math.abs(z-PZ12(x))<3.8)||Math.hypot(x-AX,z-AZ)<15||(Math.abs(z-AZ)<3&&x>tx(AZ)-1&&x<AX)||Math.hypot(x-KX,z-KZ)<18||Math.hypot(x-BX,z-BZ)<23||Math.hypot(x-SX,z-SZ)<36||Math.hypot(x-YX,z-YZ)<44||Math.hypot(x-VX,z-VZ)<25||(Math.abs(z-VZ)<3.4&&x>VX&&x<tx(VZ)+1)||(Math.abs(z-YZ)<3.2&&x>tx(YZ)-1&&x<YX)||Math.hypot(x-QX,z-QZ)<31||(Math.abs(z-QZ)<3.4&&x>tx(QZ)-1&&x<QX);
+// Startup scenery keeps the same strict clearing boundary; avoid full distances only for remote finite axes.
+const insideClearRadius=(r,dx,dz)=>(Math.abs(dx)>r+1||Math.abs(dz)>r+1)&&Number.isFinite(dx)&&Number.isFinite(dz)?false:Math.hypot(dx,dz)<r;
+const inClear=(x,z)=>(x<-80&&x>-142&&Math.abs(z-PZ12(x))<3.8)||insideClearRadius(15,x-AX,z-AZ)||(Math.abs(z-AZ)<3&&x>tx(AZ)-1&&x<AX)||insideClearRadius(18,x-KX,z-KZ)||insideClearRadius(23,x-BX,z-BZ)||insideClearRadius(36,x-SX,z-SZ)||insideClearRadius(44,x-YX,z-YZ)||insideClearRadius(25,x-VX,z-VZ)||(Math.abs(z-VZ)<3.4&&x>VX&&x<tx(VZ)+1)||(Math.abs(z-YZ)<3.2&&x>tx(YZ)-1&&x<YX)||insideClearRadius(31,x-QX,z-QZ)||(Math.abs(z-QZ)<3.4&&x>tx(QZ)-1&&x<QX);
 const GX=tx(-190),GZ=-190;
 
 // The packaged Android WebView renders the same authored scene at a bounded
@@ -114,7 +116,7 @@ gt.repeat.set(90,85);
 {const P=gg.attributes.position,col=new Float32Array(P.count*3);
 for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);P.setY(i,H(x,z));
 const d=Math.abs(x-tx(z))+Math.sin(x*1.3)*Math.sin(z*1.1)*.5,k0=Math.min(sm(1.6,3.4,d),x<-84?sm(1.6,3.4,Math.abs(z-PZ12(x))+Math.sin(x*1.3)*Math.sin(z*1.1)*.5):1),pd=Math.abs(z-AZ),k=(x>tx(AZ)&&x<AX-6&&pd<1.9)?k0*sm(.9,1.9,pd):k0,n=.5+.5*Math.sin(x*.4)*Math.sin(z*.37);
-col[i*3]=.42*(1-k)+(.17+.07*n)*k;col[i*3+1]=.31*(1-k)+(.30+.1*n)*k;col[i*3+2]=.21*(1-k)+.11*k;const ay=1-sm(36,48,Math.hypot(x-YX,z-YZ));if(ay>0){col[i*3]+=(.46-col[i*3])*ay;col[i*3+1]+=(.40-col[i*3+1])*ay;col[i*3+2]+=(.24-col[i*3+2])*ay}}
+col[i*3]=.42*(1-k)+(.17+.07*n)*k;col[i*3+1]=.31*(1-k)+(.30+.1*n)*k;col[i*3+2]=.21*(1-k)+.11*k;const ay=1-radialBlend(36,48,x-YX,z-YZ);if(ay>0){col[i*3]+=(.46-col[i*3])*ay;col[i*3+1]+=(.40-col[i*3+1])*ay;col[i*3+2]+=(.24-col[i*3+2])*ay}}
 gg.setAttribute('color',new T.BufferAttribute(col,3));gg.computeVertexNormals()}
 addTerrainTiles(T,sc,gg,new T.MeshStandardMaterial({map:gt,vertexColors:true,roughness:.95}),'base');}
 

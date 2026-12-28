@@ -569,3 +569,8 @@ Exact runtime `b32d56e4a5d5e52c415220c34472a1b9b914ea94` (diagnostic-doc tip `d2
 
 - Seven authored radial smoothstep terrain blends now bypass full distance only when a finite axis lies safely beyond the outer saturation radius. Original arithmetic, including H1 blend roundoff, inner/outer boundaries and nonfinite fallback remain unchanged. The exact source regression evaluates 20,188 terrain heights across the authored world, region boundaries and exceptional coordinates with Object.is parity; Math.hypot calls fall from 157,107 to 18,379. Baseline fails the operation budget; candidate passes.
 - Full serial source suite 127/127, zero failures/skips, including offline static export; syntax passes. Source operation counts are not handset FPS or rendered terrain evidence. No APK, deployment, hosted Actions, or main merge.
+
+### 29 December — startup scenery radial budget
+
+- Seven base-world scenery clearing predicates now skip full distance only for finite axes safely outside their strict radius, and base terrain city color blending reuses the existing exact saturated radial helper. Exact authored clearing boundaries, short-circuit order, nonfinite fallback, and seeded placement decisions remain unchanged; no scenery, terrain, visual quality, collision, mission or save change.
+- Exact-source fixtures reject the baseline workload and pass the candidate: 39,771 clearing decisions identical, 253,468→13,927 Math.hypot calls; 38,715 city color blend factors Object.is identical, 38,715→5,210 calls. Full serial source suite 129/129, zero failures/skips, syntax and offline static export pass. Counts are source fixture evidence, not actual startup latency, rendered imagery or phone FPS. No APK, deployment, hosted Actions, or main changes.
