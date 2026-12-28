@@ -179,15 +179,15 @@ const cr=new T.Mesh(new T.ConeGeometry(.08,.16,8),mat(0xf1c232,.4,{metalness:.5}
 const br=new T.Mesh(new T.CylinderGeometry(.035,.02,.55,6),mat(0x120a06,1));br.position.set(0,.3,-.17);SF.up.add(br);
 const pl=new T.Mesh(new T.PlaneGeometry(.5,.6),mat(0xe8791a,.9,{side:T.DoubleSide}));pl.position.set(0,.2,-.12);SF.up.add(pl)}
 for(const h of[VM,LK,SF]){sc.add(sh(h.g));h.g.visible=false}
-const TRL=[],FS={s:1.7,l:3.4,t:0,mode:0},FGAP=10*FOOT,FNEAR=2.4,FCYC=60,FHOLD=7;
-function tat(d){const n=TRL.length;for(let i=0;i<n-1;i++){const a=TRL[i],b=TRL[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);if(d<=l||i===n-2){const k=l>0?Math.min(1,d/l):0;return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k}}d-=l}return TRL[0]}
+const TRL=[],trailLengths=[],FS={s:1.7,l:3.4,t:0,mode:0},FGAP=10*FOOT,FNEAR=2.4,FCYC=60,FHOLD=7;
+function tat(d){const n=TRL.length;for(let i=0;i<n-1;i++){const a=TRL[i],b=TRL[i+1],l=trailLengths[i]??(trailLengths[i]=Math.hypot(b.x-a.x,b.z-a.z));if(d<=l||i===n-2){const k=l>0?Math.min(1,d/l):0;return{x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k}}d-=l}return TRL[0]}
 function fupd(h,sd,dt,mvd){const p=tat(sd),q=tat(Math.max(0,sd-1)),g=h.g,mv=Math.hypot(p.x-g.position.x,p.z-g.position.z)>.004;
 const ang=mv&&mvd?Math.atan2(q.x-p.x,q.z-p.z):Math.atan2(P.x-p.x,P.z-p.z);let e=ang-g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));g.rotation.y+=e*Math.min(1,dt*8);
 const sw_=mv?Math.sin(M.t*7)*.5:0;h.ra.rotation.x=sw_;h.la.rotation.x=-sw_;g.position.set(p.x,H(p.x,p.z)+(mv?Math.abs(Math.sin(M.t*7))*.03:0),p.z)}
-function fReset(){TRL.length=0;for(let i=0;i<=160;i++)TRL.push({x:P.x,z:P.z-i*.5});FS.s=1.7;FS.l=3.4;FS.t=0;FS.mode=0;FS.lx=P.x;FS.lz=P.z;
+function fReset(){trailLengths.length=0;TRL.length=0;for(let i=0;i<=160;i++)TRL.push({x:P.x,z:P.z-i*.5});FS.s=1.7;FS.l=3.4;FS.t=0;FS.mode=0;FS.lx=P.x;FS.lz=P.z;
 const a=tat(FS.s),b=tat(FS.l);SF.g.position.set(a.x,H(a.x,a.z),a.z);LK.g.position.set(b.x,H(b.x,b.z),b.z);SF.g.rotation.y=LK.g.rotation.y=0;SF.g.visible=LK.g.visible=true}
 function fFollow(dt){const d=Math.min(30,Math.hypot(P.x-FS.lx,P.z-FS.lz));FS.lx=P.x;FS.lz=P.z;
-TRL[0].x=P.x;TRL[0].z=P.z;if(Math.hypot(TRL[1].x-P.x,TRL[1].z-P.z)>.25){TRL.unshift({x:P.x,z:P.z});if(TRL.length>900)TRL.pop()}
+trailLengths.length=0;TRL[0].x=P.x;TRL[0].z=P.z;if(Math.hypot(TRL[1].x-P.x,TRL[1].z-P.z)>.25){TRL.unshift({x:P.x,z:P.z});if(TRL.length>900)TRL.pop()}
 FS.s+=d;FS.l+=d;
 if(FS.mode===0){FS.t+=dt;if(FS.t>=FCYC-FHOLD-3){FS.mode=1;FS.t=0}}
 else if(FS.mode===1){if(FS.s<=FNEAR+1.2&&FS.l<=2*FNEAR+1.6){FS.mode=2;FS.t=0}}
