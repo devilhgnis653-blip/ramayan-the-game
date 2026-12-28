@@ -232,10 +232,13 @@ cv.addEventListener('click',()=>{if(started&&!isTouch&&document.pointerLockEleme
 addEventListener('mousemove',e=>{if(document.pointerLockElement===cv||drag)look(e.movementX,e.movementY,.0025)});
 cv.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
 let jx=0,jy=0,jid=null,lid=null,lx=0,ly=0,jc={x:0,y:0};const jb=$('jb'),jk=$('jk');
-cv.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){
-if(t.clientX<innerWidth*.45&&jid===null){jid=t.identifier;jc={x:t.clientX,y:t.clientY};jb.style.cssText=`display:block;left:${t.clientX}px;top:${t.clientY}px`}
+function releaseWorldTouch(){jid=lid=null;jx=jy=0;jb.style.display='none';jk.style.transform=''}
+function worldTouchAllowed(){return started&&!won&&!document.hidden&&!gameplayPauseReasons.size}
+cv.addEventListener('touchstart',e=>{e.preventDefault();if(!worldTouchAllowed())return;for(const t of e.changedTouches){
+if(t.identifier===jid||t.identifier===lid)continue;
+if(t.clientX<innerWidth*.45){if(jid===null){jid=t.identifier;jc={x:t.clientX,y:t.clientY};jb.style.cssText=`display:block;left:${t.clientX}px;top:${t.clientY}px`}}
 else if(lid===null){lid=t.identifier;lx=t.clientX;ly=t.clientY}}},{passive:false});
-cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){
+cv.addEventListener('touchmove',e=>{e.preventDefault();if(!worldTouchAllowed()){releaseWorldTouch();return}for(const t of e.changedTouches){
 if(t.identifier===jid){let dx=(t.clientX-jc.x)/50,dy=(t.clientY-jc.y)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}jx=dx;jy=dy;jk.style.transform=`translate(${dx*35}px,${dy*35}px)`}
 else if(t.identifier===lid){look(t.clientX-lx,t.clientY-ly,.005);lx=t.clientX;ly=t.clientY}}},{passive:false});
 const tend=e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;jx=jy=0;jb.style.display='none';jk.style.transform=''}if(t.identifier===lid)lid=null}};
@@ -245,7 +248,8 @@ cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 const P={x:tx(0),z:0,vx:0,vz:0,y:0};P.y=H(P.x,P.z)+1.7;
 let bobT=0,stepAcc=0,clock=new T.Clock(),gt_=0;
 function resetGame(){setAuto(false);P.x=tx(0);P.z=0;P.vx=P.vz=0;yaw=0;pitch=0;won=false;t0=performance.now()}
-function resize(){pixelBudget.reset();rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+let touchViewportWidth=innerWidth,touchViewportHeight=innerHeight;
+function resize(){if(innerWidth!==touchViewportWidth||innerHeight!==touchViewportHeight){touchViewportWidth=innerWidth;touchViewportHeight=innerHeight;releaseWorldTouch()}pixelBudget.reset();rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 $('go').onclick=()=>{started=true;$('start').style.display='none';initAudio();t0=performance.now();if(!isTouch){try{cv.requestPointerLock()}catch(e){}}};
 $('again').onclick=()=>{$('win').style.display='none';resetGame();if(!isTouch){try{cv.requestPointerLock()}catch(e){}}};
