@@ -303,12 +303,12 @@ if(s>=4&&s<=5&&!M.dead){for(const e of EN)updE(e,dt);updArrows(dt);updLK(dt);
 for(const p of PK)if(p.on&&Math.hypot(P.x-p.x,P.z-p.z)<1.8){if(p.k==='h'&&PL.hp<100){p.on=false;p.g.visible=false;PL.hp=Math.min(100,PL.hp+40);blip(660,990);toast('🏺 Soma-rasa: +40 shakti')}else if(p.k==='a'){p.on=false;p.g.visible=false;PL.arw+=12;blip(660,990);toast('🏹 Tarkash: +12 tir')}setHp()}}
 else if(s>=4&&s<=6){for(const e of EN)if(e.st==='fall'||e.st==='dead')updE(e,dt);updArrows(dt)}
 ui(dt)}
-function ui(dt){const s=M.step,a=$('oa');$('m15b').style.display=s>=2?'':'none';if(isTouch){const f=s>=3&&s<=5&&!M.dead;$('m15d').style.display=f?'':'none';$('m15e').style.display=f?'':'none'}$('m15k').textContent=Math.floor(M.walked/FT);$('m15v').textContent=Math.min(6,M.kills)+'/6';
-$('m15s').textContent=s===2?'2/5 Yaksha Ghati '+Math.max(0,Math.ceil((sGate-PT[Math.min(ip,PT.length-1)].s)/FT))+' kadam':SL[s];
+function ui(dt){const s=M.step,a=$('oa');$('m15b').style.display=s>=2?'':'none';if(isTouch){const f=s>=3&&s<=5&&!M.dead;$('m15d').style.display=f?'':'none';$('m15e').style.display=f?'':'none'}setNavText('m15k',String(Math.floor(M.walked/FT)));setNavText('m15v',Math.min(6,M.kills)+'/6');
+setNavText('m15s',s===2?'2/5 Yaksha Ghati '+Math.max(0,Math.ceil((sGate-PT[Math.min(ip,PT.length-1)].s)/FT))+' kadam':SL[s]);
 if(s===5&&CAP)bsF.style.width=Math.max(0,CAP.hp/CAP.mx*100)+'%';
-if(s>=6){a.style.display='none';$('og').textContent='✅ Mission 15 poora';$('od').textContent='';return}
-let tg,lb;if(s===1){tg=[VM.g.position.x,VM.g.position.z];lb='Maharshi'}else if(s===2){tg=[1030,PZ15(1030)];lb='Yaksha Ghati'}else if(s===3){tg=[CX,CZ];lb='Ghati ke andar'}else{a.style.display='none';$('og').textContent=s===4?'⚔ Yaksha dasta:':'👹 Senapati:';$('od').textContent=s===4?(6-Math.min(6,M.kills))+' bache':CAP.hp>0?Math.max(1,Math.ceil(CAP.hp/CAP.mx*100))+'%':'0%';return}
-const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);$('og').textContent=lb+':';$('od').textContent=s===2?Math.ceil(d/FT)+' kadam':Math.round(d)+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`}
+if(s>=6){a.style.display='none';setNavText('og','✅ Mission 15 poora');setNavText('od','');return}
+let tg,lb;if(s===1){tg=[VM.g.position.x,VM.g.position.z];lb='Maharshi'}else if(s===2){tg=[1030,PZ15(1030)];lb='Yaksha Ghati'}else if(s===3){tg=[CX,CZ];lb='Ghati ke andar'}else{a.style.display='none';setNavText('og',s===4?'⚔ Yaksha dasta:':'👹 Senapati:');setNavText('od',s===4?(6-Math.min(6,M.kills))+' bache':CAP.hp>0?Math.max(1,Math.ceil(CAP.hp/CAP.mx*100))+'%':'0%');return}
+const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);setNavText('og',lb+':');setNavText('od',s===2?Math.ceil(d/FT)+' kadam':Math.round(d)+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`}
 function sf(){return 1}
 
 /* ---- Anim: environment + first-person weapons + followers ---- */

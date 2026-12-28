@@ -1,5 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const src=fs.readFileSync(path.resolve(__dirname,'../src/missions/mission-11.js'),'utf8');
+const nav=fs.readFileSync(path.resolve(__dirname,'../src/core/loop.js'),'utf8').match(/function setNavText[^\n]+/)[0];
 const prior=src.replace("// finish() has already dismounted and authored a shore spawn.\nif(M.rd){P.x=R.x;P.z=R.z;P.vx=P.vz=0}}","P.x=R.x;P.z=R.z;P.vx=P.vz=0}");
 function execute(source,variant='finish'){
  const RX=10,SZ=20,WY=2,PI=Math.PI;
@@ -9,7 +10,7 @@ function execute(source,variant='finish'){
  const ctx={RX,SZ,WY,PI,G,LD,KP,WP,WR,R,P,M,LG:[],K:{KeyW:true},jx:0,jy:0,yaw:R.h,pitch:.12,started:true,won:false,SL:['','1/4 Kewat se milo','2/4 Bele par chadho','',''],bm:beam,$:id=>ui[id]??={textContent:'',style:{}},foll:dt=>events.push(['foll',dt]),resetTrail:(...args)=>events.push(['resetTrail',P.x,P.z,...args]),d2:a=>Math.hypot(P.x-a[0],P.z-a[1]),blip:(...args)=>events.push(['blip',...args]),say:(...args)=>events.push(['say',...args]),toast:x=>events.push(['toast',x]),markMissionComplete:i=>events.push(['complete',i]),missionTimeout:(f,ms)=>{timers.push({f,ms});events.push(['timer',ms])},document:{exitPointerLock:()=>events.push(['unlock'])}};
  const calc=source.split('\n').find(l=>l.startsWith('const prof='));
  const body=source.slice(source.indexOf('function finish(){'),source.indexOf('function cam_(){'));
- vm.runInNewContext(calc+'\n'+body+'\ntick(.05)',ctx);
+ vm.runInNewContext(nav+'\n'+calc+'\n'+body+'\ntick(.05)',ctx);
  for(const timer of timers)timer.f();
  return {R,P,M,yaw:ctx.yaw,pitch:ctx.pitch,events,ui,beam:beam.visible};
 }

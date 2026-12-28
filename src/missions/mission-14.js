@@ -264,14 +264,14 @@ if((s===3||s===4||s===5)&&M.wt<=0){for(const a of DEC)if(Math.hypot(P.x-a.bx,P.z
 if(M.wt<=0&&offd>24){M.wt=8;toast('🧭 Pad-chinh kho gaye — bade pad-chinh aur toote ped dhoondo')}}
 ui(dt)}
 function ui(dt){const s=M.step,a=$('oa');
-$('m14b').style.display=s>=2?'':'none';$('m14a').textContent=M.ci+'/5';$('m14k').textContent=Math.floor(M.walked/FT);
+$('m14b').style.display=s>=2?'':'none';setNavText('m14a',M.ci+'/5');setNavText('m14k',String(Math.floor(M.walked/FT)));
 const sp=PT[Math.min(ip,PT.length-1)].s;
-$('m14s').textContent=s===2?'2/5 Dandaka Seema '+Math.max(0,Math.ceil((sGate-sp)/FT))+' kadam':s===4?'4/5 Pad-chinh '+M.ci+'/5':SL[s];
-if(s>=6){a.style.display='none';$('og').textContent='✅ Mission 14 poora';$('od').textContent='';bm.visible=false;return}
+setNavText('m14s',s===2?'2/5 Dandaka Seema '+Math.max(0,Math.ceil((sGate-sp)/FT))+' kadam':s===4?'4/5 Pad-chinh '+M.ci+'/5':SL[s]);
+if(s>=6){a.style.display='none';setNavText('og','✅ Mission 14 poora');setNavText('od','');bm.visible=false;return}
 let tg,lb;if(s===1){tg=[VM.g.position.x,VM.g.position.z];lb='Maharshi'}else if(s===2){tg=[GXg,GZ];lb='Dandaka Seema'}
 else if(s===3||s===4){const c=CL[Math.min(M.ci,4)];tg=[c.x,c.z];lb=s===3?'Pehla pad-chinh':'Agla nishan'}else{tg=[LF[0],LF[1]];lb='Tataka ki gufa'}
-const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);$('og').textContent=lb+':';
-$('od').textContent=s===2?Math.ceil(d/FT)+' kadam':s===4?'~'+Math.max(5,Math.round(d/5)*5)+' m':Math.round(d)+' m';
+const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);setNavText('og',lb+':');
+setNavText('od',s===2?Math.ceil(d/FT)+' kadam':s===4?'~'+Math.max(5,Math.round(d/5)*5)+' m':Math.round(d)+' m');
 a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=s!==4;bm.position.set(tg[0],H(tg[0],tg[1])+20,tg[1])}
 function sf(){return 1}
 const HEMI=sc.children.find(o=>o.isHemisphereLight),HAZE=new T.Color(0xcfae7e),WARM=new T.Color(0xffd9a0);

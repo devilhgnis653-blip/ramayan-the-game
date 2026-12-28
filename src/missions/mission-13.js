@@ -246,14 +246,14 @@ if((s===4||s===5)&&M.wt<=0){for(const a of DEC)if(Math.hypot(P.x-a.bx,P.z-a.bz)<
 if(M.wt<=0&&offd>18){M.wt=8;toast('🌫 Raasta bhatak gaye — kesari nishan dhundo')}}
 ui(dt)}
 function ui(dt){const s=M.step,a=$('oa'),cl=M.cl;
-$('m13b').style.display=s>=2?'':'none';$('m13a').textContent=cl+'/4';$('m13f').style.width=Math.round(M.fog*100)+'%';$('m13k').textContent=Math.floor(M.walked/FOOT);
+$('m13b').style.display=s>=2?'':'none';setNavText('m13a',cl+'/4');$('m13f').style.width=Math.round(M.fog*100)+'%';setNavText('m13k',String(Math.floor(M.walked/FOOT)));
 const sp=PT[Math.min(ip,PT.length-1)].s;
-$('m13s').textContent=s===2?'2/5 Tataka Vana '+Math.max(0,Math.ceil((sGate-sp)/FOOT))+' kadam':s===4?'4/5 Raasta saaf '+cl+'/4':SL[s];
-if(s>=6){a.style.display='none';$('og').textContent='✅ Mission 13 poora';$('od').textContent='';bm.visible=false;return}
+setNavText('m13s',s===2?'2/5 Tataka Vana '+Math.max(0,Math.ceil((sGate-sp)/FOOT))+' kadam':s===4?'4/5 Raasta saaf '+cl+'/4':SL[s]);
+if(s>=6){a.style.display='none';setNavText('og','✅ Mission 13 poora');setNavText('od','');bm.visible=false;return}
 let tg,lb;if(s===1){tg=[VM.g.position.x,VM.g.position.z];lb='Maharshi'}else if(s===2){tg=[GX,GZ];lb='Tataka Vana dwar'}else if(s===3){tg=AXP;lb='Kulhadi stand'}
 else if(s===4){const b=cur();tg=b?[b.x,b.z]:[TX,TZ];lb='Jhaadi-baadh'}else{tg=[TX,TZ];lb='Ujda ashram'}
-const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);$('og').textContent=lb+':';
-$('od').textContent=s===2?Math.ceil(d/FOOT)+' kadam':(s===4||s===5)?'~'+Math.max(5,Math.round(d/5)*5)+' m':Math.round(d)+' m';
+const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);setNavText('og',lb+':');
+setNavText('od',s===2?Math.ceil(d/FOOT)+' kadam':(s===4||s===5)?'~'+Math.max(5,Math.round(d/5)*5)+' m':Math.round(d)+' m');
 a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(tg[0],H(tg[0],tg[1])+20,tg[1])}
 function sf(){return 1}
 const HEMI=sc.children.find(o=>o.isHemisphereLight),DARKC=new T.Color(0x56635e);

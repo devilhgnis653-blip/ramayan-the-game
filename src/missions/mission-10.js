@@ -187,9 +187,9 @@ if(M.step<5&&M.lw>=0&&M.lw<LW.length){const t=LW[M.lw],dx=t[0]-L.x,dz=t[1]-L.z,d
 if(d<=st){L.x=t[0];L.z=t[1];M.lw++;if(M.lw>=LW.length)lk.ry0=Math.PI}else{L.x+=dx/d*st;L.z+=dz/d*st;L.ry=Math.atan2(dx,dz)}L.mv=true}
 else if(M.step<5){L.mv=false;L.ry=ft(L.x,L.z,lk.ry0,.9)}
 if(M.step>=5){const ax=S.x+1.1,az=S.z-.9;L.x+=(ax-L.x)*Math.min(1,dt*3);L.z+=(az-L.z)*Math.min(1,dt*3);L.ry=S.ry;L.mv=M.mv}
-$('m10s').textContent=M.step>5?'Poora ✅':M.step===2?'2/5 Hathiyar '+M.got+'/4':M.step===3?'3/5 Vida '+M.fi+'/'+FD.length+' — '+FD[Math.min(M.fi,FD.length-1)].n:SL[M.step];
-const a=$('oa');if(M.step>5){$('og').textContent='✅ Mission 10 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-const t=tgt(),dx=YX+t[0]-P.x,dz=YZ+t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
+setNavText('m10s',M.step>5?'Poora ✅':M.step===2?'2/5 Hathiyar '+M.got+'/4':M.step===3?'3/5 Vida '+M.fi+'/'+FD.length+' — '+FD[Math.min(M.fi,FD.length-1)].n:SL[M.step]);
+const a=$('oa');if(M.step>5){setNavText('og','✅ Mission 10 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
+const t=tgt(),dx=YX+t[0]-P.x,dz=YZ+t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
 bm.visible=true;bm.position.set(YX+t[0],H(YX+t[0],YZ+t[1])+20,YZ+t[1])}
 function cam_(){if(!M.on||M.dip<=0)return;const k=Math.sin(Math.min(1,M.dip)*Math.PI);cam.rotation.x-=k*.32;cam.position.y-=k*.28}
 function anim(t,dt){const on=M.on;if(!on&&Math.hypot(P.x-YX,P.z-YZ)>90)return;
