@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const world=fs.readFileSync(new URL('../src/core/world.js','file://'+__filename),'utf8'),loop=fs.readFileSync(new URL('../src/core/loop.js','file://'+__filename),'utf8');
+const world=fs.readFileSync(process.env.WORLD_SOURCE||new URL('../src/core/world.js','file://'+__filename),'utf8'),loop=fs.readFileSync(new URL('../src/core/loop.js','file://'+__filename),'utf8');
 const ctx=vm.createContext({});vm.runInContext(world.slice(world.indexOf('function isPackagedAndroid('),world.indexOf('const pixelBudget=')),ctx);
 const policy=(native,dpr)=>ctx.createRenderBudget(native,dpr);
 const sample=(p,dt,frames,epoch)=>Array.from({length:frames},()=>p.observe(dt,epoch)).filter(v=>v!==null);
@@ -24,5 +24,25 @@ test('new mission, explicit interruption reset, invalid/large gap and neutral sa
  assert.deepEqual(sample(p,.05,90,2),[]);assert.equal(p.observe(.034,2),null);assert.deepEqual(sample(p,.05,89,2),[]);
  for(const value of [Infinity,NaN,0,-1]){assert.equal(p.observe(value,2),null);assert.deepEqual(sample(p,.05,89,2),[])}
  assert.equal(p.observe(.05,2),.9);
- assert.match(loop,/clock\.getDelta\(\),dt=Math\.min\(\.05,rawDt\)/);assert.match(loop,/gameContextRecovery\.recover\(\)\|\|!started\|\|document\.hidden\|\|gameplayPauseReasons\.size\)\{pixelBudget\.reset\(\);return\}/);assert.match(world,/function resize\(\)\{[^\n]*pixelBudget\.reset\(\);rn\.setSize/);
+ assert.match(loop,/clock\.getDelta\(\),dt=Math\.min\(\.05,rawDt\)/);assert.match(loop,/gameContextRecovery\.recover\(\)\|\|!started\|\|document\.hidden\|\|gameplayPauseReasons\.size\)\{pixelBudget\.reset\(\);return\}/);assert.match(world,/function resize\(\)\{[\s\S]*?pixelBudget\.reset\(\);rn\.setSize/);
+});
+
+test('duplicate resize notifications preserve render allocation and accumulated mobile budget samples',()=>{
+ const calls=[],events={},renderer={setSize(...args){calls.push(['size',...args])}},cam={aspect:1,updateProjectionMatrix(){calls.push(['projection',this.aspect])}};
+ const p=policy(true,3);
+ const fixture=vm.createContext({innerWidth:844,innerHeight:390,pixelBudget:{reset(){calls.push(['reset']);p.reset()}},rn:renderer,cam,releaseWorldTouch(){calls.push(['release'])},addEventListener(n,f){events[n]=f}});
+ vm.runInContext(world.slice(world.indexOf('let touchViewportWidth='),world.indexOf("$('go').onclick")),fixture);
+ assert.deepEqual(calls,[['reset'],['size',844,390,false],['projection',844/390]]);
+ calls.length=0;p.observe(.05,1);assert.deepEqual(sample(p,.05,89,1),[]);
+ // The same viewport cannot invalidate the adaptive pixel budget, touch anchors,
+ // renderer drawing-buffer allocation or camera projection.
+ for(let i=0;i<60;i++)events.resize();
+ assert.deepEqual(calls,[]);
+ assert.equal(p.observe(.05,1),.9);
+ sample(p,.05,89,1);
+ fixture.innerWidth=390;fixture.innerHeight=844;events.resize();
+ assert.deepEqual(calls,[['release'],['reset'],['size',390,844,false],['projection',390/844]]);
+ // A true geometry change still resets the sample window, but not the current tier.
+ assert.deepEqual(sample(p,.05,90,1),[]);assert.equal(p.observe(.05,1),.8);
+ calls.length=0;events.resize();assert.deepEqual(calls,[]);
 });
