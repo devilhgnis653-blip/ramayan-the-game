@@ -2,10 +2,15 @@ const collisionGrid=new OrderedCollisionGrid(cols),collisionScratch=[0,0,0];
 const DIRS=['N','NE','E','SE','S','SW','W','NW'];
 // Text setters replace child text nodes even when the displayed value is unchanged.
 function setNavText(id,value){const node=$(id);if(node.textContent!==value)node.textContent=value}
+let navVector,navArrowText,navArrowValue;
 function updateNavigationHud(){
- const dx=GX-P.x,dz=GZ-P.z;setNavText('ds',Math.round(Math.hypot(dx,dz))+' m');
+ const dx=GX-P.x,dz=GZ-P.z;
+ if(!navVector||!Object.is(dx,navVector.dx)||!Object.is(dz,navVector.dz))navVector={dx,dz,distance:Math.round(Math.hypot(dx,dz))+' m',bearing:Math.atan2(-dx,-dz)};
+ setNavText('ds',navVector.distance);
  setNavText('cp',DIRS[Math.round((((-yaw*180/Math.PI)%360)+360)%360/45)%8]);
- $('ar').style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
+ const style=$('ar').style,transform=`rotate(${-(navVector.bearing-yaw)}rad)`;
+ // CSSOM may normalize the assigned value; compare the observed serialization too.
+ if(transform!==navArrowText||style.transform!==navArrowValue){style.transform=transform;navArrowText=transform;navArrowValue=style.transform}
  if(started&&!won){const s2=((performance.now()-t0)/1000)|0;setNavText('tm',Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0'))}
 }
 function update(dt){
@@ -56,3 +61,4 @@ cv.addEventListener('webglcontextrestored',wakeGameLoop);
 loop();
 
 gameStartup.complete();
+
