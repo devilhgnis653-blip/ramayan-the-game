@@ -13,6 +13,7 @@ function updateNavigationHud(){
  if(transform!==navArrowText||style.transform!==navArrowValue){style.transform=transform;navArrowText=transform;navArrowValue=style.transform}
  if(started&&!won){const s2=((performance.now()-t0)/1000)|0;setNavText('tm',Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0'))}
 }
+let movementYaw,movementSin,movementCos;
 function update(dt){
 const px0=P.x,pz0=P.z;
 if(!started||won){yaw+=started?0:dt*.05;P.vx=P.vz=0}
@@ -21,7 +22,8 @@ yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*dt*1.8;
 let f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-jy,s=(K.KeyD?1:0)-(K.KeyA?1:0)+jx;
 if(AR){if(f<0)setAuto(false);else f=1}if(M5.rd()||M6.rd()||M7.rd()||M11.rd()||M12.rd()){f=0;s=0}const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
 const run=AR||K.ShiftLeft||K.ShiftRight||Math.hypot(jx,jy)>.92,sp=(run?6.2:3.4)*SM*M8.sf()*M12.sf();
-const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp,a=Math.min(1,dt*8);
+if(!Object.is(movementYaw,yaw)){movementYaw=yaw;movementSin=Math.sin(yaw);movementCos=Math.cos(yaw)}
+const dx=(-movementSin*f+movementCos*s)*sp,dz=(-movementCos*f-movementSin*s)*sp,a=Math.min(1,dt*8);
 P.vx+=(dx-P.vx)*a;P.vz+=(dz-P.vz)*a;
 const ns=Math.max(1,Math.ceil(Math.hypot(P.vx,P.vz)*dt/.3));let nx=P.x,nz=P.z;
 for(let i=0;i<ns;i++){nx+=P.vx*dt/ns;nz+=P.vz*dt/ns;
@@ -31,8 +33,7 @@ if(nz>38&&nx<-64){if(oz_>38)nx=-64;else nz=38}
 if(nz<38&&nx>130){if(oz_<38)nx=130;else nz=38}
 P.x=nx;P.z=nz;
 const spd=Math.hypot(P.vx,P.vz);bobT+=dt*spd/SM*1.7;stepAcc+=spd*dt;if(stepAcc>(run?2.3:1.7)*Math.max(1,SM/2)){stepAcc=0;if(SM<=5&&!M8.sn())step(run)}
-const d=Math.hypot(GX-P.x,GZ-P.z);
-if(activeMission===0&&d<4+Math.min(8,spd*dt)){won=true;if(document.exitPointerLock)document.exitPointerLock();const s2=((performance.now()-t0)/1000)|0;$('wt').textContent='Aapne Lookout Point '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')+' mein pahunch liya.';$('win').style.display='flex'}
+if(activeMission===0&&Math.hypot(GX-P.x,GZ-P.z)<4+Math.min(8,spd*dt)){won=true;if(document.exitPointerLock)document.exitPointerLock();const s2=((performance.now()-t0)/1000)|0;$('wt').textContent='Aapne Lookout Point '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')+' mein pahunch liya.';$('win').style.display='flex'}
 }
 const g=playerGround(P.x,P.z),spd=Math.hypot(P.vx,P.vz);P.y+=(g+1.7-M8.dy()-P.y)*Math.min(1,dt*10);
 cam.position.set(P.x,P.y+Math.sin(bobT)*.045*Math.min(1,spd/3),P.z);cam.rotation.set(pitch,yaw,0);M6.cam();M10.cam();M11.cam();M12.cam();
