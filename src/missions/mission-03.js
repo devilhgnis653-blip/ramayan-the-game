@@ -60,10 +60,10 @@ function strike(){const d=Math.hypot(P.x-F.x,P.z-F.z);st='rec';F.sk=.2;t3=RT[M.r
 if(d>3.6){toast('Vaar khali gaya \u2014 ab maaro!');return}
 if(blk()){t3*=1.5;blip(300,200);toast('\uD83D\uDEE1 Bachav! Ab uski dhaal khuli hai \u2014 maaro!')}
 else{M.hp--;flash();blip(120,70);toast('\uD83D\uDCA5 Chot lagi! \u2764 '+Math.max(0,M.hp)+'/3');if(M.hp<=0)lose()}}
-function start(){M.on=true;M.step=1;M.r=0;M.h=0;M.hp=3;M.live=false;M.got=false;st='guard';t3=1;swt=bkv=0;mR=tB=false;tools.visible=true;dy.forEach(f=>f.visible=false);F.x=CX+1.3;F.z=CZ+1.4;
+function start(){M.blockTouch=null;M.on=true;M.step=1;M.r=0;M.h=0;M.hp=3;M.live=false;M.got=false;st='guard';t3=1;swt=bkv=0;mR=tB=false;tools.visible=true;dy.forEach(f=>f.visible=false);F.x=CX+1.3;F.z=CZ+1.4;
 $('m3p').style.display='';$('m2p').style.display='none';
 missionTimeout(()=>say('\uD83D\uDCDC Mission 3 \u00B7 Gurukul Basics','Guru Vashistha ke neeche <b>lakdi ki talwar se sparring drills</b> poore karo. Pehle Guru ke paas jao.',11000),400)}
-function stop(){M.on=false;M.live=false;M.got=false;mR=tB=false;swt=bkv=0;F.g.visible=false;CF[0]=1e5;fpS.visible=fpD.visible=bm.visible=false;$('m3a').style.display=$('m3b').style.display=$('m3p').style.display='none';$('hit').style.opacity=0}
+function stop(){M.blockTouch=null;M.on=false;M.live=false;M.got=false;mR=tB=false;swt=bkv=0;F.g.visible=false;CF[0]=1e5;fpS.visible=fpD.visible=bm.visible=false;$('m3a').style.display=$('m3b').style.display=$('m3p').style.display='none';$('hit').style.opacity=0}
 function tgt(){const s=M.step;if(s===1||s===5)return[GP[0],GP[1],GN];if(s===2)return[SP[0],SP[1],'Shastra stand'];if(s===3)return[CX,CZ,'Akhada'];if(s===4)return[F.x,F.z,'Shishya (sparring)'];return null}
 function tick(){if(!M.on)return;const s=M.step;
 if(s===1&&dd(GP)<4.2){M.step=2;say(GN,'Pranam, vatsa! Gurukul Basics ka agla paath hai <b>lakdi ki talwar</b> se sparring. Pehle <b>shastra stand</b> se talwar aur dhaal uthao.',10000)}
@@ -96,8 +96,11 @@ $('m3a').style.display=$('m3b').style.display=on&&isTouch?'block':'none'}
 addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.tagName!=='INPUT')atk()});
 cv.addEventListener('mousedown',e=>{if(e.button===2)mR=true;else if(document.pointerLockElement===cv)atk()});
 addEventListener('mouseup',e=>{if(e.button===2)mR=false});addEventListener('contextmenu',e=>e.preventDefault());
-const tb=(id,fn)=>{const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn(1)},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();fn(0)});b.addEventListener('touchcancel',()=>fn(0))};
-tb('m3a',v=>{if(v)atk()});tb('m3b',v=>{tB=!!v});
-function cancelInput(){mR=tB=false}
+const attackButton=$('m3a'),blockButton=$('m3b'),ownsBlock=e=>Array.from(e.changedTouches).some(t=>t.identifier===M.blockTouch);
+attackButton.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();atk()},{passive:false});attackButton.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
+blockButton.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(M.blockTouch!=null||!e.changedTouches.length)return;M.blockTouch=e.changedTouches[0].identifier;tB=true},{passive:false});
+const endBlock=e=>{if(M.blockTouch==null||!ownsBlock(e))return;M.blockTouch=null;tB=false};
+blockButton.addEventListener('touchend',e=>{e.preventDefault();endBlock(e)},{passive:false});blockButton.addEventListener('touchcancel',endBlock);
+function cancelInput(){M.blockTouch=null;mR=tB=false}
 return{tick,anim,start,stop,cancelInput}})();
 
