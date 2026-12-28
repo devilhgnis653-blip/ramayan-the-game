@@ -35,6 +35,19 @@ const M15AX=1110,PZ15=x=>2336-8*(1-sm(190,235,x))+64*sm(420,1000,x)+14*Math.sin(
 const W15=(x,z)=>{const r=Math.hypot(x-M15AX,z-M15AZ),d=Math.abs(z-PZ15(x)),o=Math.min(x<M15AX?Math.max(0,d-12):1e9,Math.max(0,r-44));return 17*sm(900,1000,x)*sm(0,14,o)*(1+.12*Math.sin(x*.31)*Math.cos(z*.27)+.08*Math.sin(x*.9+z*.7))};
 const H15=(x,z)=>{const h=H5(x,z),r=Math.hypot(x-M15AX,z-M15AZ),a=1-sm(36,48,r);return h+(M15AH+.15*Math.sin(x*.7)*Math.sin(z*.6)-h)*a+W15(x,z)};
 const H=(x,z)=>{if(x>880&&z>2200)return H15(x,z);const h=H5(x,z);if(z>700){const d=Math.hypot(x-HX13,z-HZ13);return d<42?M13H+(h-M13H)*sm(22,38,d):h}if(x>-140)return h;const d=Math.hypot(x-M12X,z-M12Z);if(d>40)return h;const k=sm(25,38,d),y=M12H+(h-M12H)*k;return y-1.7*(1-sm(4.8,8.6,Math.hypot(x-M12PX,z-M12PZ)))*(1-k)};
+// Authored terrain height is pure and immutable. Reuse only the exact last
+// player coordinate, including during camera/rider sync; no coordinate rounding,
+// interpolation, collision change or unbounded world-wide cache.
+function createPlayerGroundSample(height){
+ let ready=false,lastX,lastZ,lastHeight;
+ return (x,z)=>{
+  if(!ready||!Object.is(x,lastX)||!Object.is(z,lastZ)){
+   lastHeight=height(x,z);lastX=x;lastZ=z;ready=true;
+  }
+  return lastHeight;
+ }
+}
+const playerGround=createPlayerGroundSample(H);
 const inClear=(x,z)=>(x<-80&&x>-142&&Math.abs(z-PZ12(x))<3.8)||Math.hypot(x-AX,z-AZ)<15||(Math.abs(z-AZ)<3&&x>tx(AZ)-1&&x<AX)||Math.hypot(x-KX,z-KZ)<18||Math.hypot(x-BX,z-BZ)<23||Math.hypot(x-SX,z-SZ)<36||Math.hypot(x-YX,z-YZ)<44||Math.hypot(x-VX,z-VZ)<25||(Math.abs(z-VZ)<3.4&&x>VX&&x<tx(VZ)+1)||(Math.abs(z-YZ)<3.2&&x>tx(YZ)-1&&x<YX)||Math.hypot(x-QX,z-QZ)<31||(Math.abs(z-QZ)<3.4&&x>tx(QZ)-1&&x<QX);
 const GX=tx(-190),GZ=-190;
 

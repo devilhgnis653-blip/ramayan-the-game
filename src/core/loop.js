@@ -29,7 +29,7 @@ const spd=Math.hypot(P.vx,P.vz);bobT+=dt*spd/SM*1.7;stepAcc+=spd*dt;if(stepAcc>(
 const d=Math.hypot(GX-P.x,GZ-P.z);
 if(activeMission===0&&d<4+Math.min(8,spd*dt)){won=true;if(document.exitPointerLock)document.exitPointerLock();const s2=((performance.now()-t0)/1000)|0;$('wt').textContent='Aapne Lookout Point '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')+' mein pahunch liya.';$('win').style.display='flex'}
 }
-const g=H(P.x,P.z),spd=Math.hypot(P.vx,P.vz);P.y+=(g+1.7-M8.dy()-P.y)*Math.min(1,dt*10);
+const g=playerGround(P.x,P.z),spd=Math.hypot(P.vx,P.vz);P.y+=(g+1.7-M8.dy()-P.y)*Math.min(1,dt*10);
 cam.position.set(P.x,P.y+Math.sin(bobT)*.045*Math.min(1,spd/3),P.z);cam.rotation.set(pitch,yaw,0);M6.cam();M10.cam();M11.cam();M12.cam();
 sun.position.set(P.x+35,P.y+55,P.z+22);sun.target.position.set(P.x,P.y,P.z);sun.target.updateMatrixWorld();
 updateNavigationHud();

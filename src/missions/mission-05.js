@@ -184,7 +184,7 @@ else if(s===2&&dd(SP)<2.6){M.bow=true;tools.visible=false;M.step=3;blip(500,800)
 else if(s===3&&dd(HP)<3.4){M.rd=true;M.step=4;M.r=0;P.x=SX-3;P.z=SZ+24.5;P.vx=P.vz=0;blip(500,800);say(SN,'Vayuvega par sawar! Lakshya <b>daayen (jungle) ki ore</b> aur <b>baayen (nadi) ki ore</b> hain. Tir ko ghode ki gati ke aage chhodo \u2014 zor se kheenchne par halka aim-assist milta hai.',11000);startRun()}
 else if(s===5&&dd(GP)<4.2){M.step=6;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(SN,'Sadhu! Ghode par chadhe hue bhi tumhara lakshya achook hai. Sarayu ka ashirwad tumhare saath hai.',9000);markMissionComplete(5);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m5win').style.display='flex'},3500)}
 setNavText('m5s',M.step>5?'Poora \u2705':M.step===4?(M.waiting?'Run '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agli daud — taiyaar'):'Run '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar):SL[M.step]);
-if(M.rd)cam.position.y=H(P.x,P.z)+2.6+Math.sin(gal*2)*.05*Math.min(1,hv/5);
+if(M.rd)cam.position.y=playerGround(P.x,P.z)+2.6+Math.sin(gal*2)*.05*Math.min(1,hv/5);
 const t=tgt(),a=$('oa');
 if(M.step>5){setNavText('og','\u2705 Mission 5 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
 if(M.step===4){setNavText('og',M.waiting||ph===0?'Taiyaar:':'Lakshya:');setNavText('od',M.waiting?'--':ph===0?Math.max(0,Math.ceil(cdn))+'s':M.h+'/'+NEED[M.r]);a.style.display='none';bm.visible=false;return}
@@ -198,7 +198,7 @@ if(ph===0){hv=0;cdn-=dt;if(cdn<=0){ph=1;M.live=true;toast('\uD83D\uDC0E Daud shu
 else if(ph===1){const tv=5.5+(fwd>0?fwd*3.5:fwd*2.5);hv+=(tv-hv)*Math.min(1,dt*2);hz-=hv*dt;lx=Math.max(-5.2,Math.min(-.6,lx+str*3.4*dt));
 if(hz<=-26){ph=2;M.live=false;endT=1.4;toast('\uD83C\uDFC1 Vijay dwar paar!')}}
 else if(ph===2){hv+=(0-hv)*Math.min(1,dt*3);hz-=hv*dt;endT-=dt;if(endT<=0){ph=3;if(M.h>=NEED[M.r])roundWin();else roundFail()}}
-if(M.rd){P.x=SX+lx;P.z=SZ+hz;P.vx=P.vz=0;HZ.g.position.set(P.x,H(P.x,P.z),P.z+.35);HZ.g.rotation.y=0}}
+if(M.rd){P.x=SX+lx;P.z=SZ+hz;P.vx=P.vz=0;HZ.g.position.set(P.x,playerGround(P.x,P.z),P.z+.35);HZ.g.rotation.y=0}}
 gal+=dt*(M.rd?hv:0)*1.9;
 const gl=M.rd&&hv>.4;HZ.legs.forEach((l,i)=>{l.rotation.x+=((gl?Math.sin(gal+(i%2?Math.PI:0)+(i>1?.8:0))*.7:0)-l.rotation.x)*Math.min(1,dt*14)});HZ.tail.rotation.z=Math.sin(t*(gl?9:1.6))*(gl?.25:.1);
 if(M.rd)HZ.g.position.y+=Math.abs(Math.sin(gal))*.06*Math.min(1,hv/5);
