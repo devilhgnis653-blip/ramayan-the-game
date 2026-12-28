@@ -24,7 +24,7 @@ test('new mission, explicit interruption reset, invalid/large gap and neutral sa
  assert.deepEqual(sample(p,.05,90,2),[]);assert.equal(p.observe(.034,2),null);assert.deepEqual(sample(p,.05,89,2),[]);
  for(const value of [Infinity,NaN,0,-1]){assert.equal(p.observe(value,2),null);assert.deepEqual(sample(p,.05,89,2),[])}
  assert.equal(p.observe(.05,2),.9);
- assert.match(loop,/clock\.getDelta\(\),dt=Math\.min\(\.05,rawDt\)/);assert.match(loop,/gameContextRecovery\.recover\(\)\|\|!started\|\|document\.hidden\|\|gameplayPauseReasons\.size\)\{pixelBudget\.reset\(\);return\}/);assert.match(world,/function resize\(\)\{[\s\S]*?pixelBudget\.reset\(\);rn\.setSize/);
+ assert.match(loop,/clock\.getDelta\(\),dt=Math\.min\(\.05,rawDt\)/);assert.match(loop,/const blocked=gameStartup\.failed\(\)\|\|gameContextRecovery\.recover\(\)\|\|!started\|\|document\.hidden\|\|gameplayPauseReasons\.size;[\s\S]*?if\(blocked\)\{pixelBudget\.reset\(\);return\}/);assert.match(world,/function resize\(\)\{[\s\S]*?pixelBudget\.reset\(\);rn\.setSize/);
 });
 
 test('duplicate resize notifications preserve render allocation and accumulated mobile budget samples',()=>{

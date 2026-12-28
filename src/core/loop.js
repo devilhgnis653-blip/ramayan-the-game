@@ -37,9 +37,22 @@ updateNavigationHud();
 if(activeMission===1)MM.tick(px0,pz0);else if(activeMission&&activeMission!==7&&activeMission!==15)missionModules[activeMission].tick(dt);
 M7.tick();M15.tick(dt);
 }
-(function loop(){requestAnimationFrame(loop);const rawDt=clock.getDelta(),dt=Math.min(.05,rawDt);if(gameStartup.failed()||gameContextRecovery.recover()||!started||document.hidden||gameplayPauseReasons.size){pixelBudget.reset();return}if(won||completedMission)pixelBudget.reset();else{const ratio=pixelBudget.observe(rawDt,missionEpoch);if(ratio!==null)rn.setPixelRatio(ratio)}gt_+=dt;U.value=gt_;MM.anim(gt_,dt);M2.anim(gt_,dt);M3.anim(gt_,dt);M4.anim(gt_,dt);M5.anim(gt_,dt);M6.anim(gt_,dt);M7.anim(gt_,dt);M8.anim(gt_,dt);M9.anim(gt_,dt);M10.anim(gt_,dt);M11.anim(gt_,dt);M12.anim(gt_,dt);M13.anim(gt_,dt);M14.anim(gt_,dt);M15.anim(gt_,dt);
+// The picker has no live scene. Keep one pending frame while playing or
+// recovering graphics, and wake from the ordinary start and context events.
+let gameFramePending=false;
+function scheduleGameFrame(){if(!gameFramePending){gameFramePending=true;requestAnimationFrame(loop)}}
+function wakeGameLoop(){if(!gameFramePending){clock.getDelta();scheduleGameFrame()}}
+function loop(){gameFramePending=false;const rawDt=clock.getDelta(),dt=Math.min(.05,rawDt);
+ const blocked=gameStartup.failed()||gameContextRecovery.recover()||!started||document.hidden||gameplayPauseReasons.size;
+ // Recovery may need multiple render probes, even while the mission is paused.
+ if(started||gameplayPauseReasons.has('graphics'))scheduleGameFrame();
+ if(blocked){pixelBudget.reset();return}if(won||completedMission)pixelBudget.reset();else{const ratio=pixelBudget.observe(rawDt,missionEpoch);if(ratio!==null)rn.setPixelRatio(ratio)}gt_+=dt;U.value=gt_;MM.anim(gt_,dt);M2.anim(gt_,dt);M3.anim(gt_,dt);M4.anim(gt_,dt);M5.anim(gt_,dt);M6.anim(gt_,dt);M7.anim(gt_,dt);M8.anim(gt_,dt);M9.anim(gt_,dt);M10.anim(gt_,dt);M11.anim(gt_,dt);M12.anim(gt_,dt);M13.anim(gt_,dt);M14.anim(gt_,dt);M15.anim(gt_,dt);
 shaftM.opacity=.035+.02*Math.sin(gt_*.3);pl.intensity=1.3+.2*Math.sin(gt_*5);
 for(const s of mist)s.position.x=s.userData.x+Math.sin(gt_*.05+s.userData.i)*6;
-update(dt);rn.render(sc,cam)})();
+update(dt);rn.render(sc,cam)}
+$('go').addEventListener('click',wakeGameLoop);
+cv.addEventListener('webglcontextlost',wakeGameLoop);
+cv.addEventListener('webglcontextrestored',wakeGameLoop);
+loop();
 
 gameStartup.complete();
