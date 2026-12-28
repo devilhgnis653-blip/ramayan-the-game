@@ -13,13 +13,17 @@ const YX=84,YZ=-105,YH=H0(YX,YZ);/* Ayodhya nagar (Mission 6) */
 const KX=tx(-130)-28,KZ=-130,KH=H0(KX,KZ);/* Gurukul (Mission 2) */
 const BZ=-162,BX=tx(BZ)+31,BH=H0(BX,BZ);/* Dhanurvidya Maidan (Mission 4) */
 const SZ=-42,SX=tx(SZ)-42,RX=SX-15,SH=H0(SX,SZ);/* Sarayu tat (Mission 5) */
-const H1=(x,z)=>{const h=H0(x,z),k=sm(9,16,Math.hypot(x-AX,z-AZ)),v=FH+(h-FH)*k;const w=KH+(v-KH)*sm(15,22,Math.hypot(x-KX,z-KZ));return BH+(w-BH)*sm(19,26,Math.hypot(x-BX,z-BZ))};
-const H2=(x,z)=>{const h=H1(x,z),d=Math.hypot(x-SX,z-SZ),k=sm(26,38,d);return k>=1?h:SH+(h-SH)*k-1.5*(1-sm(3,8,Math.abs(x-RX)))*(1-k)};
-const H3=(x,z)=>{const h=H2(x,z),k=sm(40,50,Math.hypot(x-YX,z-YZ));return k>=1?h:YH+(h-YH)*k};
+// Outside a blend's outer radius, the smoothstep is exactly one. Keep the
+// authored arithmetic (including H1's blend roundoff), and use the original
+// distance at all boundaries and nonfinite samples.
+const radialBlend=(a,b,dx,dz)=>(Math.abs(dx)>b+1||Math.abs(dz)>b+1)&&Number.isFinite(dx)&&Number.isFinite(dz)?1:sm(a,b,Math.hypot(dx,dz));
+const H1=(x,z)=>{const h=H0(x,z),k=radialBlend(9,16,x-AX,z-AZ),v=FH+(h-FH)*k;const w=KH+(v-KH)*radialBlend(15,22,x-KX,z-KZ);return BH+(w-BH)*radialBlend(19,26,x-BX,z-BZ)};
+const H2=(x,z)=>{const h=H1(x,z),k=radialBlend(26,38,x-SX,z-SZ);return k>=1?h:SH+(h-SH)*k-1.5*(1-sm(3,8,Math.abs(x-RX)))*(1-k)};
+const H3=(x,z)=>{const h=H2(x,z),k=radialBlend(40,50,x-YX,z-YZ);return k>=1?h:YH+(h-YH)*k};
 const VZ=-100,VX=tx(VZ)-46,VH=H0(VX,VZ);/* Vashistha Gyan Mandap (Mission 7) */
-const H4=(x,z)=>{const h=H3(x,z),k=sm(16,24,Math.hypot(x-VX,z-VZ));return k>=1?h:VH+(h-VH)*k};
+const H4=(x,z)=>{const h=H3(x,z),k=radialBlend(16,24,x-VX,z-VZ);return k>=1?h:VH+(h-VH)*k};
 const QZ=-20,QX=tx(QZ)+40,QH=H0(QX,QZ);/* Rajodyan shahi bagh (Mission 8) */
-const H5=(x,z)=>{const h=H4(x,z),k=sm(28,36,Math.hypot(x-QX,z-QZ));return k>=1?h:QH+(h-QH)*k};
+const H5=(x,z)=>{const h=H4(x,z),k=radialBlend(28,36,x-QX,z-QZ);return k>=1?h:QH+(h-QH)*k};
 /* Mission 12: Siddhashrama marg + Tapovan (far west). FOOT = 1 kadam = 1.7 m (game ke walking-step sound ka gap). Tapovan baaki sabhi assets se 450 kadam (765 m) door. */
 const FOOT=1.7,M12X=-925,M12Z=-95,M12XS=-88.4,M12ZS=-71.5,M12XE=M12X+25,WX0=M12X-60,M12H=H5(M12X,M12Z),M12PX=M12X+2,M12PZ=M12Z-18;
 const PZ12=x=>{const u=Math.min(1,Math.max(0,(M12XS-x)/(M12XS-M12XE)));return M12ZS+(M12Z-M12ZS)*sm(0,1,u)+14*Math.sin(u*Math.PI*7)*sm(0,.06,u)*(1-sm(.94,1,u))};
