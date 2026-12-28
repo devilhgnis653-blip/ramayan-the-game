@@ -135,7 +135,7 @@ const bm=new T.Mesh(new T.CylinderGeometry(.35,.35,40,12,1,true),new T.MeshBasic
 
 /* ---- logic ---- */
 const M={on:false,step:0,r:0,h:0,ar:0,live:false,bow:false,waiting:''};
-let draw=false,pow=0,cd=0,kick=0,t4=0,lt=1,pull=0,tw=false;
+let touchOwner=null,draw=false,pow=0,cd=0,kick=0,t4=0,lt=1,pull=0,tw=false;
 const ARR=[10,10,12],NEED=[3,4,5],SL=['','1/5 Guru se milo','2/5 Dhanush stand','3/5 Shooting pad','','5/5 Guru ko pranam'];
 const GP=[BX-3.5,BZ+12.5],SP=[BX-7,BZ+12.5],CP=[BX,BZ+10];
 function clear(){for(const tg of TG){tg.alive=false;tg.on=false;tg.g.visible=false}}
@@ -175,10 +175,10 @@ if(a.life>6||Math.hypot(a.p.x-BX,a.p.z-BZ)>120){a.on=false;a.g.visible=false;con
 a.g.position.copy(a.p);if(!a.stuck)a.g.lookAt(a.p.x+a.v.x,a.p.y+a.v.y,a.p.z+a.v.z)}}
 function launch(){const tg=TG.find(x=>x.k==='fly'&&!x.alive);if(!tg)return;const s=rs()<.5?-1:1;
 Object.assign(tg,{alive:true,on:true,x:s*12.2,y:1.6,z:rb(-4.5,-1.5),vx:-s*rb(6.2,7.8),vy:rb(9,10.6),vz:rb(-1.6,-.5)});tg.g.visible=true;LA[s<0?0:1].k=1;blip(260,420)}
-function start(){M.waiting='';M.on=true;M.step=1;M.r=0;M.h=0;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;tools.visible=true;LN.forEach(m=>lit(m,false));clear();
+function start(){touchOwner=null;M.waiting='';M.on=true;M.step=1;M.r=0;M.h=0;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;tools.visible=true;LN.forEach(m=>lit(m,false));clear();
 $('m4p').style.display='';$('m2p').style.display=$('m3p').style.display='none';
 missionTimeout(()=>say('\uD83D\uDCDC Mission 4 \u00B7 Target Practice','<b>Dhanurvidya Maidan</b> (trail ke east side, <b>DHANURVIDYA</b> sign) mein Guru Vashistha ke paas jao. Training bow se <b>chalte clay targets</b> par nishana lagana hai!',11000),400)}
-function stop(){M.waiting='';M.on=false;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;clear();for(const a of AR){a.on=false;a.g.visible=false}for(const f of FR){f.life=0;f.m.visible=false}FB.visible=bm.visible=false;cam.fov=70;cam.updateProjectionMatrix();$('m4x').style.display=$('m4d').style.display=$('m4p').style.display='none'}
+function stop(){touchOwner=null;M.waiting='';M.on=false;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;clear();for(const a of AR){a.on=false;a.g.visible=false}for(const f of FR){f.life=0;f.m.visible=false}FB.visible=bm.visible=false;cam.fov=70;cam.updateProjectionMatrix();$('m4x').style.display=$('m4d').style.display=$('m4p').style.display='none'}
 function tgt(){const s=M.step;if(s===1||s===5)return[GP[0],GP[1],GN];if(s===2)return[SP[0],SP[1],'Dhanush stand'];if(s===3)return[CP[0],CP[1],'Shooting pad'];return null}
 function tick(){if(!M.on)return;const s=M.step;
 if(s===1&&dd(GP)<4.2){M.step=2;say(GN,'Pranam, vatsa! Aaj ka paath hai <b>dhanurvidya</b> \u2014 chalte hue lakshya par nishana. Pehle <b>dhanush stand</b> se training bow aur tarkash uthao.',10000)}
@@ -234,7 +234,10 @@ addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.
 addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='Space')drel()});
 cv.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===cv)dstart()});
 addEventListener('mouseup',e=>{if(e.button===0)drel()});
-function cancelInput(){draw=false;pow=0}
-{const b=$('m4d');b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();dstart()},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();drel()});b.addEventListener('touchcancel',cancelInput)}
+function cancelInput(){touchOwner=null;draw=false;pow=0}
+{const b=$('m4d'),owns=e=>Array.from(e.changedTouches).some(t=>t.identifier===touchOwner);
+b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(touchOwner!==null||draw||!e.changedTouches.length)return;dstart();if(draw)touchOwner=e.changedTouches[0].identifier},{passive:false});
+b.addEventListener('touchend',e=>{e.preventDefault();if(touchOwner===null||!owns(e))return;touchOwner=null;drel()},{passive:false});
+b.addEventListener('touchcancel',e=>{if(touchOwner!==null&&owns(e))cancelInput()})}
 return{tick,anim,start,stop,cancelInput,human,arrowMesh,bowG,bowM,gripM,skin,mat,sh}})();
 

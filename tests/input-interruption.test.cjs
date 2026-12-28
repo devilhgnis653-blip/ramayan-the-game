@@ -5,7 +5,7 @@ const fn=(s,name)=>{const m=s.match(new RegExp('function '+name+'\\(\\)\\{[^\\n]
 test('all hold states clear without invoking normal completion/release actions',()=>{
  for(const n of [3,4,5,12,15]){
   const s=script(n);assert(/return\{tick,anim,start,stop,cancelInput/.test(s));
-  const ctx=vm.createContext({mR:true,tB:true,draw:true,pow:.72,M:{hold:true},PL:{dn:true,draw:.9,arw:7},shoot:()=>{throw Error('interruption must not use ammo')}});
+  const ctx=vm.createContext({mR:true,tB:true,touchOwner:17,draw:true,pow:.72,M:{hold:true},PL:{dn:true,draw:.9,arw:7},shoot:()=>{throw Error('interruption must not use ammo')}});
   vm.runInContext(fn(s,'cancelInput')+';cancelInput()',ctx);
   if(n===3){assert.equal(ctx.mR,false);assert.equal(ctx.tB,false)}
   if(n===4||n===5){assert.equal(ctx.draw,false);assert.equal(ctx.pow,0)}
@@ -32,7 +32,7 @@ test('blur, pagehide and hidden visibility or lost pointer lock clear controls; 
 });
 test('M4/M5 late release after a background cancellation is inert; ordinary release still dispatches original action',()=>{
  for(const n of [4,5]){
-  const s=script(n),calls=[],ctx=vm.createContext({draw:true,pow:.8,shoot:()=>calls.push('release')});
+  const s=script(n),calls=[],ctx=vm.createContext({touchOwner:17,draw:true,pow:.8,shoot:()=>calls.push('release')});
   vm.runInContext(fn(s,'drel')+'\n'+fn(s,'cancelInput')+'\ncancelInput();drel()',ctx);
   assert.deepEqual(calls,[]);ctx.draw=true;ctx.pow=.8;vm.runInContext('drel()',ctx);assert.deepEqual(calls,['release']);
  }

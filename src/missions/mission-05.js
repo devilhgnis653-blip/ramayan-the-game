@@ -138,7 +138,7 @@ const bm=new T.Mesh(new T.CylinderGeometry(.35,.35,40,12,1,true),new T.MeshBasic
 
 /* ---- logic ---- */
 const M={on:false,step:0,r:0,h:0,ar:0,live:false,bow:false,rd:false,waiting:''};
-let draw=false,pow=0,cd=0,kick=0,pull=0,tw=false,lx=-3,hz=25,hv=0,ph=0,cdn=0,gal=0,endT=0;
+let touchOwner=null,draw=false,pow=0,cd=0,kick=0,pull=0,tw=false,lx=-3,hz=25,hv=0,ph=0,cdn=0,gal=0,endT=0;
 const NEED=[4,6,6],ARR=[10,12,12],NT=[6,8,8],SL=['','1/5 Sumantra se milo','2/5 Dhanush stand','3/5 Shahi ghoda','','5/5 Sumantra ko pranam'];
 const GP=[SX+4,SZ+21],SP=[SX+9.5,SZ+24],HP=[SX-3,SZ+25.5];
 function clear(){for(const tg of TG){tg.alive=tg.on=false;tg.g.visible=false}for(const a of AR){a.on=false;a.g.visible=false}}
@@ -172,11 +172,11 @@ if(a.p.y<H(a.p.x,a.p.z)+.04){a.p.y=H(a.p.x,a.p.z)+.04;a.stuck=true;a.end=a.life+
 if(!a.on)continue;
 if(a.life>6||Math.hypot(a.p.x-SX,a.p.z-SZ)>120){a.on=false;a.g.visible=false;continue}
 a.g.position.copy(a.p);if(!a.stuck)a.g.lookAt(a.p.x+a.v.x,a.p.y+a.v.y,a.p.z+a.v.z)}}
-function start(){M.waiting='';M.on=true;M.step=1;M.r=0;M.h=0;M.live=false;M.bow=false;M.rd=false;draw=false;pow=0;tools.visible=true;LN.forEach(m=>lit(m,false));clear();
+function start(){touchOwner=null;M.waiting='';M.on=true;M.step=1;M.r=0;M.h=0;M.live=false;M.bow=false;M.rd=false;draw=false;pow=0;tools.visible=true;LN.forEach(m=>lit(m,false));clear();
 HZ.g.position.set(HP[0],H(HP[0],HP[1]),HP[1]);HZ.g.rotation.y=0;
 $('m5p').style.display='';$('m2p').style.display=$('m3p').style.display=$('m4p').style.display='none';$('m6p').style.display='none';
 missionTimeout(()=>say('\uD83D\uDCDC Mission 5 \u00B7 Mounted Archery','<b>Sarayu nadi ke tat</b> (trail ke west side, <b>SARAYU TAT</b> sign) par shahi sarathi Sumantra ke paas jao. Shahi ghode par sawar hokar daudte hue lakshya bhedne hain!',11000),400)}
-function stop(){M.waiting='';M.on=false;M.live=false;M.bow=false;M.rd=false;draw=false;pow=cd=kick=pull=0;clear();for(const f of FR){f.life=0;f.m.visible=false}FB.visible=false;bm.visible=false;$('m5x').style.display=$('m5d').style.display='none';$('m5p').style.display='none';HZ.g.position.set(HP[0],H(HP[0],HP[1]),HP[1])}
+function stop(){touchOwner=null;M.waiting='';M.on=false;M.live=false;M.bow=false;M.rd=false;draw=false;pow=cd=kick=pull=0;clear();for(const f of FR){f.life=0;f.m.visible=false}FB.visible=false;bm.visible=false;$('m5x').style.display=$('m5d').style.display='none';$('m5p').style.display='none';HZ.g.position.set(HP[0],H(HP[0],HP[1]),HP[1])}
 function tgt(){const s=M.step;if(s===1||s===5)return[GP[0],GP[1],SN];if(s===2)return[SP[0],SP[1],'Dhanush stand'];if(s===3)return[HP[0],HP[1],'Shahi ghoda Vayuvega'];return null}
 function tick(){if(!M.on)return;const s=M.step;
 if(s===1&&dd(GP)<4.2){M.step=2;say(SN,'Jai Shri Ram, rajkumar! Raja Dasharath ke ashwa Vayuvega par <b>ashvaroh dhanurvidya</b> sikhni hai. Pehle <b>dhanush stand</b> se bow aur tarkash uthao.',10000)}
@@ -229,7 +229,10 @@ addEventListener('keydown',e=>{if((e.code==='KeyF'||e.code==='Space')&&e.target.
 addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='Space')drel()});
 cv.addEventListener('mousedown',e=>{if(e.button===0&&document.pointerLockElement===cv)dstart()});
 addEventListener('mouseup',e=>{if(e.button===0)drel()});
-function cancelInput(){draw=false;pow=0}
-{const b=$('m5d');b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();dstart()},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();drel()});b.addEventListener('touchcancel',cancelInput)}
+function cancelInput(){touchOwner=null;draw=false;pow=0}
+{const b=$('m5d'),owns=e=>Array.from(e.changedTouches).some(t=>t.identifier===touchOwner);
+b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(touchOwner!==null||draw||!e.changedTouches.length)return;dstart();if(draw)touchOwner=e.changedTouches[0].identifier},{passive:false});
+b.addEventListener('touchend',e=>{e.preventDefault();if(touchOwner===null||!owns(e))return;touchOwner=null;drel()},{passive:false});
+b.addEventListener('touchcancel',e=>{if(touchOwner!==null&&owns(e))cancelInput()})}
 return{tick,anim,start,stop,cancelInput,rd:()=>M.rd,mkHorse}})();
 
