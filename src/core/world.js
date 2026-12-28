@@ -128,11 +128,13 @@ for(let n=0;trees.length<650&&n<5000;n++){const x=rr(-132,132),z=rr(-218,36);
 if(Math.abs(x-tx(z))<4.5||Math.hypot(x-GX,z-GZ)<10)continue;
 trees.push({x,z,h:rr(15,32),l:rr(.13,.2)});if(!inClear(x,z))cols.push([x,z,.3+trees[trees.length-1].h*.016+.15])}
 for(let i=trees.length;i--;)if(inClear(trees[i].x,trees[i].z))trees.splice(i,1);
+// Reuse each immutable terrain height across its trunk and four foliage tiers.
+for(const t of trees)t.groundY=H(t.x,t.z);
 const trunkG=new T.CylinderGeometry(.55,1,1,8);trunkG.translate(0,.5,0);
 const coneG=new T.ConeGeometry(1,1,9);coneG.translate(0,.5,0);
-inst(trunkG,new T.MeshStandardMaterial({map:bark,roughness:1}),trees,(t,d)=>{const r=.3+t.h*.016;d.position.set(t.x,H(t.x,t.z)-.3,t.z);d.scale.set(r,t.h,r)},true);
+inst(trunkG,new T.MeshStandardMaterial({map:bark,roughness:1}),trees,(t,d)=>{const r=.3+t.h*.016;d.position.set(t.x,t.groundY-.3,t.z);d.scale.set(r,t.h,r)},true);
 const coneM=new T.MeshStandardMaterial({color:0xffffff,roughness:.95});wind(coneM,.03);
-for(let i=0;i<4;i++)inst(coneG,coneM,trees,(t,d,c)=>{d.position.set(t.x,H(t.x,t.z)+t.h*(.16+.19*i),t.z);d.scale.set(t.h*(.17-.03*i),t.h*(.4-.04*i),t.h*(.17-.03*i));d.rotation.y=t.x;c.setHSL(.37,.42,t.l+i*.012)},true);
+for(let i=0;i<4;i++)inst(coneG,coneM,trees,(t,d,c)=>{d.position.set(t.x,t.groundY+t.h*(.16+.19*i),t.z);d.scale.set(t.h*(.17-.03*i),t.h*(.4-.04*i),t.h*(.17-.03*i));d.rotation.y=t.x;c.setHSL(.37,.42,t.l+i*.012)},true);
 
 /* ---- Ferns ---- */
 const ft=cvs(128,128,(g,w,h)=>{g.strokeStyle='#2f6b22';g.lineWidth=3;g.beginPath();g.moveTo(w/2,h);g.lineTo(w/2,6);g.stroke();
