@@ -5,7 +5,7 @@ const helper=loop.match(/function setNavText[^\n]+/)[0];
 function make(source,isTouch){
  let writes=0;const nodes={},$=id=>nodes[id]??(nodes[id]=new Proxy({textContent:'',style:{}},{set(o,k,v){if(k==='textContent'){writes++;v=String(v)}o[k]=v;return true}}));
  const P={x:0,z:0}, M={step:5,dh:.3,F0:.7,H0:.5,F:.7,Hn:.5,walked:10,ph:.2,pr:0,hold:false,ok:true,u:.2},bm={visible:true,position:{v:[],set(...v){this.v=v}}};
- const ui=new Function('$','M','P','bm','isTouch',"const FOOT=.76,PI=Math.PI,CY=[3,2],SL=['','1','2','3','4','5','6','7'],VM={g:{position:{x:3,z:4}}},TX=7,TZ=9,ACH=[10,11],SEATR=[12,13],L=25,H=()=>0,yaw=0;"+helper+'\n'+source+'\nreturn ui')($,M,P,bm,isTouch);
+ const ui=new Function('$','M','P','bm','isTouch',"const FOOT=.76,PI=Math.PI,CY=[3,2],SL=['','1','2','3','4','5','6','7'],VM={g:{position:{x:3,z:4}}},TX=7,TZ=9,ACH=[10,11],SEATR=[12,13],L=25,H=()=>0,objectiveGround=H,yaw=0;"+helper+'\n'+source+'\nreturn ui')($,M,P,bm,isTouch);
  return{ui,nodes,M,P,bm,count:()=>writes,snapshot:()=>JSON.stringify({nodes,bm,M})};
 }
 test('M12 authored HUD preserves stage, breath, step, progress and waypoint display while skipping duplicate text',()=>{

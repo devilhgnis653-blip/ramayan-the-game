@@ -85,7 +85,7 @@ const n=M.ok[0]+M.ok[1]+M.ok[2];setNavText('m7s',s>5?'Poora ✅':SL[s]+(s===2?' 
 let t=null;if(s===1||s===5)t=[GP[0],GP[1],GN];else if(s===2){let b=1e9;ST.forEach((o,k)=>{if(M.ok[k])return;const d=dd([o.x,o.z]);if(d<b){b=d;t=[o.x,o.z,'Pragya Shila']}})}else if(s===3)t=[CP[0],CP[1],'Dharma Chakra'];
 const a=$('oa');if(s>5){setNavText('og','✅ Mission 7 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
 if(!t){setNavText('og','🧘 Dharma Focus:');setNavText('od',isTouch?'🧘 button':'Q dabao');a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
+const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],objectiveGround(t[0],t[1])+20,t[1])}
 function anim(t,dt){
 if(M.fx>0){M.fx-=dt;if(M.fx<=0)$('m7fx').style.opacity=0}if(M.cd>0)M.cd-=dt;
 const ft=M.fx>0?.0085:.017;if(Math.abs(sc.fog.density-ft)>.0002)sc.fog.density+=(ft-sc.fog.density)*Math.min(1,dt*3);

@@ -188,7 +188,7 @@ if(M.rd)cam.position.y=playerGround(P.x,P.z)+2.6+Math.sin(gal*2)*.05*Math.min(1,
 const t=tgt(),a=$('oa');
 if(M.step>5){setNavText('og','\u2705 Mission 5 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
 if(M.step===4){setNavText('og',M.waiting||ph===0?'Taiyaar:':'Lakshya:');setNavText('od',M.waiting?'--':ph===0?Math.max(0,Math.ceil(cdn))+'s':M.h+'/'+NEED[M.r]);a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
+const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],objectiveGround(t[0],t[1])+20,t[1])}
 function anim(t,dt){
 wtT.offset.y-=dt*.05;boat.position.y=SY-.42+Math.sin(t*1.1)*.03;boat.rotation.z=Math.sin(t*.9)*.02;
 /* ghoda ki sawari */

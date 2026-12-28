@@ -156,7 +156,7 @@ const n=M.caught;setNavText('m8s2',s>4?'Poora \u2705':SL[s]+(s===3?' '+n+'/3':''
 let t=null;if(s===1||s===4)t=[GP[0],GP[1],GN];else if(s===2)t=[SP[0],SP[1],'Chhaya-vastra'];else if(s===3){let b=1e9;IN.forEach(I=>{if(I.caught)return;const d=Math.hypot(I.x-P.x,I.z-P.z);if(d<b){b=d;t=[I.x,I.z,'Ghuspaithiya']}})}
 const a=$('oa');if(s>4){setNavText('og','\u2705 Mission 8 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
 const dx=t[0]-P.x,dz=t[1]-P.z,dist=Math.hypot(dx,dz);setNavText('og',t[2]+':');setNavText('od',s===3?'~'+Math.max(5,Math.round(dist/5)*5)+' m':Math.round(dist)+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
-if(s===3)bm.visible=false;else{bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}}
+if(s===3)bm.visible=false;else{bm.visible=true;bm.position.set(t[0],objectiveGround(t[0],t[1])+20,t[1])}}
 function anim(t,dt){
 const tg=(M.on&&!M.dawn)?1:0;M.nt+=(tg-M.nt)*Math.min(1,dt*1.1);if(Math.abs(M.nt-tg)<.003)M.nt=tg;const k=M.nt;
 sc.background.copy(dayC).lerp(nightC,k);sc.fog.color.copy(sc.background);

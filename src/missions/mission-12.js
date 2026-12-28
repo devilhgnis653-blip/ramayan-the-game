@@ -222,7 +222,7 @@ setNavText('m12s',s>=7?SL[7]:s===2?'2/6 Tapovan '+Math.max(0,Math.ceil((L-M.u*L)
 if(s>=5){a.style.display='none';setNavText('og',s>=7?'✅ Mission 12 poora':'🧘 Dhyan');setNavText('od','');bm.visible=false;return}
 let tg,lb;if(s===1){tg=[VM.g.position.x,VM.g.position.z];lb='Maharshi'}else if(s===2){tg=[TX+25,TZ];lb='Tapovan'}else if(s===3){tg=ACH;lb='Sarovar ghat'}else{tg=SEATR;lb='Dhyan-asan'}
 const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);setNavText('og',lb+':');setNavText('od',s===2?Math.ceil(d/FOOT)+' kadam':Math.round(d)+' m');
-a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(tg[0],H(tg[0],tg[1])+20,tg[1])}
+a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(tg[0],objectiveGround(tg[0],tg[1])+20,tg[1])}
 function cam_(){if(!M.on)return;if(M.sit){cam.position.set(SEATR[0],TH+VH+1.1+Math.sin(M.t*1.1)*.012,SEATR[1]);cam.rotation.z=Math.sin(M.t*.7)*.004}
 else if(M.step>=2&&M.step<=4&&M.F>.35){cam.position.y+=Math.sin(M.t*5.5)*.025*M.F;cam.rotation.z=Math.sin(M.t*1.3)*.035*M.F}}
 function anim(t,dt){M.t=t;const near=Math.hypot(P.x-TX,P.z-TZ)<130,on=M.on;

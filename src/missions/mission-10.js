@@ -190,7 +190,7 @@ if(M.step>=5){const ax=S.x+1.1,az=S.z-.9;L.x+=(ax-L.x)*Math.min(1,dt*3);L.z+=(az
 setNavText('m10s',M.step>5?'Poora ✅':M.step===2?'2/5 Hathiyar '+M.got+'/4':M.step===3?'3/5 Vida '+M.fi+'/'+FD.length+' — '+FD[Math.min(M.fi,FD.length-1)].n:SL[M.step]);
 const a=$('oa');if(M.step>5){setNavText('og','✅ Mission 10 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
 const t=tgt(),dx=YX+t[0]-P.x,dz=YZ+t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
-bm.visible=true;bm.position.set(YX+t[0],H(YX+t[0],YZ+t[1])+20,YZ+t[1])}
+bm.visible=true;bm.position.set(YX+t[0],objectiveGround(YX+t[0],YZ+t[1])+20,YZ+t[1])}
 function cam_(){if(!M.on||M.dip<=0)return;const k=Math.sin(Math.min(1,M.dip)*Math.PI);cam.rotation.x-=k*.32;cam.position.y-=k*.28}
 function anim(t,dt){const on=M.on;if(!on&&Math.hypot(P.x-YX,P.z-YZ)>90)return;
 for(const f of FLG)f.rotation.y=f.userData.r+Math.sin(t*3+f.userData.i)*.25;M.em.rotation.z=t*.25;

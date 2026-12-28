@@ -149,7 +149,7 @@ setNavText('m6s',M.step>4?'Poora ✅':M.step===3?(M.waiting?'Daud '+(M.r+1)+'/3 
 const t=tgt(),a=$('oa');
 if(M.step>4){setNavText('og','✅ Mission 6 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
 if(M.step===3){setNavText('og',M.waiting||ph===0?'Taiyaar:':'Parikrama '+(M.lap+1)+'/'+LAPS[M.r]+' · Dwar');setNavText('od',M.waiting?'--':ph===0?Math.max(0,Math.ceil(cdn))+'s':(M.cn%8)+'/8');a.style.display='none';return}
-const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
+const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],objectiveGround(t[0],t[1])+20,t[1])}
 function cam_(){if(!M.on||!M.rd)return;let e=hd-cyaw;e=Math.atan2(Math.sin(e),Math.cos(e));cyaw+=e*Math.min(1,ldt*5);const f0=-Math.sin(cyaw),f1=-Math.cos(cyaw),bk=7.6+Math.abs(sp)*.12;
 cam.position.set(cx-f0*bk,YH+3.6+Math.abs(sp)*.03,cz-f1*bk);cam.lookAt(cx+f0*6,YH+1.7,cz+f1*6);const fv=68+Math.abs(sp)*.55;if(Math.abs(cam.fov-fv)>.1){cam.fov=fv;cam.updateProjectionMatrix()}}
 function anim(t,dt){ldt=dt;

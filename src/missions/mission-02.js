@@ -105,7 +105,7 @@ else if(M.water&&dd(KP)<2.8){M.step=3;blip(660,990);say(GN,'Uttam! Ab <b>Gurukul
 else if(s===4&&dd(GP)<4.2){M.step=5;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(GN,'Sadhu! Tumne seva aur shastra-shiksha dono mein pratibha dikhayi. Gurukul ka aashirwad tumhare saath hai.',9000);markMissionComplete(2);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m2win').style.display='flex'},3500)}
 const t=tgt();setNavText('m2s',M.step>4?'Poora \u2705':SL[M.step]);
 if(M.step>4){setNavText('og','\u2705 Mission 2 poora');setNavText('od','');$('oa').style.display='none';bm.visible=false;return}
-if(t){const dx=t[0]-P.x,dz=t[1]-P.z,a=$('oa');setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}}
+if(t){const dx=t[0]-P.x,dz=t[1]-P.z,a=$('oa');setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],objectiveGround(t[0],t[1])+20,t[1])}}
 // All NPC routines remain live; only visual synchronization can be omitted
 // beyond the camera's entire frustum and the player-centred shadow region.
 // Include a conservative 80 m Gurukul footprint/next-frame movement margin.

@@ -10,7 +10,7 @@ function make(source){
  let writes=0;const nodes={},$=id=>nodes[id]??(nodes[id]=new Proxy({textContent:'',style:{}},{set(o,k,v){if(k==='textContent')writes++;o[k]=v;return true}}));
  const P={x:0,z:0},M={on:true,step:4,r:2,h:0,ar:12,live:true,waiting:''},bm={visible:true,position:{v:[],set(...v){this.v=v}}};
  const tickSource=source.slice(source.indexOf('function tgt()'),source.indexOf('const sm4='));
- const tick=new Function('$','M','P','bm','GP','SP','CP','GN','NEED','SL','const dd=()=>999,AR=[],yaw=0,H=()=>0;'+helper+'\n'+tickSource+'\nreturn tick')($,M,P,bm,[4,4],[8,8],[12,12],'Guru',[3,4,5],['','Guru','Stand','Pad','','Pranam']);
+ const tick=new Function('$','M','P','bm','GP','SP','CP','GN','NEED','SL','const dd=()=>999,AR=[],yaw=0,H=()=>0,objectiveGround=H;'+helper+'\n'+tickSource+'\nreturn tick')($,M,P,bm,[4,4],[8,8],[12,12],'Guru',[3,4,5],['','Guru','Stand','Pad','','Pranam']);
  return{tick,nodes,M,P,bm,count:()=>writes,snapshot:()=>JSON.stringify({nodes,bm})};
 }
 test('actual M4 HUD keeps exact round/setup/retry/return/completion and updates only changed strings',()=>{

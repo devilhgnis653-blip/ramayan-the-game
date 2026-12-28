@@ -48,6 +48,9 @@ function createPlayerGroundSample(height){
  }
 }
 const playerGround=createPlayerGroundSample(H);
+// Keep a separate exact sample for objective markers so regular player ground
+// reads never evict a stationary navigation target.
+const objectiveGround=createPlayerGroundSample(H);
 const inClear=(x,z)=>(x<-80&&x>-142&&Math.abs(z-PZ12(x))<3.8)||Math.hypot(x-AX,z-AZ)<15||(Math.abs(z-AZ)<3&&x>tx(AZ)-1&&x<AX)||Math.hypot(x-KX,z-KZ)<18||Math.hypot(x-BX,z-BZ)<23||Math.hypot(x-SX,z-SZ)<36||Math.hypot(x-YX,z-YZ)<44||Math.hypot(x-VX,z-VZ)<25||(Math.abs(z-VZ)<3.4&&x>VX&&x<tx(VZ)+1)||(Math.abs(z-YZ)<3.2&&x>tx(YZ)-1&&x<YX)||Math.hypot(x-QX,z-QZ)<31||(Math.abs(z-QZ)<3.4&&x>tx(QZ)-1&&x<QX);
 const GX=tx(-190),GZ=-190;
 

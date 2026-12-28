@@ -272,7 +272,7 @@ let tg,lb;if(s===1){tg=[VM.g.position.x,VM.g.position.z];lb='Maharshi'}else if(s
 else if(s===3||s===4){const c=CL[Math.min(M.ci,4)];tg=[c.x,c.z];lb=s===3?'Pehla pad-chinh':'Agla nishan'}else{tg=[LF[0],LF[1]];lb='Tataka ki gufa'}
 const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);setNavText('og',lb+':');
 setNavText('od',s===2?Math.ceil(d/FT)+' kadam':s===4?'~'+Math.max(5,Math.round(d/5)*5)+' m':Math.round(d)+' m');
-a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=s!==4;bm.position.set(tg[0],H(tg[0],tg[1])+20,tg[1])}
+a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=s!==4;bm.position.set(tg[0],objectiveGround(tg[0],tg[1])+20,tg[1])}
 function sf(){return 1}
 const HEMI=sc.children.find(o=>o.isHemisphereLight),HAZE=new T.Color(0xcfae7e),WARM=new T.Color(0xffd9a0);
 const birdGroundY=H(LX0,LZ0);

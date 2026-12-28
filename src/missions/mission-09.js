@@ -95,7 +95,7 @@ setNavText('m9s',s>4?'Poora \u2705':SL[s]);
 let t=null;if(s<=2||(s===3&&M.hold))t=[YX+S.x,YZ+S.z,s===3?'Maharshi (E)':GN];else if(s===3)t=[YX+PT[M.wi][0],YZ+PT[M.wi][1],'Rajmarg'];else if(s===4)t=[YX+TH[0],YZ+TH[1],'Raja Dasharath'];
 const a=$('oa');if(s>4){setNavText('og','\u2705 Mission 9 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
 const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
-bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
+bm.visible=true;bm.position.set(t[0],objectiveGround(t[0],t[1])+20,t[1])}
 function anim(t,dt){const on=M.on;
 if(!on&&Math.hypot(P.x-YX,P.z-YZ)>85&&M.k<.01)return;
 sg.visible=on;pt.visible=on;

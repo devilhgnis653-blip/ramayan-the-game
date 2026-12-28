@@ -73,7 +73,7 @@ else if(s===5&&dd(GP)<4.2){M.step=6;blip(1046,1568);missionTimeout(()=>blip(1046
 setNavText('m3s',M.step>5?'Poora \u2705':M.step===4?'Round '+(M.r+1)+'/3 \u00B7 Vaar '+M.h+'/3 \u00B7 '+'\u2764'.repeat(Math.max(0,M.hp))+'\uD83D\uDDA4'.repeat(3-Math.max(0,M.hp)):SL[M.step]);
 const t=tgt(),a=$('oa');
 if(!t){setNavText('og','\u2705 Mission 3 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=M.step!==4;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
+const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=M.step!==4;bm.position.set(t[0],objectiveGround(t[0],t[1])+20,t[1])}
 const sA=new T.Vector3(-.42,.28,0),sB=new T.Vector3(-.12,.34,.42);
 function anim(t,dt){F.g.visible=M.on;if(!M.on){CF[0]=1e5;return}
 const f=M.step===4,dx=P.x-F.x,dz=P.z-F.z,d=Math.hypot(dx,dz);

@@ -9,7 +9,7 @@ function fixture(src){
  const nodes={},$=id=>nodes[id]??(nodes[id]=new Proxy({textContent:'',style:{}},{set(o,k,v){if(k==='textContent')writes++;o[k]=v;return true}}));
  const M={on:true,step:3,r:0,cn:0,waiting:'',t:0,pen:0,lap:0},P={x:0,z:0},bm={visible:true,position:{v:[],set(...v){this.v=v}}};
  const phase={ph:0,cdn:3.6,cx:0,cz:0,sR:0,sp:0,yaw:0};
- const tick=new Function('$','M','P','bm','GP','PK','SN','CK','SL','LAPS','L','phase','const dd=()=>999,H=()=>0;'+helper+'\n'+src+'\nlet ph,cdn,cx,cz,sR,sp,yaw;return ()=>{({ph,cdn,cx,cz,sR,sp,yaw}=phase);tick()}')($,M,P,bm,[4,4],[8,8],'Sumantra',Array.from({length:8},(_,i)=>({x:i*10,z:0})),['','Guru','Rath','','Return'],[1,1,2],240,phase);
+ const tick=new Function('$','M','P','bm','GP','PK','SN','CK','SL','LAPS','L','phase','const dd=()=>999,H=()=>0,objectiveGround=H;'+helper+'\n'+src+'\nlet ph,cdn,cx,cz,sR,sp,yaw;return ()=>{({ph,cdn,cx,cz,sR,sp,yaw}=phase);tick()}')($,M,P,bm,[4,4],[8,8],'Sumantra',Array.from({length:8},(_,i)=>({x:i*10,z:0})),['','Guru','Rath','','Return'],[1,1,2],240,phase);
  return {tick,nodes,M,P,bm,phase,count:()=>writes,snapshot:()=>JSON.stringify({nodes,M,P,bm,phase})};
 }
 test('M6 avoids unchanged HUD text writes during countdown and waiting, preserving all changing race/navigation labels',()=>{

@@ -254,7 +254,7 @@ let tg,lb;if(s===1){tg=[VM.g.position.x,VM.g.position.z];lb='Maharshi'}else if(s
 else if(s===4){const b=cur();tg=b?[b.x,b.z]:[TX,TZ];lb='Jhaadi-baadh'}else{tg=[TX,TZ];lb='Ujda ashram'}
 const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);setNavText('og',lb+':');
 setNavText('od',s===2?Math.ceil(d/FOOT)+' kadam':(s===4||s===5)?'~'+Math.max(5,Math.round(d/5)*5)+' m':Math.round(d)+' m');
-a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(tg[0],H(tg[0],tg[1])+20,tg[1])}
+a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(tg[0],objectiveGround(tg[0],tg[1])+20,tg[1])}
 function sf(){return 1}
 const HEMI=sc.children.find(o=>o.isHemisphereLight),DARKC=new T.Color(0x56635e);
 function anim(t,dt){M.t=t;const on=M.on,near=P.z>690;

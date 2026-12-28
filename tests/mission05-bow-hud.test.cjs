@@ -23,7 +23,7 @@ function tickFixture(src){
  let writes=0;
  const nodes={},$=id=>nodes[id]??(nodes[id]=new Proxy({textContent:'',style:{}},{set(o,k,v){if(k==='textContent')writes++;o[k]=v;return true}}));
  const P={x:0,z:0},M={on:true,rd:false,step:4,r:0,h:1,ar:12,waiting:''},bm={visible:true,position:{v:[],set(...v){this.v=v}}},phase={ph:0,cdn:3};
- const tick=new Function('$','M','P','bm','GP','SP','HP','SN','NEED','SL','phase','const dd=()=>999,yaw=0,H=()=>0;'+helper+'\n'+src+'\nlet ph,cdn;return ()=>{({ph,cdn}=phase);tick()}')($,M,P,bm,[4,4],[8,8],[12,12],'Guru',[4,6,6],['','Guru','Stand','Horse','','Return'],phase);
+ const tick=new Function('$','M','P','bm','GP','SP','HP','SN','NEED','SL','phase','const dd=()=>999,yaw=0,H=()=>0,objectiveGround=H;'+helper+'\n'+src+'\nlet ph,cdn;return ()=>{({ph,cdn}=phase);tick()}')($,M,P,bm,[4,4],[8,8],[12,12],'Guru',[4,6,6],['','Guru','Stand','Horse','','Return'],phase);
  return {tick,nodes,M,P,bm,phase,count:()=>writes,snapshot:()=>JSON.stringify({nodes,M,P,bm,phase})};
 }
 test('M5 objective HUD keeps exact setup/run/retry/return/completion labels and repairs externally stale text',()=>{
