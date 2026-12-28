@@ -3,7 +3,7 @@ const src=fs.readFileSync(path.resolve(__dirname,'../src/missions/mission-08.js'
 const previous=src.replace(/function clearTrail\(\)\{[^\n]+\}\n/,'').replace('M.sneak=false;M.sa=0;M.flash=0;M.caught','M.sneak=false;M.caught').replace("cloakG.visible=true;clearTrail();resetI();$('m8fx').style.opacity=0;", 'cloakG.visible=true;resetI();').replace('M.on=false;M.sneak=false;M.sa=0;M.flash=0;M.grace=0;clearTrail();','M.on=false;M.sneak=false;').replace('dy:()=>M.on?M.sa*.5:0','dy:()=>M.sa*.5');
 function run(source,op){
  const ui={},PR=Array.from({length:3},()=>({visible:true,scale:{v:0,setScalar(v){this.v=v}}})),IN=Array.from({length:3},()=>({dist:1.3,g:{visible:true},cone:{visible:true},rg:{visible:true},sp:{visible:true}})),M={on:true,sneak:true,sa:.92,flash:.76,grace:2,caught:1,alerts:3,nt:.8};
- const ctx={M,PR,IN,prI:9,$:id=>ui[id]??={style:{}},bm:{visible:true},M5:{stop(){}},M6:{stop(){}},M7:{stop(){}},cloakG:{visible:false},resetI(){ctx.reset=true},localStorage:{getItem:()=>null},missionTimeout(){}};
+ const ctx={M,PR,IN,prI:9,$:id=>ui[id]??={style:{}},bm:{visible:true},M5:{stop(){}},M6:{stop(){}},M7:{stop(){}},cloakG:{visible:false},cancelInput(){ctx.cancelled=true},resetI(){ctx.reset=true},localStorage:{getItem:()=>null},missionTimeout(){}};
  const clear=source.split('\n').find(x=>x.startsWith('function clearTrail('))||'',start=source.slice(source.indexOf('function start(){'),source.indexOf('function stop(){')),stop=source.slice(source.indexOf('function stop(){'),source.indexOf('function tick(')),dy=source.match(/dy:([^}]+)/)[1];
  vm.runInNewContext(clear+'\n'+start+'\n'+stop+'\n'+op+'();',ctx);
  return {M,trail:PR.map(m=>[m.visible,m.scale.v]),dist:IN.map(i=>i.dist),prI:ctx.prI,dy:vm.runInNewContext('('+dy+')()',ctx),ui,reset:ctx.reset};

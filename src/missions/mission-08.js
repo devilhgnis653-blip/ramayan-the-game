@@ -138,11 +138,11 @@ else{M.step=4;toast('\uD83E\uDEA2 Teeno ghuspaithiye pakde gaye!');say(GN,'Adbhu
 const SL=['','1/4 Mantri se milo','2/4 Chhaya-vastra lo','3/4 Ghuspaithiye','4/4 Mantri ko batao'];
 const bm=new T.Mesh(new T.CylinderGeometry(.35,.35,40,12,1,true),new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}));bm.visible=false;sc.add(bm);
 const lock=()=>{if(!isTouch)try{cv.requestPointerLock()}catch(e){}};
-function start(){M5.stop();M6.stop();M7.stop();M.on=true;M.step=1;M.cloak=false;M.sneak=false;M.sa=0;M.flash=0;M.caught=0;M.alerts=0;M.grace=0;M.dawn=false;cloakG.visible=true;clearTrail();resetI();$('m8fx').style.opacity=0;
+function start(){cancelInput();M5.stop();M6.stop();M7.stop();M.on=true;M.step=1;M.cloak=false;M.sneak=false;M.sa=0;M.flash=0;M.caught=0;M.alerts=0;M.grace=0;M.dawn=false;cloakG.visible=true;clearTrail();resetI();$('m8fx').style.opacity=0;
 for(const i of['m2p','m3p','m4p','m5p','m6p','m7p'])$(i).style.display='none';$('m8p').style.display=$('m8v').style.display='';
 let has=false;try{has=!!localStorage.getItem('ft_dharma')}catch(e){}
 missionTimeout(()=>say('\uD83D\uDCDC Mission 8 \u00B7 Night Patrol','Raat ho gayi hai. <b>Rajodyan</b> (trail ke east side, <b>RAJODYAN</b> sign) mein <b>Mantri Jayant</b> se milo. Shahi bagh mein ghuspaithiye ghus aaye hain \u2014 <b>chupchap</b> unhe pakdo!'+(has?'':' (Dharma Focus Mission 7 se milta hai.)'),11000),400)}
-function stop(){M.on=false;M.sneak=false;M.sa=0;M.flash=0;M.grace=0;clearTrail();$('m8p').style.display=$('m8v').style.display=$('m8s').style.display=$('m8d').style.display='none';bm.visible=false;$('m8fx').style.opacity=0;$('oa').style.display='inline-block';IN.forEach(I=>{I.g.visible=false;I.cone.visible=I.rg.visible=I.sp.visible=false})}
+function stop(){cancelInput();M.on=false;M.sneak=false;M.sa=0;M.flash=0;M.grace=0;clearTrail();$('m8p').style.display=$('m8v').style.display=$('m8s').style.display=$('m8d').style.display='none';bm.visible=false;$('m8fx').style.opacity=0;$('oa').style.display='inline-block';IN.forEach(I=>{I.g.visible=false;I.cone.visible=I.rg.visible=I.sp.visible=false})}
 function tick(dt){const tc=isTouch&&M.on&&started&&!won;$('m8s').style.display=tc?'block':'none';$('m8d').style.display=tc&&M.step===3?'block':'none';
 if(!M.on||!started||won)return;M.sa+=((M.sneak?1:0)-M.sa)*Math.min(1,dt*8);if(M.grace>0)M.grace-=dt;
 M.lit=TP.some(p=>Math.hypot(P.x-QX-p[0],P.z-QZ-p[1])<6.5);
@@ -173,6 +173,14 @@ const fx=M7.fx()>0;PR.forEach(m=>{if(!m.visible)return;const d=Math.hypot(m.posi
 bm.material.opacity=.16+.08*Math.sin(t*3)}
 const tgl=()=>{if(M.on&&started&&!won){M.sneak=!M.sneak;toast(M.sneak?'\uD83E\uDD77 Dabe pair \u2014 dheere aur shaant':'\uD83D\uDEB6 Normal chaal')}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;if(e.code==='KeyC')tgl();else if(e.code==='KeyE')grab()});
-for(const[id,fn]of[['m8s',tgl],['m8d',grab]]){$(id).addEventListener('click',fn);$(id).addEventListener('touchstart',e=>{e.preventDefault();fn()},{passive:false})}
-return{tick,anim,start,stop,sf:()=>M.on&&M.sneak?.47:1,sn:()=>M.on&&M.sneak,dy:()=>M.on?M.sa*.5:0}})();
+const actionTouches=new Map();
+function cancelInput(){actionTouches.clear()}
+for(const[id,fn]of[['m8s',tgl],['m8d',grab]]){
+const button=$(id);
+button.addEventListener('click',()=>{if(worldTouchAllowed()&&!actionTouches.has(id))fn()});
+button.addEventListener('touchstart',e=>{e.preventDefault();if(!M.on||!worldTouchAllowed()||actionTouches.has(id))return;const touch=e.changedTouches[0];if(!touch)return;actionTouches.set(id,touch.identifier);fn()},{passive:false});
+const end=e=>{for(const t of e.changedTouches)if(actionTouches.get(id)===t.identifier){actionTouches.delete(id);break}};
+button.addEventListener('touchend',end);button.addEventListener('touchcancel',end);
+}
+return{tick,anim,start,stop,cancelInput,sf:()=>M.on&&M.sneak?.47:1,sn:()=>M.on&&M.sneak,dy:()=>M.on?M.sa*.5:0}})();
 
