@@ -506,3 +506,9 @@ Exact runtime `b32d56e4a5d5e52c415220c34472a1b9b914ea94` (diagnostic-doc tip `d2
 - Both M4 and M5 visible first-person string buffers previously marked their position attribute dirty every active frame, including unchanged holds. Compare the actual stored Float32 Z coordinate to the exact Float32 conversion of the next value before writing and marking dirty. No changes to interaction, authored draw/release pose, camera, timers, scoring or saves.
 - Actual bundled Three r128 BufferGeometry fixture verifies exact full position arrays on each frame, including fractional values, signed zero, changing draw/release and external stale buffer repair. Across 60 stationary visible frames per mission, combined 120 redundant setter/dirty-version updates become zero. Existing hidden/visible animation, camera and lifecycle regressions pass. These are upload dirty-version counts, not actual FPS.
 - Complete serial source tests 98/98 and static web export 27 dependencies passed. No APK, main merge, deployment or hosted Actions. Compatible renderer/phone play and genuine M4 final round still pending.
+
+### 28 December continuation — stable M7/M8/M9 objective text
+
+- Mission 7 wisdom, Mission 8 garden and Mission 9 escort HUD text now uses the existing equality-checked navigation setter. No world, control, scoring, mission state, distance rounding, progress, marker, or saved data changes.
+- Three paired exact-source HUD fixtures compare all objective stages, movement, touch prompts, mission status and nearest targets; externally altered labels repair on the next update. Across 60 steady frames per mission, the original 600 combined text assignments become zero. These are controlled unchanged-text work counts, not render or device FPS.
+- Complete serial Node suite 101/101; static web export verifies 27 entry/nested dependencies. No APK, hosted Actions, main/deploy change or physical-device claim. M4 genuine clearance remains unverified.

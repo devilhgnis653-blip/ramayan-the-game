@@ -151,11 +151,11 @@ if(s===1&&cl8(GP[0],GP[1])<4.2){M.step=2;blip(500,800);say(GN,'Jai Shri Ram, yuv
 else if(s===2&&cl8(SP[0],SP[1])<2.6){M.step=3;M.cloak=true;cloakG.visible=false;blip(523,1046);toast('\uD83E\uDDE5 Chhaya-vastra pehna \u2014 ab andhere mein kam dikhoge');say(GN,'Ab chupchap ghuspaithiyon ko dhoondho. <b>C</b> = dabe pair (touch: \uD83E\uDD77), <b>E</b> = peeche se rassi se pakdo (touch: \uD83E\uDEA2). Roshni se bacho, hedge ki aad lo, aur unke <b>pagchinh</b> ka peecha karo!',14000)}
 else if(s===4&&cl8(GP[0],GP[1])<4.2){M.step=5;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(GN,'Sadhu! Bina shor kiye ghuspaithiye pakde gaye. Yahi rajkumar ki asli seva hai.',9000);markMissionComplete(8);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m8win').style.display='flex'},3500)}
 ai(dt,s===3&&M.grace<=0);
-const bar=Math.max(0,...IN.map(i=>i.caught?0:Math.min(1,i.det)));$('m8f').style.width=Math.round(bar*100)+'%';$('m8e').textContent=(bar>.35?'Shak!':M.lit?'Roshni mein':'Andhere mein')+(M.sneak?' \u00B7 dabe pair':'');
-const n=M.caught;$('m8s2').textContent=s>4?'Poora \u2705':SL[s]+(s===3?' '+n+'/3':'');
+const bar=Math.max(0,...IN.map(i=>i.caught?0:Math.min(1,i.det)));$('m8f').style.width=Math.round(bar*100)+'%';setNavText('m8e',(bar>.35?'Shak!':M.lit?'Roshni mein':'Andhere mein')+(M.sneak?' \u00B7 dabe pair':''));
+const n=M.caught;setNavText('m8s2',s>4?'Poora \u2705':SL[s]+(s===3?' '+n+'/3':''));
 let t=null;if(s===1||s===4)t=[GP[0],GP[1],GN];else if(s===2)t=[SP[0],SP[1],'Chhaya-vastra'];else if(s===3){let b=1e9;IN.forEach(I=>{if(I.caught)return;const d=Math.hypot(I.x-P.x,I.z-P.z);if(d<b){b=d;t=[I.x,I.z,'Ghuspaithiya']}})}
-const a=$('oa');if(s>4){$('og').textContent='\u2705 Mission 8 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z,dist=Math.hypot(dx,dz);$('og').textContent=t[2]+':';$('od').textContent=s===3?'~'+Math.max(5,Math.round(dist/5)*5)+' m':Math.round(dist)+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
+const a=$('oa');if(s>4){setNavText('og','\u2705 Mission 8 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
+const dx=t[0]-P.x,dz=t[1]-P.z,dist=Math.hypot(dx,dz);setNavText('og',t[2]+':');setNavText('od',s===3?'~'+Math.max(5,Math.round(dist/5)*5)+' m':Math.round(dist)+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
 if(s===3)bm.visible=false;else{bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}}
 function anim(t,dt){
 const tg=(M.on&&!M.dawn)?1:0;M.nt+=(tg-M.nt)*Math.min(1,dt*1.1);if(Math.abs(M.nt-tg)<.003)M.nt=tg;const k=M.nt;

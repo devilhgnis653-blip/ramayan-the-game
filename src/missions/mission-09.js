@@ -91,10 +91,10 @@ else if(ps<10){const st=Math.min(d,2.3*Math.min(SM,3)*dt);S.x+=dx/d*st;S.z+=dz/d
 else{M.warn-=dt;if(M.warn<=0){M.warn=5;toast('\uD83E\uDDD8 Maharshi ruk gaye \u2014 unke saath chalo')}}}}
 else if(s===4&&Math.hypot(lx-TH[0],lz-TH[1])<5.4){M.step=5;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say('Raja Dasharath','Maharshi Vishwamitra! Aapke charan padhare to Ayodhya dhanya hui. Kahiye, kya aagya hai? Aap jo maangenge, main dunga.',11000);
 markMissionComplete(9);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m9win').style.display='flex'},4500)}
-$('m9s').textContent=s>4?'Poora \u2705':SL[s];
+setNavText('m9s',s>4?'Poora \u2705':SL[s]);
 let t=null;if(s<=2||(s===3&&M.hold))t=[YX+S.x,YZ+S.z,s===3?'Maharshi (E)':GN];else if(s===3)t=[YX+PT[M.wi][0],YZ+PT[M.wi][1],'Rajmarg'];else if(s===4)t=[YX+TH[0],YZ+TH[1],'Raja Dasharath'];
-const a=$('oa');if(s>4){$('og').textContent='\u2705 Mission 9 poora';$('od').textContent='';a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z;$('og').textContent=t[2]+':';$('od').textContent=Math.round(Math.hypot(dx,dz))+' m';a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
+const a=$('oa');if(s>4){setNavText('og','\u2705 Mission 9 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
+const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;
 bm.visible=true;bm.position.set(t[0],H(t[0],t[1])+20,t[1])}
 function anim(t,dt){const on=M.on;
 if(!on&&Math.hypot(P.x-YX,P.z-YZ)>85&&M.k<.01)return;
