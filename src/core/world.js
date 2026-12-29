@@ -114,8 +114,11 @@ for(let i=0;i<180;i++){g.strokeStyle=`rgb(${200+R()*55|0},${150+R()*60|0},${90+R
 gt.repeat.set(90,85);
 {const gg=new T.PlaneGeometry(280,270,200,190);gg.rotateX(-Math.PI/2);gg.translate(0,0,-90);
 {const P=gg.attributes.position,col=new Float32Array(P.count*3);
+ // Plane rows share an immutable z; reuse only identical coordinates.
+ const ashramTrail=tx(AZ);let colorRowZ,colorTrail,colorNoiseZ,colorGrainZ;
 for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);P.setY(i,H(x,z));
-const d=Math.abs(x-tx(z))+Math.sin(x*1.3)*Math.sin(z*1.1)*.5,k0=Math.min(sm(1.6,3.4,d),x<-84?sm(1.6,3.4,Math.abs(z-PZ12(x))+Math.sin(x*1.3)*Math.sin(z*1.1)*.5):1),pd=Math.abs(z-AZ),k=(x>tx(AZ)&&x<AX-6&&pd<1.9)?k0*sm(.9,1.9,pd):k0,n=.5+.5*Math.sin(x*.4)*Math.sin(z*.37);
+if(i===0||!Object.is(z,colorRowZ)){colorRowZ=z;colorTrail=tx(z);colorNoiseZ=Math.sin(z*1.1);colorGrainZ=Math.sin(z*.37)}
+const noise=Math.sin(x*1.3)*colorNoiseZ*.5,d=Math.abs(x-colorTrail)+noise,k0=Math.min(sm(1.6,3.4,d),x<-84?sm(1.6,3.4,Math.abs(z-PZ12(x))+noise):1),pd=Math.abs(z-AZ),k=(x>ashramTrail&&x<AX-6&&pd<1.9)?k0*sm(.9,1.9,pd):k0,n=.5+.5*Math.sin(x*.4)*colorGrainZ;
 col[i*3]=.42*(1-k)+(.17+.07*n)*k;col[i*3+1]=.31*(1-k)+(.30+.1*n)*k;col[i*3+2]=.21*(1-k)+.11*k;const ay=1-radialBlend(36,48,x-YX,z-YZ);if(ay>0){col[i*3]+=(.46-col[i*3])*ay;col[i*3+1]+=(.40-col[i*3+1])*ay;col[i*3+2]+=(.24-col[i*3+2])*ay}}
 gg.setAttribute('color',new T.BufferAttribute(col,3));gg.computeVertexNormals()}
 addTerrainTiles(T,sc,gg,new T.MeshStandardMaterial({map:gt,vertexColors:true,roughness:.95}),'base');}

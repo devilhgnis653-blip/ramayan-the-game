@@ -606,3 +606,8 @@ Compute the immutable clearing classification once for each accepted tree candid
 - Base log+moss and flower stem+bloom share each exact ground height and clearing classification; RNG, ordered transforms and collider generation unchanged.
 - Five seeded extracted authored-source fixtures: height evaluations 4,430 → 2,215; clearing checks 4,570 → 2,355. Original source fails workload assertion; candidate passes with exact ordered transforms, collider and RNG snapshots.
 - Full serial source suite 135/135, zero failures/skips; JavaScript syntax passed. Source-only evidence, no APK, deployment, hosted CI or measured handset FPS/startup.
+
+
+### 29 Dec — reuse exact base terrain color row inputs [source only]
+- The base plane has 38,391 authored vertices. Cache identical z-row trail/noise/grain inputs, precompute the fixed ashram trail center, and share the per-vertex noise product. No terrain height, color, geometry normal, gameplay, mission, or graphics setting changed.
+- Actual vendored Three r128 plane fixture compares complete Float32 position, color and normal bytes against pinned original: exact parity. Sine calls 675,675 → 430,815. Negative original fails only the workload assertion, candidate passes. Full serial source tests 136/136, no failures/skips and JS syntax passes. No APK, hosted CI, deployment, main branch changes or actual handset FPS/startup measurement; genuine M4 full clear still pending.
