@@ -179,6 +179,8 @@ function start(){touchOwner=null;M.waiting='';M.on=true;M.step=1;M.r=0;M.h=0;M.l
 $('m4p').style.display='';$('m2p').style.display=$('m3p').style.display='none';
 missionTimeout(()=>say('\uD83D\uDCDC Mission 4 \u00B7 Target Practice','<b>Dhanurvidya Maidan</b> (trail ke east side, <b>DHANURVIDYA</b> sign) mein Guru Vashistha ke paas jao. Training bow se <b>chalte clay targets</b> par nishana lagana hai!',11000),400)}
 function stop(){touchOwner=null;M.waiting='';M.on=false;M.live=false;M.bow=false;draw=false;pow=cd=kick=t4=pull=0;clear();for(const a of AR){a.on=false;a.g.visible=false}for(const f of FR){f.life=0;f.m.visible=false}FB.visible=bm.visible=false;cam.fov=70;cam.updateProjectionMatrix();$('m4x').style.display=$('m4d').style.display=$('m4p').style.display='none'}
+// Navigation only: reuse exact deltas, preserving live yaw and external UI repairs.
+let m4NavVector,m4ArrowNode,m4ArrowText,m4ArrowValue;
 function tgt(){const s=M.step;if(s===1||s===5)return[GP[0],GP[1],GN];if(s===2)return[SP[0],SP[1],'Dhanush stand'];if(s===3)return[CP[0],CP[1],'Shooting pad'];return null}
 function tick(){if(!M.on)return;const s=M.step;
 if(s===1&&dd(GP)<4.2){M.step=2;say(GN,'Pranam, vatsa! Aaj ka paath hai <b>dhanurvidya</b> \u2014 chalte hue lakshya par nishana. Pehle <b>dhanush stand</b> se training bow aur tarkash uthao.',10000)}
@@ -188,9 +190,18 @@ else if(s===4&&M.live&&M.ar<=0&&!AR.some(a=>a.on&&!a.stuck))roundFail();
 else if(s===5&&dd(GP)<4.2){M.step=6;blip(1046,1568);missionTimeout(()=>blip(1046,1568),450);say(GN,'Sadhu! Tumhara nishana ab chalte lakshya ko bhi bhed leta hai. Dhanurvidya ka mera ashirwad tumhare saath hai.',9000);markMissionComplete(4);missionTimeout(()=>{if(document.exitPointerLock)document.exitPointerLock();$('m4win').style.display='flex'},3500)}
 setNavText('m4s',M.step>5?'Poora \u2705':M.step===4?(M.waiting?'Round '+(M.r+1)+'/3 · '+(M.waiting==='retry'?'Dobara taiyaar':'Agla round — taiyaar'):'Round '+(M.r+1)+'/3 \u00B7 \uD83C\uDFAF '+M.h+'/'+NEED[M.r]+' \u00B7 \uD83C\uDFF9 '+M.ar):SL[M.step]);
 const t=tgt(),a=$('oa');
-if(M.step>5){setNavText('og','\u2705 Mission 4 poora');setNavText('od','');a.style.display='none';bm.visible=false;return}
-if(M.step===4){setNavText('og',M.waiting?'Taiyaar:':'Lakshya:');setNavText('od',M.waiting?'--':M.h+'/'+NEED[M.r]);a.style.display='none';bm.visible=false;return}
-const dx=t[0]-P.x,dz=t[1]-P.z;setNavText('og',t[2]+':');setNavText('od',Math.round(Math.hypot(dx,dz))+' m');a.style.display='inline-block';a.style.transform=`rotate(${-(Math.atan2(-dx,-dz)-yaw)}rad)`;bm.visible=true;bm.position.set(t[0],objectiveGround(t[0],t[1])+20,t[1])}
+if(M.step>5){setNavText('og','\u2705 Mission 4 poora');setNavText('od','');if(a.style.display!=='none')a.style.display='none';if(bm.visible)bm.visible=false;return}
+if(M.step===4){setNavText('og',M.waiting?'Taiyaar:':'Lakshya:');setNavText('od',M.waiting?'--':M.h+'/'+NEED[M.r]);if(a.style.display!=='none')a.style.display='none';if(bm.visible)bm.visible=false;return}
+const dx=t[0]-P.x,dz=t[1]-P.z;
+if(!m4NavVector||!Object.is(dx,m4NavVector.dx)||!Object.is(dz,m4NavVector.dz))m4NavVector={dx,dz,distance:Math.round(Math.hypot(dx,dz))+' m',bearing:Math.atan2(-dx,-dz)};
+setNavText('og',t[2]+':');setNavText('od',m4NavVector.distance);
+if(a.style.display!=='inline-block')a.style.display='inline-block';
+const transform=`rotate(${-(m4NavVector.bearing-yaw)}rad)`;
+// CSSOM may normalize the written value; a replaced arrow must receive its own update.
+if(m4ArrowNode!==a||m4ArrowText!==transform||a.style.transform!==m4ArrowValue){a.style.transform=transform;m4ArrowNode=a;m4ArrowText=transform;m4ArrowValue=a.style.transform}
+if(!bm.visible)bm.visible=true;
+const y=objectiveGround(t[0],t[1])+20,p=bm.position;
+if(!Object.is(p.x,t[0])||!Object.is(p.y,y)||!Object.is(p.z,t[1]))p.set(t[0],y,t[1])}
 const sm4=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 function anim(t,dt){
 /* targets */
