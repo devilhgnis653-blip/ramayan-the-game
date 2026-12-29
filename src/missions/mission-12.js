@@ -38,9 +38,11 @@ addTerrainTiles(T,sc,g2,new T.MeshStandardMaterial({map:gt2,vertexColors:true,ro
 {const FT=[],cs=[];for(let n=0;FT.length<1000&&n<40000;n++){const x=rb(M12X-150,-142),z=Math.max(-248,Math.min(68,PZ12(x)+rb(-88,88)));
 if(Math.abs(z-PZ12(x))<4.6||Math.hypot(x-TX,z-TZ)<29||Math.hypot(x-PX,z-PZ)<12)continue;
 const h=rb(15,32);FT.push({x,z,h,l:rb(.13,.2)});cols.push([x,z,.3+h*.016+.15])}
+// Ground is immutable across each tree's trunk and four foliage tiers.
+for(const t of FT)t.groundY=H(t.x,t.z);
 const c7=new T.ConeGeometry(1,1,7);c7.translate(0,.5,0);
-inst(trunkG,new T.MeshStandardMaterial({map:bark,roughness:1}),FT,(t,d)=>{const r=.3+t.h*.016;d.position.set(t.x,H(t.x,t.z)-.3,t.z);d.scale.set(r,t.h,r)},true);
-for(let i=0;i<4;i++)inst(c7,coneM,FT,(t,d,c)=>{d.position.set(t.x,H(t.x,t.z)+t.h*(.16+.19*i),t.z);d.scale.set(t.h*(.17-.03*i),t.h*(.4-.04*i),t.h*(.17-.03*i));d.rotation.y=t.x;c.setHSL(.37,.42,t.l+i*.012)},true);
+inst(trunkG,new T.MeshStandardMaterial({map:bark,roughness:1}),FT,(t,d)=>{const r=.3+t.h*.016;d.position.set(t.x,t.groundY-.3,t.z);d.scale.set(r,t.h,r)},true);
+for(let i=0;i<4;i++)inst(c7,coneM,FT,(t,d,c)=>{d.position.set(t.x,t.groundY+t.h*(.16+.19*i),t.z);d.scale.set(t.h*(.17-.03*i),t.h*(.4-.04*i),t.h*(.17-.03*i));d.rotation.y=t.x;c.setHSL(.37,.42,t.l+i*.012)},true);
 const FN=[];for(let n=0;FN.length<750&&n<9000;n++){const x=rb(M12X-120,-142),z=PZ12(x)+rb(-26,26);if(Math.abs(z-PZ12(x))<2||Math.hypot(x-TX,z-TZ)<24)continue;FN.push({x,z,s:rb(.8,1.7)})}
 inst(merge(fg),fernM,FN,(f,d,c)=>{d.position.set(f.x,H(f.x,f.z)-.02,f.z);d.scale.setScalar(f.s);d.rotation.y=rb(0,6.28);c.setHSL(rb(.22,.34),.35,rb(.6,.9))});
 const RK=[];for(let i=0;i<90;i++){const x=rb(M12X-120,-142),z=PZ12(x)+rb(-30,30),d=Math.abs(z-PZ12(x));if(d<1.6||Math.hypot(x-TX,z-TZ)<26)continue;const s=rb(.3,1.2);RK.push({x,z,s});if(s>.65)cols.push([x,z,s*.9])}

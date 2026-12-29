@@ -50,14 +50,14 @@ const dk=DKf(z);out.push({x:(z>1070&&Math.abs(x-PX14(z))<8)?PX14(z)+(x<PX14(z)?-
 const c7=new T.ConeGeometry(1,1,7);c7.translate(0,.5,0);
 const dcM=new T.MeshStandardMaterial({color:0xffffff,roughness:1});wind(dcM,.025);
 const TRS=genTrees(1000,50,820,80,.7).concat(genTrees(1700,820,1112,72,1));
-for(const t of TRS)cols.push([t.x,t.z,.3+t.h*.016+.15]);
-inst(trunkG,bkM,TRS,(t,d,c)=>{const r=.3+t.h*.016,v=1-.55*DKf(t.z);d.position.set(t.x,H(t.x,t.z)-.3,t.z);d.scale.set(r,t.h,r);c.setRGB(v,v,v)},true);
-for(let i=0;i<4;i++)inst(c7,dcM,TRS,(t,d,c)=>{d.position.set(t.x,H(t.x,t.z)+t.h*(.16+.19*i),t.z);d.scale.set(t.h*(.17-.03*i),t.h*(.4-.04*i),t.h*(.17-.03*i));d.rotation.y=t.x;c.setHSL(.37,.38,t.l+i*.012)},false);
-const DT=genTrees(170,810,1112,70,1);for(const t of DT){t.h=rb(9,17);t.r=rb(.35,.55);cols.push([t.x,t.z,t.r+.15])}
-inst(trunkG,bkM,DT,(t,d,c)=>{d.position.set(t.x,H(t.x,t.z)-.3,t.z);d.scale.set(t.r,t.h,t.r);c.setRGB(.6,.6,.6)},true);
+for(const t of TRS){cols.push([t.x,t.z,.3+t.h*.016+.15]);t.groundY=H(t.x,t.z)}
+inst(trunkG,bkM,TRS,(t,d,c)=>{const r=.3+t.h*.016,v=1-.55*DKf(t.z);d.position.set(t.x,t.groundY-.3,t.z);d.scale.set(r,t.h,r);c.setRGB(v,v,v)},true);
+for(let i=0;i<4;i++)inst(c7,dcM,TRS,(t,d,c)=>{d.position.set(t.x,t.groundY+t.h*(.16+.19*i),t.z);d.scale.set(t.h*(.17-.03*i),t.h*(.4-.04*i),t.h*(.17-.03*i));d.rotation.y=t.x;c.setHSL(.37,.38,t.l+i*.012)},false);
+const DT=genTrees(170,810,1112,70,1);for(const t of DT){t.h=rb(9,17);t.r=rb(.35,.55);t.groundY=H(t.x,t.z);cols.push([t.x,t.z,t.r+.15])}
+inst(trunkG,bkM,DT,(t,d,c)=>{d.position.set(t.x,t.groundY-.3,t.z);d.scale.set(t.r,t.h,t.r);c.setRGB(.6,.6,.6)},true);
 const brG=new T.CylinderGeometry(.05,.1,1,5);brG.translate(0,.5,0);
-const BR=[];for(const t of DT)for(let k=0;k<3;k++)BR.push({x:t.x,z:t.z,y:t.h*(.5+.16*k),a:rb(0,PI*2),len:rb(2,4.4),tl:rb(.8,1.2)});
-inst(brG,bkM,BR,(b,d,c)=>{d.position.set(b.x,H(b.x,b.z)+b.y,b.z);d.rotation.set(0,b.a,0);d.rotateZ(b.tl);d.scale.set(1,b.len,1);c.setRGB(.6,.6,.6)},false);
+const BR=[];for(const t of DT)for(let k=0;k<3;k++)BR.push({x:t.x,z:t.z,groundY:t.groundY,y:t.h*(.5+.16*k),a:rb(0,PI*2),len:rb(2,4.4),tl:rb(.8,1.2)});
+inst(brG,bkM,BR,(b,d,c)=>{d.position.set(b.x,b.groundY+b.y,b.z);d.rotation.set(0,b.a,0);d.rotateZ(b.tl);d.scale.set(1,b.len,1);c.setRGB(.6,.6,.6)},false);
 {const FN=[];for(let n=0;FN.length<900&&n<9000;n++){const z=rb(50,1105),x=PX13(z)+rb(-30,30);if(pd(x,z)<2||gateD(x,z)<8)continue;FN.push({x,z,s:rb(.8,1.7)})}
 inst(merge(fg),fernM,FN,(f,d,c)=>{d.position.set(f.x,H(f.x,f.z)-.02,f.z);d.scale.setScalar(f.s);d.rotation.y=rb(0,6.28);c.setHSL(rb(.22,.34),.35,rb(.6,.9)*(1-.5*DKf(f.z)))})}
 {const RK=[];for(let i=0;i<110;i++){const z=rb(60,1100),x=PX13(z)+rb(-40,40);if(pd(x,z)<2.4||Math.hypot(x-TX,z-TZ)<20)continue;const s=rb(.3,1.3);RK.push({x,z,s});if(s>.65)cols.push([x,z,s*.9])}
