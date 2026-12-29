@@ -36,8 +36,8 @@ const PX13=z=>{const u=sm(45,800,z);let x=14+136*u+9*Math.sin(z*.011)*sm(60,200,
 const HX13=PX13(HZ13),GX13=PX13(GZ13),M13H=H5(HX13,HZ13);
 /* Mission 15: Ambush of the Yakshas (Yaksha Ghati, Tataka ki gufa ke purab mein). Ghati (M15AX) baaki sabhi purane assets se 450+ kadam (FOOT=1.7 m) door; marg gufa (x=190) se shuru. */
 const M15AX=1110,PZ15=x=>2336-8*(1-sm(190,235,x))+64*sm(420,1000,x)+14*Math.sin(x/65)*sm(340,420,x)*(1-sm(1000,1060,x)),M15AZ=PZ15(M15AX),M15AH=H5(M15AX,M15AZ);
-const W15=(x,z)=>{const r=Math.hypot(x-M15AX,z-M15AZ),d=Math.abs(z-PZ15(x)),o=Math.min(x<M15AX?Math.max(0,d-12):1e9,Math.max(0,r-44));return 17*sm(900,1000,x)*sm(0,14,o)*(1+.12*Math.sin(x*.31)*Math.cos(z*.27)+.08*Math.sin(x*.9+z*.7))};
-const H15=(x,z)=>{const h=H5(x,z),r=Math.hypot(x-M15AX,z-M15AZ),a=1-sm(36,48,r);return h+(M15AH+.15*Math.sin(x*.7)*Math.sin(z*.6)-h)*a+W15(x,z)};
+const W15=(x,z,r=Math.hypot(x-M15AX,z-M15AZ),d=Math.abs(z-PZ15(x)))=>{const o=Math.min(x<M15AX?Math.max(0,d-12):1e9,Math.max(0,r-44));return 17*sm(900,1000,x)*sm(0,14,o)*(1+.12*Math.sin(x*.31)*Math.cos(z*.27)+.08*Math.sin(x*.9+z*.7))};
+const H15=(x,z,r=Math.hypot(x-M15AX,z-M15AZ),w=W15(x,z,r))=>{const h=H5(x,z),a=1-sm(36,48,r);return h+(M15AH+.15*Math.sin(x*.7)*Math.sin(z*.6)-h)*a+w};
 const H=(x,z)=>{if(x>880&&z>2200)return H15(x,z);const h=H5(x,z);if(z>700){const d=Math.hypot(x-HX13,z-HZ13);return d<42?M13H+(h-M13H)*sm(22,38,d):h}if(x>-140)return h;const d=Math.hypot(x-M12X,z-M12Z);if(d>40)return h;const k=sm(25,38,d),y=M12H+(h-M12H)*k;return y-1.7*(1-sm(4.8,8.6,Math.hypot(x-M12PX,z-M12PZ)))*(1-k)};
 // Authored terrain height is pure and immutable. Reuse only the exact last
 // player coordinate, including during camera/rider sync; no coordinate rounding,

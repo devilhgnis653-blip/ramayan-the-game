@@ -31,8 +31,9 @@ const sGate=sAtX(1010);
 {const XA=330,XB=1262,ZA=2250,ZB=2640,gtx=gt.clone();gtx.needsUpdate=true;gtx.repeat.set((XB-XA)/3.1,(ZB-ZA)/3.2);
 const g2=new T.PlaneGeometry(XB-XA,ZB-ZA,233,98);g2.rotateX(-PI/2);g2.translate((XA+XB)/2,0,(ZA+ZB)/2);
 const Pp=g2.attributes.position,cl=new Float32Array(Pp.count*3);
-for(let i=0;i<Pp.count;i++){const x=Pp.getX(i),z=Pp.getZ(i);Pp.setY(i,H(x,z));
-const w=W15(x,z),n=.5+.5*Math.sin(x*.4)*Math.sin(z*.37),d=Math.abs(z-PZ15(x))*.82+Math.sin(x*1.3)*Math.sin(z*1.1)*.5,tr=1-sm(1.6,3.4,d),rk=sm(.4,7,w),ar=1-sm(32,46,Math.hypot(x-CX,z-CZ));
+// The immutable wall sample, path offset and arena distance feed both height and color.
+for(let i=0;i<Pp.count;i++){const x=Pp.getX(i),z=Pp.getZ(i),radius=Math.hypot(x-CX,z-CZ),pathOffset=Math.abs(z-PZ15(x)),w=W15(x,z,radius,pathOffset);Pp.setY(i,x>880&&z>2200?H15(x,z,radius,w):H(x,z));
+const n=.5+.5*Math.sin(x*.4)*Math.sin(z*.37),d=pathOffset*.82+Math.sin(x*1.3)*Math.sin(z*1.1)*.5,tr=1-sm(1.6,3.4,d),rk=sm(.4,7,w),ar=1-sm(32,46,radius);
 let r=.5+.06*n,g=.42+.05*n,b=.22;r+=(.36+.07*n-r)*rk;g+=(.19+.04*n-g)*rk;b+=(.13-b)*rk;r+=(.2+.03*n-r)*ar;g+=(.15+.02*n-g)*ar;b+=(.12-b)*ar;
 const k=tr*(1-rk)*(1-.7*ar);r+=(.26-r)*k;g+=(.18-g)*k;b+=(.12-b)*k;cl[i*3]=r;cl[i*3+1]=g;cl[i*3+2]=b}
 g2.setAttribute('color',new T.BufferAttribute(cl,3));g2.computeVertexNormals();
