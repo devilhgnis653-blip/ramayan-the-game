@@ -44,7 +44,7 @@ const Pp=g2.attributes.position,cl=new Float32Array(Pp.count*3);
 let rowZ,dr,sx,rowN,rowD,rowPath;
 for(let i=0;i<Pp.count;i++){const x=Pp.getX(i),z=Pp.getZ(i);Pp.setY(i,H(x,z));
 if(!Object.is(rowZ,z)){rowZ=z;dr=sm(1100,1880,z);sx=sm(1895,1950,z);rowN=Math.sin(z*.37);rowD=Math.sin(z*1.1);rowPath=PX14(z)}
-const n=.5+.5*Math.sin(x*.4)*rowN,dd=Math.abs(x-rowPath)*.82+Math.sin(x*1.3)*rowD*.5,k=sm(1.6,3.4,dd),lr=1-sm(14,34,Math.hypot(x-LX0,z-LZ0));
+const n=.5+.5*Math.sin(x*.4)*rowN,dd=Math.abs(x-rowPath)*.82+Math.sin(x*1.3)*rowD*.5,k=sm(1.6,3.4,dd),lr=1-radialBlend(14,34,x-LX0,z-LZ0);
 let r=(.07+.07*n)*(1-dr)+(.5+.06*n)*dr,g=(.11+.04*n)*(1-dr)+(.42+.06*n)*dr,b=.06*(1-dr)+.22*dr;
 r+=(.38+.05*n-r)*sx*.8;g+=(.24+.04*n-g)*sx*.8;b+=(.15-b)*sx*.8;
 const tw=(1-k)*(1-.75*sx);r+=(.22+.2*dr-r)*tw;g+=(.17+.14*dr-g)*tw;b+=(.12+.09*dr-b)*tw;

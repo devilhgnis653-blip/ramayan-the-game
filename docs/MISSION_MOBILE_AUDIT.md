@@ -638,3 +638,8 @@ Compute the immutable clearing classification once for each accepted tree candid
 ### Dec 29 — Mission 14 immutable terrain color rows
 - Reuse exact path center, color blend and Z-dependent sine terms per consecutive terrain row; retain original height, per-vertex arithmetic, design and progress.
 - Actual Three r128: all 65,405 grid vertices, position/normal/UV/color/index bytes exact. Sine calls 981,075 → 721,515 (259,560 removed), hypot and cosine unchanged. Baseline fails workload, candidate passes. Full serial 144/144 and JS syntax passed. No APK, hosted Actions, deployment, phone FPS or genuine M4 clearance claimed.
+
+### Dec 29 — Mission 14 bounded cave tint
+- Reuse existing `radialBlend` for the authored cave color only. The exact height, row cache, color formula and terrain resolution remain unchanged.
+- Actual Three r128 terrain: 65,405 vertices and all position, UV, normal, color and 388,584 index entries byte-identical. Total hypot calls 130,810 → 66,189; 289 signed-zero, boundary, nonfinite and extreme-coordinate probes preserve exact tint. Prior row-sine regression remains independent (981,075 → 721,515, matching hypot and cos in that comparison). Pinned old tint fails workload; candidate passes.
+- Full serial 145/145 and source JS syntax; 135 pinned prior source/test/script/vendor blobs matched. No APK, hosted Actions or deployment. Source counts only: actual Android startup, FPS and genuine M4 clearance remain open.
