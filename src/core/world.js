@@ -126,8 +126,9 @@ bark.repeat.set(3,4);
 const cols=new ColliderList(),trees=[];
 for(let n=0;trees.length<650&&n<5000;n++){const x=rr(-132,132),z=rr(-218,36);
 if(Math.abs(x-tx(z))<4.5||Math.hypot(x-GX,z-GZ)<10)continue;
-trees.push({x,z,h:rr(15,32),l:rr(.13,.2)});if(!inClear(x,z))cols.push([x,z,.3+trees[trees.length-1].h*.016+.15])}
-for(let i=trees.length;i--;)if(inClear(trees[i].x,trees[i].z))trees.splice(i,1);
+// Keep every RNG draw and attempted-tree count; reuse the immutable clearing decision.
+trees.push({x,z,h:rr(15,32),l:rr(.13,.2),clear:inClear(x,z)});if(!trees[trees.length-1].clear)cols.push([x,z,.3+trees[trees.length-1].h*.016+.15])}
+for(let i=trees.length;i--;)if(trees[i].clear)trees.splice(i,1);
 // Reuse each immutable terrain height across its trunk and four foliage tiers.
 for(const t of trees)t.groundY=H(t.x,t.z);
 const trunkG=new T.CylinderGeometry(.55,1,1,8);trunkG.translate(0,.5,0);

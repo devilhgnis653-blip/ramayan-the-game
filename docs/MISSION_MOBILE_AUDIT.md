@@ -595,3 +595,8 @@ Exact runtime `b32d56e4a5d5e52c415220c34472a1b9b914ea94` (diagnostic-doc tip `d2
 ### 29 December 2026 — reuse base tree startup ground samples
 
 The immutable authored terrain height is now sampled once per surviving base tree, then used for its trunk and all four foliage tiers. No terrain arithmetic, tree placement, instance order, transforms, colors, collider generation, or seeded RNG calls changed. Exact extracted startup code across five seeds yielded 2,307 surviving trees; compared all ordered positions/scales/rotations/colors, colliders and RNG state. Terrain H calls 11,535 → 2,307. Exact prior source rejected the budget assertion, candidate 1/1; full serial source suite 133/133, no failures/skips, JS syntax and local web-only offline export regression passed. Source workload reduction only; device startup time/FPS remain unmeasured. No APK, hosted CI, deployment, or main change.
+
+
+### 29 December 2026 — reuse exact base-tree clearing classifications
+
+Compute the immutable clearing classification once for each accepted tree candidate and reuse it when filtering the visual tree list; keep attempted candidate count, RNG draws, order, collider emission and all existing placement/terrain/visual behavior. Five actual extracted seeded startup fixtures with 2,307 surviving trees preserve exact ordered positions, scales, rotations, colors, colliders and RNG while reducing clearing predicates from 6,500 to 3,250. Pinned original fails the budget assertion; candidate 1/1, existing ground-height fixture also passes. Full serial source regression 134/134, zero failures/skips, syntax and offline web export passed. No APK, hosted CI, deployment or main change; actual device startup/FPS remains unmeasured.
