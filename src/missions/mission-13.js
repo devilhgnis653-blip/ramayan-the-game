@@ -33,8 +33,11 @@ const gateD=(x,z)=>Math.hypot(x-GX,z-GZ),DKf=z=>sm(520,860,z);
 {const X0=-66,X1=266,ZA=36,ZB=1125,gt2=gt.clone();gt2.needsUpdate=true;gt2.repeat.set((X1-X0)/3.1,(ZB-ZA)/3.2);
 const g2=new T.PlaneGeometry(X1-X0,ZB-ZA,133,432);g2.rotateX(-PI/2);g2.translate((X0+X1)/2,0,(ZA+ZB)/2);
 const Pp=g2.attributes.position,cl=new Float32Array(Pp.count*3);
+// Exact immutable color row terms; retain existing path distance and height.
+let rowZ,rowDK,rowSinPath,rowSinNoise;
 for(let i=0;i<Pp.count;i++){const x=Pp.getX(i),z=Pp.getZ(i);Pp.setY(i,H(x,z));
-const dk=DKf(z),d=pd(x,z)+Math.sin(x*1.3)*Math.sin(z*1.1)*.5,k=sm(1.6,3.4,d),n=.5+.5*Math.sin(x*.4)*Math.sin(z*.37),c=1-sm(13,24,Math.hypot(x-TX,z-TZ));
+if(!Object.is(rowZ,z)){rowZ=z;rowDK=DKf(z);rowSinPath=Math.sin(z*1.1);rowSinNoise=Math.sin(z*.37)}
+const dk=rowDK,d=pd(x,z)+Math.sin(x*1.3)*rowSinPath*.5,k=sm(1.6,3.4,d),n=.5+.5*Math.sin(x*.4)*rowSinNoise,c=1-radialBlend(13,24,x-TX,z-TZ);
 const pr=.42-.2*dk,pg=.31-.14*dk,pb=.21-.09*dk,gr=(.17+.07*n)*(1-.6*dk),gg_=(.30+.1*n)*(1-.62*dk),gb=.11*(1-.45*dk);
 let r=pr*(1-k)+gr*k,g=pg*(1-k)+gg_*k,b=pb*(1-k)+gb*k;
 if(c>0){r+=(.13-r)*c*.9;g+=(.1-g)*c*.9;b+=(.08-b)*c*.9}
