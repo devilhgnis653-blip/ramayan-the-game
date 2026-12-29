@@ -55,14 +55,14 @@ if(pd(x,z)<4.8||Math.hypot(x-GXg,z-GZ)<16||Math.hypot(x-LX0,z-LZ0)<36)continue;o
 const cn7=new T.ConeGeometry(1,1,7);cn7.translate(0,.5,0);
 const dryM=new T.MeshStandardMaterial({color:0xffffff,roughness:1});wind(dryM,.025);
 const LT=gen(330,1125,1500,72,.85,13,26).concat(gen(190,1500,1900,72,.6,11,22));
-for(const t of LT)cols.push([t.x,t.z,.3+t.h*.016+.15]);
-inst2(trunkG,bkM,LT,(t,d,c)=>{const r=.3+t.h*.016;d.position.set(t.x,H(t.x,t.z)-.3,t.z);d.scale.set(r,t.h,r);c.setRGB(.8,.72,.62)},true);
-for(let i=0;i<3;i++)inst2(cn7,dryM,LT,(t,d,c)=>{const q=sm(1125,1900,t.z);d.position.set(t.x,H(t.x,t.z)+t.h*(.2+.2*i),t.z);d.scale.set(t.h*(.15-.03*i)*(1-.35*q),t.h*(.36-.04*i),t.h*(.15-.03*i)*(1-.35*q));d.rotation.y=t.x;c.setHSL(.2-.1*q,.38,t.l*(1.15-.35*q)+i*.015)},false);
-const DD=gen(170,1700,2330,80,.8,8,16);for(const t of DD){t.r=rb(.3,.5);cols.push([t.x,t.z,t.r+.15])}
+for(const t of LT){cols.push([t.x,t.z,.3+t.h*.016+.15]);t.groundY=H(t.x,t.z)}
+inst2(trunkG,bkM,LT,(t,d,c)=>{const r=.3+t.h*.016;d.position.set(t.x,t.groundY-.3,t.z);d.scale.set(r,t.h,r);c.setRGB(.8,.72,.62)},true);
+for(let i=0;i<3;i++)inst2(cn7,dryM,LT,(t,d,c)=>{const q=sm(1125,1900,t.z);d.position.set(t.x,t.groundY+t.h*(.2+.2*i),t.z);d.scale.set(t.h*(.15-.03*i)*(1-.35*q),t.h*(.36-.04*i),t.h*(.15-.03*i)*(1-.35*q));d.rotation.y=t.x;c.setHSL(.2-.1*q,.38,t.l*(1.15-.35*q)+i*.015)},false);
+const DD=gen(170,1700,2330,80,.8,8,16);for(const t of DD){t.r=rb(.3,.5);t.groundY=H(t.x,t.z);cols.push([t.x,t.z,t.r+.15])}
 const brG=new T.CylinderGeometry(.05,.1,1,5);brG.translate(0,.5,0);
-inst2(trunkG,bkM,DD,(t,d,c)=>{d.position.set(t.x,H(t.x,t.z)-.3,t.z);d.scale.set(t.r,t.h,t.r);c.setRGB(.55,.5,.45)},true);
-const BR=[];for(const t of DD)for(let k=0;k<3;k++)BR.push({x:t.x,z:t.z,y:t.h*(.5+.15*k),a:rb(0,PI*2),len:rb(1.8,4.2),tl:rb(.8,1.2)});
-inst2(brG,bkM,BR,(b,d,c)=>{d.position.set(b.x,H(b.x,b.z)+b.y,b.z);d.rotation.set(0,b.a,0);d.rotateZ(b.tl);d.scale.set(1,b.len,1);c.setRGB(.55,.5,.45)},false);
+inst2(trunkG,bkM,DD,(t,d,c)=>{d.position.set(t.x,t.groundY-.3,t.z);d.scale.set(t.r,t.h,t.r);c.setRGB(.55,.5,.45)},true);
+const BR=[];for(const t of DD)for(let k=0;k<3;k++)BR.push({x:t.x,z:t.z,groundY:t.groundY,y:t.h*(.5+.15*k),a:rb(0,PI*2),len:rb(1.8,4.2),tl:rb(.8,1.2)});
+inst2(brG,bkM,BR,(b,d,c)=>{d.position.set(b.x,b.groundY+b.y,b.z);d.rotation.set(0,b.a,0);d.rotateZ(b.tl);d.scale.set(1,b.len,1);c.setRGB(.55,.5,.45)},false);
 {const SB=[];for(let n=0;SB.length<200&&n<2000;n++){const z=rb(1300,2330),x=PX14(z)+rb(-70,70);if(pd(x,z)<3.5||Math.hypot(x-LX0,z-LZ0)<30||Math.hypot(x-GXg,z-GZ)<14)continue;SB.push({x,z,s:rb(.6,1.5)})}
 inst2(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:1}),SB,(b,d,c)=>{d.position.set(b.x,H(b.x,b.z)+.2,b.z);d.scale.set(b.s,b.s*.55,b.s);c.setHSL(.12,.3,rb(.16,.26))},true);
 const DG=[];for(let n=0;DG.length<700&&n<6000;n++){const z=rb(1130,2330),x=PX14(z)+rb(-45,45);if(pd(x,z)<2||Math.hypot(x-LX0,z-LZ0)<26)continue;DG.push({x,z,s:rb(.7,1.5)})}
