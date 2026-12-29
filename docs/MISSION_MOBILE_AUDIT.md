@@ -600,3 +600,9 @@ The immutable authored terrain height is now sampled once per surviving base tre
 ### 29 December 2026 — reuse exact base-tree clearing classifications
 
 Compute the immutable clearing classification once for each accepted tree candidate and reuse it when filtering the visual tree list; keep attempted candidate count, RNG draws, order, collider emission and all existing placement/terrain/visual behavior. Five actual extracted seeded startup fixtures with 2,307 surviving trees preserve exact ordered positions, scales, rotations, colors, colliders and RNG while reducing clearing predicates from 6,500 to 3,250. Pinned original fails the budget assertion; candidate 1/1, existing ground-height fixture also passes. Full serial source regression 134/134, zero failures/skips, syntax and offline web export passed. No APK, hosted CI, deployment or main change; actual device startup/FPS remains unmeasured.
+
+
+### 29 Dec — paired startup scenery immutable terrain samples
+- Base log+moss and flower stem+bloom share each exact ground height and clearing classification; RNG, ordered transforms and collider generation unchanged.
+- Five seeded extracted authored-source fixtures: height evaluations 4,430 → 2,215; clearing checks 4,570 → 2,355. Original source fails workload assertion; candidate passes with exact ordered transforms, collider and RNG snapshots.
+- Full serial source suite 135/135, zero failures/skips; JavaScript syntax passed. Source-only evidence, no APK, deployment, hosted CI or measured handset FPS/startup.

@@ -161,13 +161,16 @@ const len=rr(4,9),rad=rr(.35,.55),a=R()*6.28;logs.push({x,z,len,rad,a});
 if(!inClear(x,z))for(let t=-len/2;t<=len/2;t+=.6)cols.push([x+Math.cos(a)*t,z-Math.sin(a)*t,rad*.9])}
 const logG=new T.CylinderGeometry(1,1,1,10);logG.rotateZ(Math.PI/2);
 const mossG=new T.CylinderGeometry(1.05,1.05,1,10,1,true,Math.PI/2-1.1,2.2);mossG.rotateZ(Math.PI/2);
-const lf=(l,d)=>{d.position.set(l.x,H(l.x,l.z)+l.rad*.35,l.z);d.rotation.y=l.a;d.scale.set(l.len,l.rad,l.rad);if(inClear(l.x,l.z))d.scale.setScalar(0)};
+// Paired meshes share immutable height and clearing classification.
+for(const l of logs){l.ground=H(l.x,l.z);l.clear=inClear(l.x,l.z)}
+const lf=(l,d)=>{d.position.set(l.x,l.ground+l.rad*.35,l.z);d.rotation.y=l.a;d.scale.set(l.len,l.rad,l.rad);if(l.clear)d.scale.setScalar(0)};
 inst(logG,new T.MeshStandardMaterial({map:bark,roughness:1}),logs,lf,true);
 inst(mossG,new T.MeshStandardMaterial({color:0x3f7a2e,roughness:1,side:T.DoubleSide}),logs,lf,false);
 const fl=[];for(let c=0;c<90;c++){const z=rr(-210,30),x=tx(z)+rr(-30,30);if(Math.abs(x-tx(z))<2)continue;for(let k=0;k<5;k++)fl.push({x:x+rr(-1.5,1.5),z:z+rr(-1.5,1.5)})}
+for(const f of fl){f.ground=H(f.x,f.z);f.clear=inClear(f.x,f.z)}
 const stG=new T.CylinderGeometry(.01,.012,.3,4);stG.translate(0,.15,0);
-inst(stG,new T.MeshStandardMaterial({color:0x3c7a2a}),fl,(f,d)=>{d.position.set(f.x,H(f.x,f.z)-.02,f.z);if(inClear(f.x,f.z))d.scale.setScalar(0)});
-inst(new T.SphereGeometry(.05,6,4),new T.MeshStandardMaterial({color:0xf4d03f,emissive:0x6b5300}),fl,(f,d)=>{d.position.set(f.x,H(f.x,f.z)+.3,f.z);if(inClear(f.x,f.z))d.scale.setScalar(0)});
+inst(stG,new T.MeshStandardMaterial({color:0x3c7a2a}),fl,(f,d)=>{d.position.set(f.x,f.ground-.02,f.z);if(f.clear)d.scale.setScalar(0)});
+inst(new T.SphereGeometry(.05,6,4),new T.MeshStandardMaterial({color:0xf4d03f,emissive:0x6b5300}),fl,(f,d)=>{d.position.set(f.x,f.ground+.3,f.z);if(f.clear)d.scale.setScalar(0)});
 
 /* ---- Atmosphere: mist sprites + light shafts ---- */
 const mt=cvs(128,128,g=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(235,242,238,.55)');gr.addColorStop(1,'rgba(235,242,238,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)});
