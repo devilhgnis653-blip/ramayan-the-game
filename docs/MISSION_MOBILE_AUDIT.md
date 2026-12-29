@@ -634,3 +634,7 @@ Compute the immutable clearing classification once for each accepted tree candid
 - Preserve all 23,166 authored vertices, exact wall height and colors; share the arena radius, path offset and wall sample between height/color. General H15 calls also reuse the radius. No rendering settings, mission logic or save changes.
 - Actual Three r128 grid paired with the prior expressions: position, normal, UV, color and index bytes identical. Hypot 79,002 → 36,828; sin 441,342 → 389,664; cos 55,836 → 46,332. General H/H15/W15 exact at branch, arena and nonfinite boundaries. Baseline rejects workload budget; candidate passes.
 - Full serial source tests 143/143; all src JS syntax checked. No APK, CI or deployment. Operation counts only; physical Android FPS, rendered gameplay and genuine mission 4 clearance remain open.
+
+### Dec 29 — Mission 14 immutable terrain color rows
+- Reuse exact path center, color blend and Z-dependent sine terms per consecutive terrain row; retain original height, per-vertex arithmetic, design and progress.
+- Actual Three r128: all 65,405 grid vertices, position/normal/UV/color/index bytes exact. Sine calls 981,075 → 721,515 (259,560 removed), hypot and cosine unchanged. Baseline fails workload, candidate passes. Full serial 144/144 and JS syntax passed. No APK, hosted Actions, deployment, phone FPS or genuine M4 clearance claimed.

@@ -39,8 +39,12 @@ const aL=dirAt(L),eL=at(L),LA=aL+PI,LX0=eL.x+Math.sin(aL)*16,LZ0=eL.z+Math.cos(a
 {const X0=20,X1=335,ZA=1100,ZB=2385,gt2=gt.clone();gt2.needsUpdate=true;gt2.repeat.set((X1-X0)/3.1,(ZB-ZA)/3.2);
 const g2=new T.PlaneGeometry(X1-X0,ZB-ZA,126,514);g2.rotateX(-PI/2);g2.translate((X0+X1)/2,0,(ZA+ZB)/2);
 const Pp=g2.attributes.position,cl=new Float32Array(Pp.count*3);
+// All vertices in a grid row share the same immutable path and color terms.
+// Use exact z equality, not rounded coordinates; height and per-vertex arithmetic stay authored.
+let rowZ,dr,sx,rowN,rowD,rowPath;
 for(let i=0;i<Pp.count;i++){const x=Pp.getX(i),z=Pp.getZ(i);Pp.setY(i,H(x,z));
-const dr=sm(1100,1880,z),sx=sm(1895,1950,z),n=.5+.5*Math.sin(x*.4)*Math.sin(z*.37),dd=Math.abs(x-PX14(z))*.82+Math.sin(x*1.3)*Math.sin(z*1.1)*.5,k=sm(1.6,3.4,dd),lr=1-sm(14,34,Math.hypot(x-LX0,z-LZ0));
+if(!Object.is(rowZ,z)){rowZ=z;dr=sm(1100,1880,z);sx=sm(1895,1950,z);rowN=Math.sin(z*.37);rowD=Math.sin(z*1.1);rowPath=PX14(z)}
+const n=.5+.5*Math.sin(x*.4)*rowN,dd=Math.abs(x-rowPath)*.82+Math.sin(x*1.3)*rowD*.5,k=sm(1.6,3.4,dd),lr=1-sm(14,34,Math.hypot(x-LX0,z-LZ0));
 let r=(.07+.07*n)*(1-dr)+(.5+.06*n)*dr,g=(.11+.04*n)*(1-dr)+(.42+.06*n)*dr,b=.06*(1-dr)+.22*dr;
 r+=(.38+.05*n-r)*sx*.8;g+=(.24+.04*n-g)*sx*.8;b+=(.15-b)*sx*.8;
 const tw=(1-k)*(1-.75*sx);r+=(.22+.2*dr-r)*tw;g+=(.17+.14*dr-g)*tw;b+=(.12+.09*dr-b)*tw;
