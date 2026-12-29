@@ -40,10 +40,10 @@ addTerrainTiles(T,G,g2,new T.MeshStandardMaterial({map:gtx,vertexColors:true,rou
 
 /* ---- Marg ke sookhe ped, patthar, haddiyan ---- */
 const brG=new T.CylinderGeometry(.05,.1,1,5);brG.translate(0,.5,0);
-{const DT=[];for(let n=0;DT.length<140&&n<4000;n++){const x=rb(350,1010),z=PZ15(x)+rb(-75,75);if(Math.abs(z-PZ15(x))<5||W15(x,z)>1.2)continue;const t={x,z,h:rb(6,15),r:rb(.22,.42)};DT.push(t);cols.push([x,z,t.r+.15])}
-inst2(trunkG,bkM,DT,(t,d,c)=>{d.position.set(t.x,H(t.x,t.z)-.3,t.z);d.scale.set(t.r,t.h,t.r);c.setRGB(.5,.44,.4)},true);
-const BR=[];for(const t of DT)for(let k=0;k<3;k++)BR.push({x:t.x,z:t.z,y:t.h*(.5+.15*k),a:rb(0,PI*2),len:rb(1.6,3.8),tl:rb(.8,1.2)});
-inst2(brG,bkM,BR,(b,d,c)=>{d.position.set(b.x,H(b.x,b.z)+b.y,b.z);d.rotation.set(0,b.a,0);d.rotateZ(b.tl);d.scale.set(1,b.len,1);c.setRGB(.5,.44,.4)},false);
+{const DT=[];for(let n=0;DT.length<140&&n<4000;n++){const x=rb(350,1010),z=PZ15(x)+rb(-75,75);if(Math.abs(z-PZ15(x))<5||W15(x,z)>1.2)continue;const t={x,z,h:rb(6,15),r:rb(.22,.42)};t.groundY=H(x,z);DT.push(t);cols.push([x,z,t.r+.15])}
+inst2(trunkG,bkM,DT,(t,d,c)=>{d.position.set(t.x,t.groundY-.3,t.z);d.scale.set(t.r,t.h,t.r);c.setRGB(.5,.44,.4)},true);
+const BR=[];for(const t of DT)for(let k=0;k<3;k++)BR.push({x:t.x,z:t.z,groundY:t.groundY,y:t.h*(.5+.15*k),a:rb(0,PI*2),len:rb(1.6,3.8),tl:rb(.8,1.2)});
+inst2(brG,bkM,BR,(b,d,c)=>{d.position.set(b.x,b.groundY+b.y,b.z);d.rotation.set(0,b.a,0);d.rotateZ(b.tl);d.scale.set(1,b.len,1);c.setRGB(.5,.44,.4)},false);
 const RK=[];for(let n=0;RK.length<220&&n<5000;n++){const x=rb(350,1150),z=rb(2252,2638),d=Math.abs(z-PZ15(x));if(d<4||Math.hypot(x-CX,z-CZ)<47||(x<900&&d>95))continue;const s=rb(.5,2.2);RK.push({x,z,s});if(s>.9&&W15(x,z)<1)cols.push([x,z,s*.9])}
 for(let x=905;x<1062;x+=7)for(const sd of[-1,1]){const z=PZ15(x)+sd*(24+rb(0,6));RK.push({x,z,s:rb(2.5,5)})}
 for(let i=0;i<46;i++){const th=PI*.3+i/46*(PI*1.7),[x,z]=A(rb(58,66),th);RK.push({x,z,s:rb(2.5,6)})}

@@ -620,3 +620,7 @@ Compute the immutable clearing classification once for each accepted tree candid
 ### M14 dry forest immutable tree terrain sample (mobile source only)
 - Cache the terrain height for each surviving live tree and reuse across trunk and three foliage tiers; dead tree trunk and three branches reuse their ground height. No authored placement, collider, RNG, mission or visual changes.
 - Exact authored-source fixture with vendored Three r128: 520 live and 170 dead trees, ordered transforms/colors/colliders/RNG match; terrain evaluations 2,760 → 690. Baseline fails workload assertion, candidate passes. Actual Android startup/FPS remains unmeasured; no APK, deployment or CI.
+
+
+### Mobile startup: Mission 15 dry tree scenery
+- Reuse each immutable tree terrain sample for trunk and three branches; exact authored seeded placement, actual Three r128 matrices/colors, ordered colliders and next RNG value retained. Matched fixture: 140 trunks, 420 branches; ground evaluations 560 → 140. Full serial source tests 140/140, zero failures/skips, JS syntax passed. Source-only workload evidence, not measured startup time or phone FPS. No APK, deployment, or hosted Actions.
